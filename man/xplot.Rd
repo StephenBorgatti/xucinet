@@ -128,7 +128,8 @@ their places (7.5).
 \code{nodecolor}, \code{nodesize}, \code{nodeshape} and \code{labelsize} each take the name of
 an attribute (looked up in \code{net}, then in \code{data}), a vector with one value
 per node (named by node label, or in node order), or a node-level result
-such as \code{xdegree(net)}, whose first numeric column is used.
+such as \code{xdegree(net)} or its \verb{$nodes} table, whose first numeric column is
+used.
 \itemize{
 \item Colour: categories get distinct colours and a legend; a continuous
 attribute gets shades of grey, darker for larger values (Figure 7.15). A

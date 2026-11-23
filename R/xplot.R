@@ -183,11 +183,12 @@ layout_coords <- function(adj, layout, seed, groups = NULL, mode = NULL) {
 node_values <- function(x, net, data, labels, expr, what) {
   if (is.null(x)) return(NULL)
   n <- length(labels)
-  if (inherits(x, "xucinet_output")) {
-    tab <- x$nodes
+  if (inherits(x, "xucinet_output") || is.data.frame(x)) {
+    tab <- if (is.data.frame(x)) x else x$nodes
     num <- vapply(tab, is.numeric, logical(1))
     if (is.null(tab) || !any(num)) {
-      stop(what, ": that result has no numeric node-level column.", call. = FALSE)
+      stop(what, ": that ", if (is.data.frame(x)) "table" else "result",
+           " has no numeric node-level column.", call. = FALSE)
     }
     v <- tab[[which(num)[1]]]
     names(v) <- rownames(tab)
@@ -263,7 +264,8 @@ is_colour <- function(x) {
 #' `nodecolor`, `nodesize`, `nodeshape` and `labelsize` each take the name of
 #' an attribute (looked up in `net`, then in `data`), a vector with one value
 #' per node (named by node label, or in node order), or a node-level result
-#' such as `xdegree(net)`, whose first numeric column is used.
+#' such as `xdegree(net)` or its `$nodes` table, whose first numeric column is
+#' used.
 #'
 #' * Colour: categories get distinct colours and a legend; a continuous
 #'   attribute gets shades of grey, darker for larger values (Figure 7.15). A
@@ -755,7 +757,14 @@ place_labels <- function(x, y, w, h, r, usr, has, segs = NULL) {
   reach <- 2 * max(w) + max(r)
   crowd <- vapply(seq_len(n), function(i) sum(abs(x - x[i]) < reach & abs(y - y[i]) < reach),
                   numeric(1))
-  placed <- matrix(0, 0, 4)
+  # Bounding boxes of the edges, so that each label looks only at the edges,
+  # nodes and labels near its node. Anything outside the box spanned by the
+  # eight candidate places cannot touch any of them, so the result is the same.
+  sbox <- cbind(pmin(segs[, 1], segs[, 3]), pmax(segs[, 1], segs[, 3]),
+                pmin(segs[, 2], segs[, 4]), pmax(segs[, 2], segs[, 4]))
+  near <- function(B, z) B[, 1] <= z[2] & B[, 2] >= z[1] & B[, 3] <= z[4] & B[, 4] >= z[3]
+  placed <- matrix(0, n, 4)
+  np <- 0L
   off <- matrix(0, n, 2)
   for (i in order(-crowd, seq_len(n))) {
     if (!has[i]) next
@@ -763,20 +772,30 @@ place_labels <- function(x, y, w, h, r, usr, has, segs = NULL) {
     ex <- 0.7 * r[i] + gap + w[i] / 2; ey <- 0.7 * r[i] + gap + h[i] / 2
     cand <- rbind(c(dx, 0), c(-dx, 0), c(0, dy), c(0, -dy),
                   c(ex, ey), c(-ex, ey), c(ex, -ey), c(-ex, -ey))
+    zone <- c(x[i] - max(dx, ex) - w[i] / 2, x[i] + max(dx, ex) + w[i] / 2,
+              y[i] - max(dy, ey) - h[i] / 2, y[i] + max(dy, ey) + h[i] / 2)
+    pl <- placed[seq_len(np), , drop = FALSE]
+    pl <- pl[near(pl, zone), , drop = FALSE]
+    nd <- nodes[-i, , drop = FALSE]
+    nd <- nd[near(nd, zone), , drop = FALSE]
+    insg <- near(sbox, zone)
+    sg <- segs[insg, , drop = FALSE]
+    sb <- sbox[insg, , drop = FALSE]
     area <- w[i] * h[i]
     best <- 1; bestscore <- Inf
     for (k in seq_len(nrow(cand))) {
       cx <- x[i] + cand[k, 1]; cy <- y[i] + cand[k, 2]
       b <- c(cx - w[i] / 2, cx + w[i] / 2, cy - h[i] / 2, cy + h[i] / 2)
-      s <- 3 * overlap(b, placed) / area + 2 * overlap(b, nodes[-i, , drop = FALSE]) / area +
-        sum(segs_cross_box(segs, b)) +
+      s <- 3 * overlap(b, pl) / area + 2 * overlap(b, nd) / area +
+        sum(segs_cross_box(sg[near(sb, b), , drop = FALSE], b)) +
         10 * (max(0, usr[1] - b[1]) + max(0, b[2] - usr[2]) +
               max(0, usr[3] - b[3]) + max(0, b[4] - usr[4])) / h[i]
       if (s < bestscore - 1e-12) { bestscore <- s; best <- k }
     }
     off[i, ] <- cand[best, ]
     cx <- x[i] + off[i, 1]; cy <- y[i] + off[i, 2]
-    placed <- rbind(placed, c(cx - w[i] / 2, cx + w[i] / 2, cy - h[i] / 2, cy + h[i] / 2))
+    np <- np + 1L
+    placed[np, ] <- c(cx - w[i] / 2, cx + w[i] / 2, cy - h[i] / 2, cy + h[i] / 2)
   }
   off
 }
@@ -790,11 +809,13 @@ segs_cross_box <- function(segs, b) {
   q <- cbind(segs[, 1] - b[1], b[2] - segs[, 1], segs[, 2] - b[3], b[4] - segs[, 2])
   t0 <- rep(0, nrow(segs)); t1 <- rep(1, nrow(segs)); ok <- rep(TRUE, nrow(segs))
   for (k in 1:4) {
-    par0 <- p[, k] == 0
-    ok <- ok & !(par0 & q[, k] < 0)
-    t <- q[, k] / ifelse(par0, 1, p[, k])
-    t0 <- ifelse(!par0 & p[, k] < 0, pmax(t0, t), t0)
-    t1 <- ifelse(!par0 & p[, k] > 0, pmin(t1, t), t1)
+    pk <- p[, k]; qk <- q[, k]
+    par0 <- pk == 0
+    ok <- ok & !(par0 & qk < 0)
+    t <- qk / (pk + par0)                     # p = 0 divides by 1
+    lo <- pk < 0; hi <- pk > 0
+    t0[lo] <- pmax(t0[lo], t[lo])
+    t1[hi] <- pmin(t1[hi], t[hi])
   }
   ok & t0 <= t1
 }
