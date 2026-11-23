@@ -144,7 +144,9 @@ is a multiple of the default for every label.
 }
 
 Text, factors, logicals and numbers with at most six distinct whole values
-are treated as categories; wrap a variable in \code{\link[=factor]{factor()}} to force it.
+are treated as categories; wrap a variable in \code{\link[=factor]{factor()}} to force it. A
+\code{Cluster} column, as in the result of \code{\link[=xleiden]{xleiden()}} or any other partition, is
+always drawn as categories, however many clusters there are.
 
 Tie values: when the drawn ties are valued and \code{edgewidth} is not given,
 line width (1 to 4) and darkness follow the value (Figures 7.5, 7.7).

@@ -115,6 +115,21 @@ test_that("node attributes come from names, data, vectors or results", {
                seq_along(labs))
   expect_error(node_values(1:3, NULL, NULL, labs, "", "nodesize"),
                "3 values but there are 18 nodes")
+  # A node table works like the result it came from.
+  expect_equal(node_values(deg$nodes, NULL, NULL, labs, "", "nodesize"),
+               node_values(deg, NULL, NULL, labs, "", "nodesize"))
+})
+
+test_that("a Cluster column is drawn as categories, however many clusters", {
+  net <- matrix(0, 20, 20, dimnames = list(paste0("n", 1:20), paste0("n", 1:20)))
+  part <- data.frame(Cluster = 1:20, row.names = paste0("n", 1:20))
+  expect_equal(arg_title(part, quote(cd$nodes)), "Cluster")
+  f <- tempfile(fileext = ".png")
+  expect_silent(xplot(net, nodecolor = part, file = f, label = FALSE))
+  expect_silent(xplot(net, nodecolor = part$Cluster, file = f, label = FALSE))
+  # Twenty categories get twenty different colours.
+  expect_equal(length(unique(plot_palette(20))), 20)
+  expect_equal(plot_palette(3), c("#56B4E9", "#E69F00", "#009E73"))
 })
 
 test_that("categories and sizes follow the documented rules", {

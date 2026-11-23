@@ -240,7 +240,9 @@ plot_palette <- function(k, palette = "color") {
   }
   p <- c("#56B4E9", "#E69F00", "#009E73", "#F0E442", "#0072B2", "#D55E00",
          "#CC79A7", "#999999")
-  p[(seq_len(k) - 1L) %% length(p) + 1L]
+  # Beyond eight, evenly spaced hues, so that no two categories share a colour.
+  if (k > length(p)) return(grDevices::hcl.colors(k, "Dynamic"))
+  p[seq_len(k)]
 }
 
 shape_pch <- c(circle = 21L, square = 22L, triangle = 24L, diamond = 23L,
@@ -279,7 +281,9 @@ is_colour <- function(x) {
 #'   is a multiple of the default for every label.
 #'
 #' Text, factors, logicals and numbers with at most six distinct whole values
-#' are treated as categories; wrap a variable in [factor()] to force it.
+#' are treated as categories; wrap a variable in [factor()] to force it. A
+#' `Cluster` column, as in the result of [xleiden()] or any other partition, is
+#' always drawn as categories, however many clusters there are.
 #'
 #' Tie values: when the drawn ties are valued and `edgewidth` is not given,
 #' line width (1 to 4) and darkness follow the value (Figures 7.5, 7.7).
@@ -387,6 +391,10 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
   val <- function(x, what) node_values(x, net, data, labels, "", what)
   col_v <- if (is_colour(nodecolor) && !(length(nodecolor) == 1 &&
                has_attribute(nodecolor, net, data))) NULL else val(nodecolor, "nodecolor")
+  # A Cluster column is a partition: categories however many there are.
+  if (!is.null(col_v) && identical(arg_title(nodecolor, substitute(nodecolor)), "Cluster")) {
+    col_v <- factor(col_v)
+  }
   shape_v <- if (is.character(nodeshape) && all(nodeshape %in% names(shape_pch)))
                NULL else val(nodeshape, "nodeshape")
   size_v <- val(nodesize, "nodesize")
@@ -555,7 +563,8 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
 # The legend title for an attribute argument: its name, or the expression.
 arg_title <- function(x, expr) {
   if (is.character(x) && length(x) == 1) return(x)
-  if (inherits(x, "xucinet_output")) return(names(x$nodes)[vapply(x$nodes, is.numeric, logical(1))][1])
+  if (inherits(x, "xucinet_output")) x <- x$nodes
+  if (is.data.frame(x)) return(names(x)[vapply(x, is.numeric, logical(1))][1])
   e <- deparse1(expr)
   if (grepl("[$]", e)) sub("^.*[$]", "", e) else e
 }
