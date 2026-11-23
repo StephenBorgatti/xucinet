@@ -11,6 +11,13 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **23 Nov 2026, evening (Claude Code, #57; Steve's `xplot(pv960, nodecolor = xleiden(pv960)$nodes)`).**
+  `xplot()` takes a node table (data frame) as `nodecolor` etc., using its first numeric
+  column; it failed in `is_categorical()`. `labelpos = "auto"` on pv960 took over 5 min;
+  `place_labels()` now tests only the edges, nodes and labels near each node, and
+  `segs_cross_box()` no longer uses `ifelse()`: identical placements (checked against the
+  old code), ~30 s. Commit fdbd36c; check 0/0/0. Not installed. Open question 3.
+
 - **23 Nov 2026, later (Claude Code; Steve reported the NA columns): `xcentrality()` is
   complete.** The seven suite columns that were NA (2-local eigenvector, ARD, 2-step
   betweenness, 2-step reach, k-coreness / in- and out-k-core, Frag, DwFrag) are ported from
@@ -857,5 +864,11 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
 answered 19 Oct: see Decisions.)
 
 (Question 2, #49, answered 4 Nov: see Decisions.)
+
+3. (#57, 23 Nov) `xplot()` on large networks: with 960 labels (pv960) the drawing is
+   unreadable and auto placement still takes ~30 s. Drop labels, or fall back to
+   `labelpos = "right"`, above some node count? And should a `Cluster` column (a partition)
+   always be drawn as categories? Today more than six clusters come out as grey shades
+   unless wrapped in `factor()`.
 
 
