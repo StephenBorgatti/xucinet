@@ -16,7 +16,8 @@ batch at the end.** Design questions for all remaining chapters are batched in
   column; it failed in `is_categorical()`. `labelpos = "auto"` on pv960 took over 5 min;
   `place_labels()` now tests only the edges, nodes and labels near each node, and
   `segs_cross_box()` no longer uses `ifelse()`: identical placements (checked against the
-  old code), ~30 s. Commit fdbd36c; check 0/0/0. Not installed. Open question 3.
+  old code), ~30 s. Commit fdbd36c. Then (Steve) a `Cluster` column is always categories,
+  cac4cea. check 0/0/0. Not installed. Open question 3 (labels on large networks).
 
 - **23 Nov 2026, later (Claude Code; Steve reported the NA columns): `xcentrality()` is
   complete.** The seven suite columns that were NA (2-local eigenvector, ARD, 2-step
@@ -857,6 +858,9 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
 - 4 Nov 2026 (Steve; #49): `callcenter`'s rho is 0.2-0.4 but not required to be
   significant (option c); Practice 14.2 says a network effect this size cannot be told
   apart from zero with 30 people.
+- 23 Nov 2026 (Steve; #57): in `xplot()` a `Cluster` column is always drawn as categories,
+  however many clusters. Beyond eight categories the palette is evenly spaced hues
+  (`hcl.colors(k, "Dynamic")`) rather than repeating the eight colours (cac4cea).
 
 ## Open questions for Steve
 
@@ -867,8 +871,6 @@ answered 19 Oct: see Decisions.)
 
 3. (#57, 23 Nov) `xplot()` on large networks: with 960 labels (pv960) the drawing is
    unreadable and auto placement still takes ~30 s. Drop labels, or fall back to
-   `labelpos = "right"`, above some node count? And should a `Cluster` column (a partition)
-   always be drawn as categories? Today more than six clusters come out as grey shades
-   unless wrapped in `factor()`.
+   `labelpos = "right"`, above some node count? (The Cluster half was answered: Decisions.)
 
 
