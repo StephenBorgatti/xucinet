@@ -131,6 +131,28 @@ test_that("an attribute can be named as a column of a data frame", {
   expect_equal(m["b", "c"], 1)
 })
 
+test_that("data = wins over the network's own attributes (#58)", {
+  net <- as_xucinet(zachary)
+  labs <- rownames(as.matrix(net))
+  net$attributes <- data.frame(Club = rep(1, 34), Age = 20, row.names = labs)
+  d <- data.frame(Club = rep(2, 34), Extra = 5, row.names = labs)
+  # The same name in both: data = is used.
+  expect_equal(unique(resolve_attribute("Club", net, d, "")$values), 2)
+  # Only on the network: still found.
+  expect_equal(unique(resolve_attribute("Age", net, d, "")$values), 20)
+  # Only in data =: found, though the network has a table.
+  expect_equal(unique(resolve_attribute("Extra", net, d, "")$values), 5)
+  # Neither: the error lists both tables.
+  expect_error(resolve_attribute("Nope", net, d, ""),
+               "In data: Club, Extra\n  On the network: Club, Age")
+  # A routine that uses the lookup.
+  h <- xhomophily(zachary, attribute = "Club", data = zachary_attr)
+  z <- zachary
+  z$attributes <- data.frame(Club = rep(1, 34), row.names = labs)
+  expect_equal(xhomophily(z, attribute = "Club", data = zachary_attr)$summary,
+               h$summary)
+})
+
 test_that("labels come from the vector, or from the network", {
   expect_equal(rownames(as.matrix(xattributetomatrix(four()))), names(four()))
   a <- unname(four())

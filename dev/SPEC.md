@@ -627,3 +627,12 @@ says which of ego's ties qualify, so `ties = "in"` means ego's incoming ties.
   in D4.
 - Defaults are unchanged: each follows its UCINET dialog (`"any"` for most, `"out"` for
   `xvaluedtiecomposition` and `xegoaltersimilarity`).
+
+## Addendum 24 Nov 2026: attribute lookup order (Steve, #58)
+
+An attribute given by name (`attribute =`, `partition =`, `nodecolor =`, ...) is looked up
+first in `data =` and then in the network's own `$attributes`. What the user passes in the
+call wins over what the network carries. This revises G3 of
+`dev/design/remaining-chapters-questions.md`, which had the network first. A name found in
+neither is an error that lists the columns of both. The wider plan for attributes and
+node-level results is `dev/design/attributes-plan.md` (a proposal, not yet decided).

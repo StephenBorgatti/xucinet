@@ -19,7 +19,7 @@ xaltercomposition(
 \item{net}{A network (any accepted form). 1-mode.}
 
 \item{attribute}{The attribute: a vector, or the name of a column looked up
-first in \code{net}'s attribute table and then in \code{data}.}
+first in \code{data} and then in \code{net}'s attribute table.}
 
 \item{type}{\code{"categorical"}, \code{"continuous"}, or \code{NULL} (the default) to
 decide from the attribute.}

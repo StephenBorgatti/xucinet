@@ -16,8 +16,8 @@ xcombinenodes(
 \item{net}{A network (any accepted form). 1-mode only; see the note below.}
 
 \item{attribute}{The partition: a vector (named, or in node order), or the
-name of a column, looked up first in \code{net}'s attribute table and then in
-\code{data}. One group per distinct value.}
+name of a column, looked up first in \code{data} and then in \code{net}'s attribute
+table. One group per distinct value.}
 
 \item{method}{The summary: \code{"mean"} (the dialog's default, and what UCINET
 calls the density), \code{"sum"}, \code{"count"} (how many ties are above zero),

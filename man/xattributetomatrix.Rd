@@ -16,7 +16,7 @@ xattributetomatrix(
 \arguments{
 \item{attribute}{The attribute: a vector (named, or matched to \code{net}'s
 nodes in order), or the name of a column, which is looked up first in
-\code{net}'s attribute table and then in \code{data}.}
+\code{data} and then in \code{net}'s attribute table.}
 
 \item{method}{One of \code{"same"} (the dialog's default: 1 where two nodes have
 the same value, 0 where they do not), \code{"diff"} (\code{a[i] - a[j]}),

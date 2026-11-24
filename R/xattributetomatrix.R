@@ -47,7 +47,7 @@ atm_methods <- list(
 #'
 #' @param attribute The attribute: a vector (named, or matched to `net`'s
 #'   nodes in order), or the name of a column, which is looked up first in
-#'   `net`'s attribute table and then in `data`.
+#'   `data` and then in `net`'s attribute table.
 #' @param method One of `"same"` (the dialog's default: 1 where two nodes have
 #'   the same value, 0 where they do not), `"diff"` (`a[i] - a[j]`),
 #'   `"absdiff"`, `"sqrdiff"`, `"product"`, `"sum"`, `"identity"` (the identity
@@ -121,19 +121,25 @@ normalize_attribute <- function(a, normalize) {
 }
 
 # G3: an attribute may be a vector, or the name of a column looked up first in
-# the network's own table and then in `data`.
+# `data` and then in the network's own table. What the user passes in the call
+# wins over what the network carries (#58): an edited copy of the attribute
+# table must not be overridden by the values stored on the network.
 resolve_attribute <- function(attribute, net, data, expr) {
   name <- ""
-  # The network's own table first, then `data`; neither is looked at unless
-  # the attribute arrived as a name.
+  # Neither table is looked at unless the attribute arrived as a name.
   from_net <- if (is.null(net)) NULL else xattributes(net)
   if (is.character(attribute) && length(attribute) == 1 &&
       !(is.null(from_net) && is.null(data))) {
     name <- attribute
-    tbl <- if (!is.null(from_net)) from_net else data
-    if (is.null(tbl) || !name %in% names(tbl)) {
-      stop("no attribute called \"", name, "\".\n",
-           "  Available: ", paste(names(tbl), collapse = ", "), call. = FALSE)
+    tbl <- if (!is.null(data) && name %in% names(data)) data
+           else if (!is.null(from_net) && name %in% names(from_net)) from_net
+           else NULL
+    if (is.null(tbl)) {
+      have <- c(if (!is.null(data)) paste0("  In data: ", paste(names(data), collapse = ", ")),
+                if (!is.null(from_net)) paste0("  On the network: ",
+                                               paste(names(from_net), collapse = ", ")))
+      stop("no attribute called \"", name, "\".\n", paste(have, collapse = "\n"),
+           call. = FALSE)
     }
     values <- tbl[[name]]
     labels <- rownames(tbl)

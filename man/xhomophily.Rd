@@ -17,7 +17,7 @@ xhomophily(
 \item{net}{A network (any accepted form). 1-mode only.}
 
 \item{attribute}{The grouping: a vector, or the name of a column looked up
-first in \code{net}'s attribute table and then in \code{data} (G3).}
+first in \code{data} and then in \code{net}'s attribute table (G3).}
 
 \item{directed}{\code{NULL} (detect), \code{TRUE}, or \code{FALSE} to ignore the direction
 of ties, which is the dialog's checkbox.}

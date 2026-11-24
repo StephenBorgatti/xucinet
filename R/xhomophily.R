@@ -35,7 +35,7 @@
 #'
 #' @param net A network (any accepted form). 1-mode only.
 #' @param attribute The grouping: a vector, or the name of a column looked up
-#'   first in `net`'s attribute table and then in `data` (G3).
+#'   first in `data` and then in `net`'s attribute table (G3).
 #' @param directed `NULL` (detect), `TRUE`, or `FALSE` to ignore the direction
 #'   of ties, which is the dialog's checkbox.
 #' @param weighted Treat the data as valued? `TRUE`, as the dialog does

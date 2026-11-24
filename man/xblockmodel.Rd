@@ -18,7 +18,7 @@ xblockmodel(
 \item{net}{A network (any accepted form). 1-mode.}
 
 \item{partition}{The groups: a vector with one value per node, the name of
-an attribute (looked up in \code{net}'s attributes and then in \code{data}), or a
+an attribute (looked up in \code{data} and then in \code{net}'s attributes), or a
 result object whose \verb{$nodes} has a \code{Cluster} column.}
 
 \item{relations}{Which relations to block, by name (in any case) or position. \code{NULL}, the

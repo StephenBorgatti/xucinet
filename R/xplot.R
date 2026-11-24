@@ -46,7 +46,7 @@ layout_methods <- c("spring", "kk", "mds", "nmds", "circle", "random", "groups",
 #'   bipartite graph, row nodes first.
 #' @param layout One of the methods above.
 #' @param attribute For `"groups"`: the grouping, a vector or the name of an
-#'   attribute (looked up in `net`, then `data`).
+#'   attribute (looked up in `data`, then `net`).
 #' @param data A data frame to look `attribute` up in.
 #' @param relation Which relations the layout is computed on, by name (in any
 #'   case) or position; all of them by default.
@@ -264,7 +264,7 @@ is_colour <- function(x) {
 #'
 #' @section How attributes are drawn:
 #' `nodecolor`, `nodesize`, `nodeshape` and `labelsize` each take the name of
-#' an attribute (looked up in `net`, then in `data`), a vector with one value
+#' an attribute (looked up in `data`, then in `net`), a vector with one value
 #' per node (named by node label, or in node order), or a node-level result
 #' such as `xdegree(net)` or its `$nodes` table, whose first numeric column is
 #' used.

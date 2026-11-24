@@ -30,7 +30,7 @@
 #'
 #' @param net A network (any accepted form). 1-mode only.
 #' @param attribute The grouping: a vector, or the name of a column looked up
-#'   first in `net`'s attribute table and then in `data` (G3).
+#'   first in `data` and then in `net`'s attribute table (G3).
 #' @param directed `NULL` (use the data as they are), `TRUE`, or `FALSE` to
 #'   symmetrize by the maximum first.
 #' @param data A data frame to look `attribute` up in.

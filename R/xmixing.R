@@ -81,7 +81,7 @@ mixing_models <- c(density = "density", configuration = "configuration",
 #'
 #' @param net A network (any accepted form). 1-mode.
 #' @param attribute The grouping: a vector, or the name of a column looked up
-#'   first in `net`'s attribute table and then in `data`. Numbers are rounded
+#'   first in `data` and then in `net`'s attribute table. Numbers are rounded
 #'   to whole numbers, as UCINET does.
 #' @param relation Which relation of a multi-relation dataset, by name (in any case) or
 #'   position. Defaults to the first.

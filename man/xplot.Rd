@@ -126,7 +126,7 @@ their places (7.5).
 \section{How attributes are drawn}{
 
 \code{nodecolor}, \code{nodesize}, \code{nodeshape} and \code{labelsize} each take the name of
-an attribute (looked up in \code{net}, then in \code{data}), a vector with one value
+an attribute (looked up in \code{data}, then in \code{net}), a vector with one value
 per node (named by node label, or in node order), or a node-level result
 such as \code{xdegree(net)} or its \verb{$nodes} table, whose first numeric column is
 used.

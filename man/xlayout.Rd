@@ -20,7 +20,7 @@ bipartite graph, row nodes first.}
 \item{layout}{One of the methods above.}
 
 \item{attribute}{For \code{"groups"}: the grouping, a vector or the name of an
-attribute (looked up in \code{net}, then \code{data}).}
+attribute (looked up in \code{data}, then \code{net}).}
 
 \item{data}{A data frame to look \code{attribute} up in.}
 

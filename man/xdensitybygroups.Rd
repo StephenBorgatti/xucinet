@@ -10,7 +10,7 @@ xdensitybygroups(net, attribute, directed = NULL, data = NULL, relation = NULL)
 \item{net}{A network (any accepted form). 1-mode only.}
 
 \item{attribute}{The grouping: a vector, or the name of a column looked up
-first in \code{net}'s attribute table and then in \code{data} (G3).}
+first in \code{data} and then in \code{net}'s attribute table (G3).}
 
 \item{directed}{\code{NULL} (use the data as they are), \code{TRUE}, or \code{FALSE} to
 symmetrize by the maximum first.}

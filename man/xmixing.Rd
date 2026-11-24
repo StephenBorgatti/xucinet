@@ -20,7 +20,7 @@ xmixing(
 \item{net}{A network (any accepted form). 1-mode.}
 
 \item{attribute}{The grouping: a vector, or the name of a column looked up
-first in \code{net}'s attribute table and then in \code{data}. Numbers are rounded
+first in \code{data} and then in \code{net}'s attribute table. Numbers are rounded
 to whole numbers, as UCINET does.}
 
 \item{relation}{Which relation of a multi-relation dataset, by name (in any case) or

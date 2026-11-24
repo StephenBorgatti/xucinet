@@ -40,8 +40,8 @@ agg_stats <- c(mean = "mean", count = "numpos", max = "max", min = "min",
 #'
 #' @param net A network (any accepted form). 1-mode only; see the note below.
 #' @param attribute The partition: a vector (named, or in node order), or the
-#'   name of a column, looked up first in `net`'s attribute table and then in
-#'   `data`. One group per distinct value.
+#'   name of a column, looked up first in `data` and then in `net`'s attribute
+#'   table. One group per distinct value.
 #' @param method The summary: `"mean"` (the dialog's default, and what UCINET
 #'   calls the density), `"sum"`, `"count"` (how many ties are above zero),
 #'   `"max"`, `"min"` or `"sd"` (the population form).

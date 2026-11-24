@@ -50,7 +50,7 @@ blockmodel_methods <- c(average = "Average", count = "Count > 0",
 #'
 #' @param net A network (any accepted form). 1-mode.
 #' @param partition The groups: a vector with one value per node, the name of
-#'   an attribute (looked up in `net`'s attributes and then in `data`), or a
+#'   an attribute (looked up in `data` and then in `net`'s attributes), or a
 #'   result object whose `$nodes` has a `Cluster` column.
 #' @param relations Which relations to block, by name (in any case) or position. `NULL`, the
 #'   default, blocks every relation, as UCINET does.

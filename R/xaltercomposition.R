@@ -59,7 +59,7 @@
 #'
 #' @param net A network (any accepted form). 1-mode.
 #' @param attribute The attribute: a vector, or the name of a column looked up
-#'   first in `net`'s attribute table and then in `data`.
+#'   first in `data` and then in `net`'s attribute table.
 #' @param type `"categorical"`, `"continuous"`, or `NULL` (the default) to
 #'   decide from the attribute.
 #' @param relation Which relation of a multi-relation dataset, by name (in any case) or
