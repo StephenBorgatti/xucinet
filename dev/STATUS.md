@@ -11,6 +11,14 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **24 Nov 2026 (Claude Code, #58; Steve): attribute lookup order fixed, attributes plan
+  written.** An attribute named in a call is looked up in `data =` first, then on the
+  network (8dc9619; SPEC addendum 24 Nov). Before, a network with `$attributes` made
+  `data =` invisible. `dev/design/attributes-plan.md` is the plan for attributes and
+  node-level results: `$` on reports, lowercase column names with UCINET headings for
+  printing, shipped networks carrying their `_attr` tables. It waits on open question 4.
+  Check 0/0/0. Not installed.
+
 - **23 Nov 2026, evening (Claude Code, #57; Steve's `xplot(pv960, nodecolor = xleiden(pv960)$nodes)`).**
   `xplot()` takes a node table (data frame) as `nodecolor` etc., using its first numeric
   column; it failed in `is_categorical()`. `labelpos = "auto"` on pv960 took over 5 min;
@@ -863,6 +871,8 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   (`hcl.colors(k, "Dynamic")`) rather than repeating the eight colours (cac4cea).
 - 23 Nov 2026 (Steve; #57): `xplot()` keeps labels on large networks; no automatic
   dropping and no switch to `labelpos = "right"` by size. `label = FALSE` is the user's call.
+- 24 Nov 2026 (Steve; #58): an attribute named in a call is looked up in `data =` first,
+  then in the network's `$attributes` (revises G3; SPEC addendum 24 Nov).
 
 ## Open questions for Steve
 
@@ -872,5 +882,11 @@ answered 19 Oct: see Decisions.)
 (Question 2, #49, answered 4 Nov: see Decisions.)
 
 (Question 3, #57, answered 23 Nov: see Decisions.)
+
+4. (24 Nov) Attributes and node-level results: the five decisions in section 4 of
+   `dev/design/attributes-plan.md`. They are: `$` on reports; lowercase names with printed
+   headings; attaching the `_attr` tables to the shipped networks and how chapter 5 teaches
+   it; name clashes (zachary's `Strength`, the precomputed centralities in pv504 and
+   camp92); attributes on 2-mode networks (supremecourt).
 
 
