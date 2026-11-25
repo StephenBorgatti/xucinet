@@ -635,4 +635,18 @@ first in `data =` and then in the network's own `$attributes`. What the user pas
 call wins over what the network carries. This revises G3 of
 `dev/design/remaining-chapters-questions.md`, which had the network first. A name found in
 neither is an error that lists the columns of both. The wider plan for attributes and
-node-level results is `dev/design/attributes-plan.md` (a proposal, not yet decided).
+node-level results is `dev/design/attributes-plan.md` (decided 25 Nov).
+
+## Addendum 25 Nov 2026: node attributes (Steve, `dev/design/attributes-plan.md`)
+
+- Reports answer `$` with their node columns after their own parts (`cent$eigenvector`);
+  `data =` accepts a report.
+- Node-table and attribute column names are lowercase valid R names; the UCINET headings
+  are kept for printing; name lookups ignore case.
+- Shipped networks carry their attributes in `$attributes`, joined by label; the `_attr`
+  objects keep shipping, built from the same source.
+- A 2-mode network's `$attributes` is one table over all nodes, rows then columns, with a
+  `mode` column; a variable of one mode is NA for the other; labels are unique across modes.
+  Users give one table per mode and never build the stacked table themselves.
+- Node values given with labels are matched by label; a node without a value is missing
+  (#59).

@@ -5,7 +5,8 @@ Status: step 1 done (#58). **Steve, 25 Nov: yes to 4a, 4b, 4c; 4d, drop the prec
 betweenness and eigenvector columns.** Then: zachary's `Strength` is renamed
 `supportstrength` in step 3. No code path confused it with the relation, but it read badly.
 pv504 loses all four precomputed scores (Degree, Closeness, Betweenness, Eigenvector),
-camp92 its Betweenness. Still open: 4e.
+camp92 its Betweenness. **4e: Option A, and the names below (Steve, 25 Nov).** Nothing is
+open.
 
 ## 1. The problem in one paragraph
 

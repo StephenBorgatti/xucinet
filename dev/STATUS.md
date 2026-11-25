@@ -18,7 +18,8 @@ batch at the end.** Design questions for all remaining chapters are batched in
   ("376 values but 385 nodes"). Partial matches warn unless the missing nodes are exactly
   one mode; labels that match no node are an error, never a positional match. The plan's
   4e records Cowork's two further helpers: per-mode `xmatch(..., rows =, cols =)` in step 4,
-  and `data = list(...)` in step 2. Check 0/0/0. Not installed.
+  and `data = list(...)` in step 2. Steve chose Option A and the names (25 Nov), so the
+  attributes plan is fully decided; steps 2-4 wait to be started. Check 0/0/0. Not installed.
 
 - **24 Nov 2026 (Claude Code, #58; Steve): attribute lookup order fixed, attributes plan
   written.** An attribute named in a call is looked up in `data =` first, then on the
@@ -890,6 +891,12 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
 - 25 Nov 2026 (Steve): zachary_attr `Strength` is renamed `supportstrength` in step 3;
   pv504_attr loses all four precomputed scores (Degree, Closeness, Betweenness,
   Eigenvector), camp92_attr its Betweenness.
+- 25 Nov 2026 (Steve; plan 4e): a 2-mode network's `$attributes` is one table over all
+  nodes, row nodes then column nodes, with a `mode` column ("row"/"col"); a variable of one
+  mode is NA for the other. Labels must be unique across modes (checked on attach);
+  `xtranspose()` flips the mode. Users supply one table per mode (`xmatch(..., rows =,
+  cols =)`, `data = list(...)`). supremecourt names: `year`, `majoritysize`,
+  `timesmajority`, `timesmajority1995` ... `timesmajority2004`.
 
 ## Open questions for Steve
 
@@ -900,10 +907,6 @@ answered 19 Oct: see Decisions.)
 
 (Question 3, #57, answered 23 Nov: see Decisions.)
 
-4. (24 Nov; 4a-4d answered 25 Nov, see Decisions) Still open in
-   `dev/design/attributes-plan.md`: 4e, attributes on 2-mode networks (supremecourt).
-   Option A (one stacked table with a `mode` column) is recommended. With Cowork's helpers,
-   users only ever see one table per mode. Also: are the `timesmajority1995` ... names
-   all right?
+(Question 4, the attributes plan, answered 25 Nov: see Decisions.)
 
 
