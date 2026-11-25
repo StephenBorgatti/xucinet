@@ -11,6 +11,14 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **25 Nov 2026 (Claude Code, #60): step 2 of the attributes plan done (cd87538).**
+  `cent$eigenvector` returns the node column (any case, named by label); the report's own
+  parts come first, and tab completion offers the columns. `data =` in every routine that
+  looks up an attribute by name takes a data frame, a report, or a list of them (one per
+  mode of a 2-mode network), and names match ignoring case. Next: step 3 (lowercase
+  column names with UCINET headings for printing), then step 4. Full suite and check
+  0/0/0. Not installed, not pushed.
+
 - **25 Nov 2026 (Claude Code, #59; Cowork's review of 4e).** `xplot()` matches node values
   by label, and nodes without a value are drawn as missing (5beb408). A 2-mode network's
   two attribute tables now work as they come:

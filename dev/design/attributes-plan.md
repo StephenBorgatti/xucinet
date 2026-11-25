@@ -52,7 +52,7 @@ already works, apart from the attributes. `cent$Eigenvector` returns NULL. Desig
 What the user passes in the call beats what the network carries. A name missing from
 `data =` is still found on the network, and the error message lists both tables.
 
-### Step 2: reports answer `$` with their node columns
+### Step 2: reports answer `$` with their node columns (done, #60)
 
 `cent$eigenvector` returns the column of `cent$nodes`. The report's own parts (`nodes`,
 `summary`, `matrices`, `assumptions`, `call`, ...) come first, so the 86 places in the
@@ -156,7 +156,7 @@ With these, Option A is only the stored form. Users and the book work with one t
 ## 5. Order of work
 
 1. #58, the lookup order. **Done**, commit on 24 Nov.
-2. After 4a: step 2 (one issue).
+2. Step 2. **Done** (#60, 25 Nov), with `data = list(...)` from 4e.
 3. After 4b: step 3. This is the largest step: every node-level routine, the snapshots, the
    `_attr` names. One issue, one commit per chapter's routines.
 4. After 4c-4e: step 4 and the subsetting and `xunpack()` fixes (one issue), then the

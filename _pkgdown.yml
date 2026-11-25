@@ -246,6 +246,7 @@ reference:
   - new_xucinet_output
   - print.xucinet_output
   - summary.xucinet_output
+  - "`$.xucinet_output`"
   - xnrelations
   - xucinet_1e_names
   - xucinet-1e
