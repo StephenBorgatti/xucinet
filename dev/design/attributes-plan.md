@@ -2,10 +2,10 @@
 
 24 Nov 2026, Claude Code, for Steve (and Cowork). Draws on Cowork's review of 23 Nov.
 Status: step 1 done (#58). **Steve, 25 Nov: yes to 4a, 4b, 4c; 4d, drop the precomputed
-betweenness and eigenvector columns.** Still open: zachary's `Strength` (no code path
-confuses it with the relation. The cost is readability, since the attribute means
-strength of support for the faction named in `Support`. Proposed: rename to
-`supportstrength` in step 3), pv504's `Degree` and `Closeness`, and 4e.
+betweenness and eigenvector columns.** Then: zachary's `Strength` is renamed
+`supportstrength` in step 3. No code path confused it with the relation, but it read badly.
+pv504 loses all four precomputed scores (Degree, Closeness, Betweenness, Eigenvector),
+camp92 its Betweenness. Still open: 4e.
 
 ## 1. The problem in one paragraph
 

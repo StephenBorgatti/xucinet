@@ -878,6 +878,9 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   printing) and 4c (shipped networks carry their `_attr` tables; short form in most
   chapters, separate table and `xmatch()` in chapter 5). 4d: precomputed betweenness and
   eigenvector columns are dropped from the shipped attribute data.
+- 25 Nov 2026 (Steve): zachary_attr `Strength` is renamed `supportstrength` in step 3;
+  pv504_attr loses all four precomputed scores (Degree, Closeness, Betweenness,
+  Eigenvector), camp92_attr its Betweenness.
 
 ## Open questions for Steve
 
@@ -888,10 +891,7 @@ answered 19 Oct: see Decisions.)
 
 (Question 3, #57, answered 23 Nov: see Decisions.)
 
-4. (24 Nov; 4a-4c and half of 4d answered 25 Nov, see Decisions) Still open in
-   `dev/design/attributes-plan.md`: zachary's `Strength` attribute (no functional clash with
-   the relation; rename to `supportstrength` in step 3, or keep?); whether pv504's `Degree`
-   and `Closeness` go with its betweenness and eigenvector; 4e, attributes on 2-mode
-   networks (supremecourt).
+4. (24 Nov; 4a-4d answered 25 Nov, see Decisions) Still open in
+   `dev/design/attributes-plan.md`: 4e, attributes on 2-mode networks (supremecourt).
 
 
