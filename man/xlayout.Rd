@@ -22,7 +22,9 @@ bipartite graph, row nodes first.}
 \item{attribute}{For \code{"groups"}: the grouping, a vector or the name of an
 attribute (looked up in \code{data}, then \code{net}).}
 
-\item{data}{A data frame to look \code{attribute} up in.}
+\item{data}{A data frame, a node-level result (its node table is used), or a
+list of them, in which to look \code{attribute} up first. Names match ignoring
+case.}
 
 \item{relation}{Which relations the layout is computed on, by name (in any
 case) or position; all of them by default.}

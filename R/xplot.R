@@ -47,7 +47,9 @@ layout_methods <- c("spring", "kk", "mds", "nmds", "circle", "random", "groups",
 #' @param layout One of the methods above.
 #' @param attribute For `"groups"`: the grouping, a vector or the name of an
 #'   attribute (looked up in `data`, then `net`).
-#' @param data A data frame to look `attribute` up in.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, in which to look `attribute` up first. Names match ignoring
+#'   case.
 #' @param relation Which relations the layout is computed on, by name (in any
 #'   case) or position; all of them by default.
 #' @param seed Random seed for `"spring"`, `"kk"` and `"random"`. The default
@@ -373,7 +375,9 @@ is_colour <- function(x) {
 #'   the layout is made, so the others keep their places (7.5.1).
 #' @param legend Draw legends for categorical colours and shapes and for
 #'   relations?
-#' @param data A data frame in which attribute names are looked up.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, such as one table per mode of a 2-mode network, in which
+#'   attribute names are looked up first. Names match ignoring case.
 #' @param seed Random seed for the layout; see [xlayout()].
 #' @param main A title.
 #' @param file Write the drawing to this file instead of the screen: `.png`,
@@ -605,8 +609,9 @@ arg_title <- function(x, expr) {
 }
 
 has_attribute <- function(name, net, data) {
-  a <- xattributes(net)
-  (!is.null(a) && name %in% names(a)) || (!is.null(data) && name %in% names(data))
+  tabs <- c(attribute_tables(data), list(xattributes(net)))
+  any(vapply(tabs, function(t) !is.null(t) && !is.null(column_of(t, name)),
+             logical(1)))
 }
 
 coords_by_label <- function(layout, labels, show) {

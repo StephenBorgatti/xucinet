@@ -32,7 +32,9 @@ for binary data), \code{"count"}, \code{"maximum"}, \code{"minimum"}, \code{"sd"
 \item{cutoff}{Where the image matrix puts a 1: a block value at or above
 it. \code{NULL}, the default, uses each relation's density.}
 
-\item{data}{A data frame to look \code{partition} up in.}
+\item{data}{A data frame, a node-level result (its node table is used), or a
+list of them, in which to look \code{partition} up first. Names match ignoring
+case.}
 }
 \value{
 An object of class \code{c("xblockmodel", "xucinet_output")}.

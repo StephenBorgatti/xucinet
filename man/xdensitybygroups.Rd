@@ -15,7 +15,9 @@ first in \code{data} and then in \code{net}'s attribute table (G3).}
 \item{directed}{\code{NULL} (use the data as they are), \code{TRUE}, or \code{FALSE} to
 symmetrize by the maximum first.}
 
-\item{data}{A data frame to look \code{attribute} up in.}
+\item{data}{A data frame, a node-level result (its node table is used), or a
+list of them, in which to look \code{attribute} up first. Names match ignoring
+case.}
 
 \item{relation}{Which relation of a multi-relation dataset, by name (in any
 case) or position. Defaults to the first, as in \code{\link[=xmixing]{xmixing()}}; the output

@@ -27,7 +27,9 @@ calls the density), \code{"sum"}, \code{"count"} (how many ties are above zero),
 "utilize diagonal (reflexive ties)" checkbox is. Forced on for 2-mode
 data, where the diagonal is an ordinary cell.}
 
-\item{data}{A data frame to look \code{attribute} up in.}
+\item{data}{A data frame, a node-level result (its node table is used), or a
+list of them, in which to look \code{attribute} up first. Names match ignoring
+case.}
 }
 \value{
 An \code{xucinet} object with one row and column per group, labelled by

@@ -87,7 +87,9 @@ mixing_models <- c(density = "density", configuration = "configuration",
 #'   position. Defaults to the first.
 #' @param directed Treat symmetric data as directed? `TRUE`, as the dialog
 #'   does. Has no effect on asymmetric data.
-#' @param data A data frame to look `attribute` up in.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, in which to look `attribute` up first. Names match ignoring
+#'   case.
 #' @param test Test the ANOVA density models by permutation, and print them?
 #'   `FALSE` by default.
 #' @param nperm Number of random permutations for the test. UCINET's default

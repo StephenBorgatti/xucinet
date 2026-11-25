@@ -96,7 +96,9 @@ overlaps least with the nodes, the labels already placed and the edges;
 shades from near-white to dark for print that may be greyscale. Shapes
 then carry the categories first.}
 
-\item{data}{A data frame in which attribute names are looked up.}
+\item{data}{A data frame, a node-level result (its node table is used), or a
+list of them, such as one table per mode of a 2-mode network, in which
+attribute names are looked up first. Names match ignoring case.}
 
 \item{seed}{Random seed for the layout; see \code{\link[=xlayout]{xlayout()}}.}
 

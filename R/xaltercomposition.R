@@ -70,7 +70,9 @@
 #'   `FALSE` by default.
 #' @param weighting Continuous only: `"analytic"` (the default), `"none"` or
 #'   `"multiply"`.
-#' @param data A data frame to look `attribute` up in.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, in which to look `attribute` up first. Names match ignoring
+#'   case.
 #' @return An object of class `c("xaltercomposition", "xucinet_output")` with
 #'   the measures in `$nodes`, in original node order, and, for a categorical
 #'   attribute, the attribute's frequencies in `$matrices$Frequencies`.

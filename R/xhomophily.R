@@ -45,7 +45,9 @@
 #'   on the raw values either way; that is UCINET issue 21, fix pending, and
 #'   xucinet does what the dialog says.
 #' @param diagonal Allow reflexive ties? `FALSE` by default.
-#' @param data A data frame to look `attribute` up in.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, in which to look `attribute` up first. Names match ignoring
+#'   case.
 #' @return An object of class `c("xhomophily", "xucinet_output")`. `$summary`
 #'   is a data frame with one row per relation and the seven measures as
 #'   columns, under UCINET's headings. The group-by-group

@@ -29,7 +29,9 @@ position. Defaults to the first.}
 \item{directed}{Treat symmetric data as directed? \code{TRUE}, as the dialog
 does. Has no effect on asymmetric data.}
 
-\item{data}{A data frame to look \code{attribute} up in.}
+\item{data}{A data frame, a node-level result (its node table is used), or a
+list of them, in which to look \code{attribute} up first. Names match ignoring
+case.}
 
 \item{test}{Test the ANOVA density models by permutation, and print them?
 \code{FALSE} by default.}

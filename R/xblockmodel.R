@@ -59,7 +59,9 @@ blockmodel_methods <- c(average = "Average", count = "Count > 0",
 #' @param diagonal Include the diagonal (self-ties)? `FALSE` by default.
 #' @param cutoff Where the image matrix puts a 1: a block value at or above
 #'   it. `NULL`, the default, uses each relation's density.
-#' @param data A data frame to look `partition` up in.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, in which to look `partition` up first. Names match ignoring
+#'   case.
 #' @return An object of class `c("xblockmodel", "xucinet_output")`.
 #'   `$nodes` holds `Block`, the group of each node; `$matrices` a table of
 #'   block values and an image matrix per relation; `$summary` the

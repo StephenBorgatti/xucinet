@@ -31,7 +31,9 @@ xucinet does what the dialog says.}
 
 \item{diagonal}{Allow reflexive ties? \code{FALSE} by default.}
 
-\item{data}{A data frame to look \code{attribute} up in.}
+\item{data}{A data frame, a node-level result (its node table is used), or a
+list of them, in which to look \code{attribute} up first. Names match ignoring
+case.}
 }
 \value{
 An object of class \code{c("xhomophily", "xucinet_output")}. \verb{$summary}

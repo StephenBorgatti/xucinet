@@ -382,6 +382,47 @@ summary.xucinet_output <- function(object, ...) {
   as.data.frame(s, stringsAsFactors = FALSE, check.names = FALSE)
 }
 
+#' Take a part of a report, or a column of its node table
+#'
+#' `x$nodes`, `x$summary`, `x$matrices` and the report's other parts work as
+#' for any list. Any other name is looked up among the columns of the node
+#' table, ignoring case, so `cent$eigenvector` is `cent$nodes$Eigenvector`. The
+#' column comes back named by node label, so it can be passed straight to
+#' [xplot()] or matched to another table.
+#'
+#' @param x A report (`xucinet_output`).
+#' @param name A part of the report or a column of its node table.
+#' @return The part, the column, or `NULL` when there is neither.
+#' @examples
+#' cent <- xcentrality(zachary)
+#' head(cent$eigenvector)
+#' xplot(zachary, nodesize = cent$eigenvector)
+#' @export
+`$.xucinet_output` <- function(x, name) {
+  parts <- names(unclass(x))
+  if (name %in% parts) return(.subset2(x, name))
+  nodes <- .subset2(x, "nodes")
+  if (is.data.frame(nodes)) {
+    hit <- column_of(nodes, name)
+    if (!is.null(hit)) {
+      v <- hit$values
+      if (.row_names_info(nodes) > 0) names(v) <- hit$labels
+      return(v)
+    }
+  }
+  # The rest as for a list: a unique partial match of a part's name.
+  .subset2(x, name, exact = FALSE)
+}
+
+#' @exportS3Method utils::.DollarNames
+.DollarNames.xucinet_output <- function(x, pattern = "") {
+  nodes <- .subset2(x, "nodes")
+  nm <- c("nodes", "summary", "matrices", "assumptions", "call",
+          if (is.data.frame(nodes)) tolower(names(nodes)))
+  nm <- intersect(nm, c(names(unclass(x)), tolower(names(nodes))))
+  grep(pattern, unique(nm), value = TRUE)
+}
+
 #' @export
 as.data.frame.xucinet_output <- function(x, ...) {
   if (!is.null(x$nodes)) return(x$nodes)

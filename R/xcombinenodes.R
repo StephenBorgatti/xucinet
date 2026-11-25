@@ -48,7 +48,9 @@ agg_stats <- c(mean = "mean", count = "numpos", max = "max", min = "min",
 #' @param diagonal Include the self-ties? `FALSE` by default, as the dialog's
 #'   "utilize diagonal (reflexive ties)" checkbox is. Forced on for 2-mode
 #'   data, where the diagonal is an ordinary cell.
-#' @param data A data frame to look `attribute` up in.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, in which to look `attribute` up first. Names match ignoring
+#'   case.
 #' @return An `xucinet` object with one row and column per group, labelled by
 #'   the attribute's values and titled `<name>-blk`. A group pair with no
 #'   usable cells comes back missing.

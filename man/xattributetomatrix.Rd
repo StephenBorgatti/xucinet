@@ -31,8 +31,9 @@ or \code{"minmax"} (the smaller over the larger, and 1 where they are equal).}
 \item{net}{A network to take node labels from, and to look \code{attribute} up
 in when it is a column name.}
 
-\item{data}{A data frame to look \code{attribute} up in when it is a column name
-and \code{net} does not carry it.}
+\item{data}{A data frame, a node-level result (its node table is used), or a
+list of them, in which to look \code{attribute} up first when it is a column
+name. Names match ignoring case.}
 }
 \value{
 A 1-mode \code{xucinet} object, \code{directed = TRUE} for the three

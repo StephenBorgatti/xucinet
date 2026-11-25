@@ -58,8 +58,9 @@ atm_methods <- list(
 #'   (subtract the mean and divide by the population standard deviation).
 #' @param net A network to take node labels from, and to look `attribute` up
 #'   in when it is a column name.
-#' @param data A data frame to look `attribute` up in when it is a column name
-#'   and `net` does not carry it.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, in which to look `attribute` up first when it is a column
+#'   name. Names match ignoring case.
 #' @return A 1-mode `xucinet` object, `directed = TRUE` for the three
 #'   asymmetric methods and `FALSE` otherwise, titled the way UCINET names it
 #'   (`camp92-sameGender`).
@@ -128,21 +129,32 @@ resolve_attribute <- function(attribute, net, data, expr) {
   name <- ""
   # Neither table is looked at unless the attribute arrived as a name.
   from_net <- if (is.null(net)) NULL else xattributes(net)
+  tabs <- attribute_tables(data)
   if (is.character(attribute) && length(attribute) == 1 &&
-      !(is.null(from_net) && is.null(data))) {
+      !(is.null(from_net) && !length(tabs))) {
     name <- attribute
-    tbl <- if (!is.null(data) && name %in% names(data)) data
-           else if (!is.null(from_net) && name %in% names(from_net)) from_net
-           else NULL
-    if (is.null(tbl)) {
-      have <- c(if (!is.null(data)) paste0("  In data: ", paste(names(data), collapse = ", ")),
+    # data = first (every table of a list that has the column, as for the two
+    # modes of a 2-mode network), then the network (#60).
+    hits <- Filter(Negate(is.null), lapply(tabs, function(t) column_of(t, name)))
+    if (!length(hits) && !is.null(from_net)) {
+      h <- column_of(from_net, name)
+      if (!is.null(h)) hits <- list(h)
+    }
+    if (!length(hits)) {
+      cols <- unique(unlist(lapply(tabs, names)))
+      have <- c(if (length(tabs)) paste0("  In data: ", paste(cols, collapse = ", ")),
                 if (!is.null(from_net)) paste0("  On the network: ",
                                                paste(names(from_net), collapse = ", ")))
       stop("no attribute called \"", name, "\".\n", paste(have, collapse = "\n"),
            call. = FALSE)
     }
-    values <- tbl[[name]]
-    labels <- rownames(tbl)
+    values <- do.call(c, lapply(hits, function(h) unname(h$values)))
+    labels <- unlist(lapply(hits, `[[`, "labels"))
+    if (length(hits) > 1 && anyDuplicated(labels)) {
+      stop("\"", name, "\" is in more than one table of data, and the label ",
+           labels[anyDuplicated(labels)], " is in more than one of them.",
+           call. = FALSE)
+    }
   } else {
     values <- attribute
     labels <- names(attribute)
@@ -160,6 +172,45 @@ resolve_attribute <- function(attribute, net, data, expr) {
   }
   title <- if (!is.null(net)) as_xucinet(net)$title else expr
   list(values = values, labels = labels, name = name, title = title)
+}
+
+# What `data =` may be: a data frame, a report (its node table), or a list of
+# either, such as one table per mode of a 2-mode network (#60). Always a list
+# of data frames, empty for NULL.
+attribute_tables <- function(data) {
+  if (is.null(data)) return(list())
+  one <- function(d) {
+    if (inherits(d, "xucinet_output")) d <- .subset2(d, "nodes")
+    if (is.null(d)) return(NULL)
+    if (!is.data.frame(d)) {
+      stop("data must be a data frame, a report with a node table, or a list of ",
+           "them.", call. = FALSE)
+    }
+    d
+  }
+  if (is.data.frame(data) || inherits(data, "xucinet_output")) data <- list(data)
+  if (!is.list(data)) {
+    stop("data must be a data frame, a report with a node table, or a list of ",
+         "them.", call. = FALSE)
+  }
+  Filter(Negate(is.null), lapply(data, one))
+}
+
+# A column of a table by name: the exact name, or else the one name that
+# matches ignoring case (#60; SPEC addendum 25 Nov). NULL when there is none.
+column_of <- function(tbl, name) {
+  nm <- names(tbl)
+  i <- match(name, nm)
+  if (is.na(i)) {
+    j <- which(tolower(nm) == tolower(name))
+    if (length(j) > 1) {
+      stop("\"", name, "\" matches more than one column ignoring case: ",
+           paste(nm[j], collapse = ", "), ".", call. = FALSE)
+    }
+    if (!length(j)) return(NULL)
+    i <- j
+  }
+  list(values = tbl[[i]], labels = rownames(tbl))
 }
 
 attribute_matrix <- function(a, method, labels) {

@@ -33,7 +33,9 @@
 #'   first in `data` and then in `net`'s attribute table (G3).
 #' @param directed `NULL` (use the data as they are), `TRUE`, or `FALSE` to
 #'   symmetrize by the maximum first.
-#' @param data A data frame to look `attribute` up in.
+#' @param data A data frame, a node-level result (its node table is used), or a
+#'   list of them, in which to look `attribute` up first. Names match ignoring
+#'   case.
 #' @param relation Which relation of a multi-relation dataset, by name (in any
 #'   case) or position. Defaults to the first, as in [xmixing()]; the output
 #'   names the relation used when the dataset has more than one. UCINET's
