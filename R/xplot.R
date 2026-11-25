@@ -74,7 +74,7 @@ xlayout <- function(net, layout = "spring", attribute = NULL, data = NULL,
       stop('layout = "groups" needs an attribute to group by.', call. = FALSE)
     }
     groups <- node_values(attribute, net, data, g$labels,
-                          deparse1(substitute(attribute)), "attribute")
+                          deparse1(substitute(attribute)), "attribute", g$mode)
   }
   if (layout == "bipartite" && is.null(g$mode)) {
     stop('layout = "bipartite" is for 2-mode data.', call. = FALSE)
@@ -180,7 +180,7 @@ layout_coords <- function(adj, layout, seed, groups = NULL, mode = NULL) {
 # A per-node value from what the user gave: NULL, the name of an attribute
 # (in `net`, then `data`), a node-level result (its first numeric column), or a
 # vector, named by node label or in node order. Returns NULL for NULL.
-node_values <- function(x, net, data, labels, expr, what) {
+node_values <- function(x, net, data, labels, expr, what, mode = NULL) {
   if (is.null(x)) return(NULL)
   n <- length(labels)
   if (inherits(x, "xucinet_output") || is.data.frame(x)) {
@@ -199,8 +199,34 @@ node_values <- function(x, net, data, labels, expr, what) {
     names(x) <- res$labels
   }
   if (is.factor(x)) x <- droplevels(x)
-  if (!is.null(names(x)) && all(labels %in% names(x))) {
-    return(x[match(labels, names(x))])
+  nm <- names(x)
+  # A table's automatic row names (1, 2, ...) are positions, not labels.
+  if (!is.null(nm) && identical(nm, as.character(seq_along(x))) &&
+      !any(labels %in% nm)) nm <- NULL
+  # Named values are matched by label (#59). Nodes without a value are missing,
+  # as are the other mode's nodes when a 2-mode network's attributes come one
+  # table per mode.
+  if (!is.null(nm)) {
+    hit <- match(labels, nm)
+    if (all(is.na(hit))) {
+      stop(what, ": none of its labels (", paste(utils::head(nm, 3), collapse = ", "),
+           if (length(nm) > 3) ", ...", ") is a node label (",
+           paste(utils::head(labels, 3), collapse = ", "),
+           if (n > 3) ", ...", ").\n  If the node IDs are in a column of the ",
+           "table, make them its row names.", call. = FALSE)
+    }
+    miss <- is.na(hit)
+    one_mode <- !is.null(mode) && length(unique(mode[miss])) == 1 &&
+      all(miss == (mode == mode[miss][1]))
+    if (any(miss) && !one_mode) {
+      warning(what, ": ", sum(miss), " node", if (sum(miss) > 1) "s have" else " has",
+              " no value and ", if (sum(miss) > 1) "are" else "is",
+              " drawn as missing: ", paste(utils::head(labels[miss], 5), collapse = ", "),
+              if (sum(miss) > 5) ", ...", call. = FALSE)
+    }
+    out <- x[hit]
+    names(out) <- labels
+    return(out)
   }
   if (length(x) == 1) return(rep(x, n))
   if (length(x) != n) {
@@ -268,6 +294,15 @@ is_colour <- function(x) {
 #' per node (named by node label, or in node order), or a node-level result
 #' such as `xdegree(net)` or its `$nodes` table, whose first numeric column is
 #' used.
+#'
+#' Values with labels (a named vector, or a table whose row names are node
+#' labels) are matched to the nodes by label, and a node without a value is
+#' drawn as missing: white, the smallest size, the default shape. So the two
+#' attribute tables of a 2-mode network can be used as they come, one per
+#' mode: `xplot(supremecourt, nodecolor = "Year", data =
+#' supremecourt_cases_attr)` colours the cases and leaves the judges white.
+#' Nodes left without a value otherwise draw a warning that names them, and
+#' labels that match no node at all are an error.
 #'
 #' * Colour: categories get distinct colours and a legend; a continuous
 #'   attribute gets shades of grey, darker for larger values (Figure 7.15). A
@@ -388,7 +423,7 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
   drawn <- Reduce(`|`, tie)
 
   # Node values, taken on every node before any are left out.
-  val <- function(x, what) node_values(x, net, data, labels, "", what)
+  val <- function(x, what) node_values(x, net, data, labels, "", what, g$mode)
   col_v <- if (is_colour(nodecolor) && !(length(nodecolor) == 1 &&
                has_attribute(nodecolor, net, data))) NULL else val(nodecolor, "nodecolor")
   # A Cluster column is a partition: categories however many there are.
@@ -425,7 +460,7 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
       if (is.null(extra$attribute)) {
         stop('layout = "groups" needs attribute =.', call. = FALSE)
       }
-      groups <- node_values(extra$attribute, net, data, labels, "", "attribute")[sub]
+      groups <- node_values(extra$attribute, net, data, labels, "", "attribute", g$mode)[sub]
     }
     method <- match.arg(tolower(layout), layout_methods)
     adj <- (drawn | t(drawn))[sub, sub, drop = FALSE]

@@ -302,3 +302,45 @@ test_that("auto label placement moves a label off an edge", {
                       c(-Inf, Inf, -Inf, Inf), c(TRUE, FALSE))
   expect_gt(off[1, 1], 0)
 })
+
+test_that("2-mode attributes can come one table per mode (#59)", {
+  pdf(NULL); on.exit(grDevices::dev.off())
+  net <- supremecourt
+  ca <- supremecourt_cases_attr
+  ja <- supremecourt_judges_attr
+  g <- plot_graph(as_xucinet(net), NULL)
+  labs <- g$labels
+  # A case variable from the cases' table: the judges are missing.
+  v <- node_values("Year", net, ca, labs, "", "nodecolor", g$mode)
+  expect_length(v, 385)
+  expect_equal(unname(v[rownames(ca)]), ca$Year)
+  expect_true(all(is.na(v[rownames(ja)])))
+  # The order of the table's rows does not matter.
+  shuf <- ca[rev(seq_len(nrow(ca))), , drop = FALSE]
+  expect_equal(node_values("Year", net, shuf, labs, "", "nodecolor", g$mode), v)
+  # Without a warning, since the missing nodes are exactly one mode.
+  expect_no_warning(xplot(net, nodecolor = "Year", data = ca))
+  expect_no_warning(xplot(net, nodesize = "NoTimesMajority", data = ja))
+  # Variables from both modes in one plot.
+  expect_no_warning(xplot(net, nodecolor = setNames(ca$Year, rownames(ca)),
+                          nodesize = setNames(ja$NoTimesMajority, rownames(ja))))
+})
+
+test_that("node values are matched by label, never silently by position (#59)", {
+  labs <- rownames(as.matrix(zachary))
+  # Some nodes missing: a warning that names them.
+  part <- zachary_attr[-(1:2), , drop = FALSE]
+  expect_warning(v <- node_values("Club", zachary, part, labs, "", "nodecolor"),
+                 "2 nodes have no value.*A01, A02")
+  expect_true(all(is.na(v[1:2])))
+  # Labels that match no node: an error, not a positional match.
+  bad <- zachary_attr
+  rownames(bad) <- paste0("x", 1:34)
+  expect_error(node_values("Club", zachary, bad, labs, "", "nodecolor"),
+               "none of its labels")
+  # Automatic row names are positions.
+  pos <- zachary_attr
+  rownames(pos) <- NULL
+  expect_equal(unname(node_values("Club", zachary, pos, labs, "", "nodecolor")),
+               zachary_attr$Club)
+})

@@ -130,6 +130,14 @@ an attribute (looked up in \code{data}, then in \code{net}), a vector with one v
 per node (named by node label, or in node order), or a node-level result
 such as \code{xdegree(net)} or its \verb{$nodes} table, whose first numeric column is
 used.
+
+Values with labels (a named vector, or a table whose row names are node
+labels) are matched to the nodes by label, and a node without a value is
+drawn as missing: white, the smallest size, the default shape. So the two
+attribute tables of a 2-mode network can be used as they come, one per
+mode: \code{xplot(supremecourt, nodecolor = "Year", data = supremecourt_cases_attr)} colours the cases and leaves the judges white.
+Nodes left without a value otherwise draw a warning that names them, and
+labels that match no node at all are an error.
 \itemize{
 \item Colour: categories get distinct colours and a legend; a continuous
 attribute gets shades of grey, darker for larger values (Figure 7.15). A
