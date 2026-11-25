@@ -873,6 +873,11 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   dropping and no switch to `labelpos = "right"` by size. `label = FALSE` is the user's call.
 - 24 Nov 2026 (Steve; #58): an attribute named in a call is looked up in `data =` first,
   then in the network's `$attributes` (revises G3; SPEC addendum 24 Nov).
+- 25 Nov 2026 (Steve; `dev/design/attributes-plan.md` section 4): yes to 4a (`$` on reports
+  falls through to the node table), 4b (lowercase column names, UCINET headings kept for
+  printing) and 4c (shipped networks carry their `_attr` tables; short form in most
+  chapters, separate table and `xmatch()` in chapter 5). 4d: precomputed betweenness and
+  eigenvector columns are dropped from the shipped attribute data.
 
 ## Open questions for Steve
 
@@ -883,10 +888,10 @@ answered 19 Oct: see Decisions.)
 
 (Question 3, #57, answered 23 Nov: see Decisions.)
 
-4. (24 Nov) Attributes and node-level results: the five decisions in section 4 of
-   `dev/design/attributes-plan.md`. They are: `$` on reports; lowercase names with printed
-   headings; attaching the `_attr` tables to the shipped networks and how chapter 5 teaches
-   it; name clashes (zachary's `Strength`, the precomputed centralities in pv504 and
-   camp92); attributes on 2-mode networks (supremecourt).
+4. (24 Nov; 4a-4c and half of 4d answered 25 Nov, see Decisions) Still open in
+   `dev/design/attributes-plan.md`: zachary's `Strength` attribute (no functional clash with
+   the relation; rename to `supportstrength` in step 3, or keep?); whether pv504's `Degree`
+   and `Closeness` go with its betweenness and eigenvector; 4e, attributes on 2-mode
+   networks (supremecourt).
 
 
