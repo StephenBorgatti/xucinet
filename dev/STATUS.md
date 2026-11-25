@@ -11,6 +11,15 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **25 Nov 2026 (Claude Code, #59; Cowork's review of 4e).** `xplot()` matches node values
+  by label, and nodes without a value are drawn as missing (5beb408). A 2-mode network's
+  two attribute tables now work as they come:
+  `xplot(supremecourt, nodecolor = "Year", data = supremecourt_cases_attr)` failed before
+  ("376 values but 385 nodes"). Partial matches warn unless the missing nodes are exactly
+  one mode; labels that match no node are an error, never a positional match. The plan's
+  4e records Cowork's two further helpers: per-mode `xmatch(..., rows =, cols =)` in step 4,
+  and `data = list(...)` in step 2. Check 0/0/0. Not installed.
+
 - **24 Nov 2026 (Claude Code, #58; Steve): attribute lookup order fixed, attributes plan
   written.** An attribute named in a call is looked up in `data =` first, then on the
   network (8dc9619; SPEC addendum 24 Nov). Before, a network with `$attributes` made
@@ -893,5 +902,8 @@ answered 19 Oct: see Decisions.)
 
 4. (24 Nov; 4a-4d answered 25 Nov, see Decisions) Still open in
    `dev/design/attributes-plan.md`: 4e, attributes on 2-mode networks (supremecourt).
+   Option A (one stacked table with a `mode` column) is recommended. With Cowork's helpers,
+   users only ever see one table per mode. Also: are the `timesmajority1995` ... names
+   all right?
 
 

@@ -137,6 +137,21 @@ rows then columns, with a `mode` column, the form `xbipartite()` already produce
 judge-only variables are NA for cases. The alternative is two slots. Neither is built yet.
 The proposal changes nothing for 1-mode data.
 
+*Cowork, 25 Nov:* users arrive with three objects (network, cases table, judges table), so
+what matters is that they never have to build the stacked table themselves. Done and planned:
+- **Done (#59):** xplot matches node values by label, and nodes without a value are drawn
+  as missing. So `xplot(supremecourt, nodecolor = "Year", data = supremecourt_cases_attr)`
+  works with the table as it comes. It failed before with "376 values but 385 nodes".
+  Missing nodes that are not exactly one mode give a warning, and labels that match no node
+  are an error.
+- **For step 4:** attaching takes one table per mode, e.g.
+  `xmatch(net, rows = cases_attr, cols = judges_attr, attach = TRUE)`, and builds the stacked
+  table and its `mode` column itself.
+- **For step 2:** `data =` accepts a list of tables, `data = list(cases_attr, judges_attr)`,
+  for plots that use variables from both modes.
+
+With these, Option A is only the stored form. Users and the book work with one table per mode.
+
 ## 5. Order of work
 
 1. #58, the lookup order. **Done**, commit on 24 Nov.
