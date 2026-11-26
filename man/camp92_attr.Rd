@@ -5,11 +5,10 @@
 \alias{camp92_attr}
 \title{Camp 92 participant attributes}
 \format{
-A data frame, 18 rows keyed by participant name, 3 columns:
+A data frame, 18 rows keyed by participant name, 2 columns:
 \describe{
-\item{Gender}{1 = female, 2 = male}
-\item{Role}{1 = participant, 2 = instructor}
-\item{Betweenness}{betweenness centrality, as reported in the book}
+\item{gender}{1 = female, 2 = male}
+\item{role}{1 = participant, 2 = instructor}
 }
 }
 \source{

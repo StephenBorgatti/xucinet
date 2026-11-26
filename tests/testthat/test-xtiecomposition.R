@@ -23,13 +23,13 @@ valued <- function() {
 # ---- xtiecomposition: hand-computed -------------------------------------------
 
 test_that("columns are Ties, a count and a proportion per relation, Blau, IQV", {
-  expect_equal(names(xtiecomposition(two_rel())$nodes),
+  expect_equal(node_headings(xtiecomposition(two_rel())$nodes),
                c("Ties", "fFriend", "fAdvice", "pFriend", "pAdvice", "Blau", "IQV"))
 })
 
 test_that("any counts a tie either way once", {
   nd <- xtiecomposition(two_rel())$nodes
-  expect_equal(unlist(nd["a", ]),
+  expect_equal(urow(nd["a", ]),
                c(Ties = 2, fFriend = 1, fAdvice = 1, pFriend = 0.5, pAdvice = 0.5,
                  Blau = 0.5, IQV = 1))
   expect_equal(nd["b", "Blau"], 0)
@@ -43,8 +43,8 @@ test_that("both counts a reciprocated tie twice", {
 })
 
 test_that("out, in and reciprocated", {
-  expect_equal(xtiecomposition(two_rel(), ties = "out")$nodes["c", "Ties"], 0)
-  expect_equal(xtiecomposition(two_rel(), ties = "in")$nodes["c", "Ties"], 1)
+  expect_equal(xtiecomposition(two_rel(), ties = "out")$nodes["c", "ties"], 0)
+  expect_equal(xtiecomposition(two_rel(), ties = "in")$nodes["c", "ties"], 1)
   nd <- xtiecomposition(two_rel(), ties = "reciprocated")$nodes
   expect_equal(nd["a", "Ties"], 1)
   expect_equal(nd["a", "fAdvice"], 0)
@@ -53,7 +53,7 @@ test_that("out, in and reciprocated", {
 test_that("an ego with no ties has missing proportions and heterogeneity", {
   nd <- xtiecomposition(two_rel(), ties = "out")$nodes
   expect_equal(nd["c", "fFriend"], 0)
-  expect_true(all(is.na(unlist(nd["c", c("pFriend", "pAdvice", "Blau", "IQV")]))))
+  expect_true(all(is.na(urow(nd["c", c("pFriend", "pAdvice", "Blau", "IQV")]))))
 })
 
 test_that("a zero is never a tie, whatever the test", {
@@ -63,8 +63,8 @@ test_that("a zero is never a tie, whatever the test", {
 
 test_that("the valid-tie test selects values", {
   m <- valued()
-  expect_equal(xtiecomposition(m, ties = "out", op = ">", cutoff = 3)$nodes["a", "Ties"], 1)
-  expect_equal(xtiecomposition(m, ties = "out", op = "==", cutoff = 3)$nodes["a", "Ties"], 1)
+  expect_equal(xtiecomposition(m, ties = "out", op = ">", cutoff = 3)$nodes["a", "ties"], 1)
+  expect_equal(xtiecomposition(m, ties = "out", op = "==", cutoff = 3)$nodes["a", "ties"], 1)
 })
 
 test_that("equal counts only reciprocated ties with the same value", {
@@ -78,22 +78,22 @@ test_that("diagonal = TRUE counts ties to self (UCINET issue 18)", {
   expect_differs_from_ucinet(18)
   m <- valued()
   m["a", "a"] <- 1
-  expect_equal(xtiecomposition(m, ties = "out")$nodes["a", "Ties"], 2)
-  expect_equal(xtiecomposition(m, ties = "out", diagonal = TRUE)$nodes["a", "Ties"], 3)
+  expect_equal(xtiecomposition(m, ties = "out")$nodes["a", "ties"], 2)
+  expect_equal(xtiecomposition(m, ties = "out", diagonal = TRUE)$nodes["a", "ties"], 3)
 })
 
 test_that("one relation reduces to degree, and says so", {
   res <- xtiecomposition(campnet, ties = "out")
   a <- (as.matrix(campnet) > 0) * 1
   diag(a) <- 0
-  expect_equal(res$nodes$Ties, unname(rowSums(a)))
+  expect_equal(res$nodes$ties, unname(rowSums(a)))
   expect_true(any(grepl("One relation", res$assumptions)))
-  expect_true(all(is.na(res$nodes$IQV)))
+  expect_true(all(is.na(res$nodes$iqv)))
 })
 
 test_that("relations picks a subset", {
   nd <- xtiecomposition(sampson, relations = c("LikeT1", "Dislike"))$nodes
-  expect_equal(names(nd), c("Ties", "fLikeT1", "fDislike", "pLikeT1", "pDislike",
+  expect_equal(node_headings(nd), c("Ties", "fLikeT1", "fDislike", "pLikeT1", "pDislike",
                             "Blau", "IQV"))
   expect_error(xtiecomposition(sampson, relations = "nope"), "Available")
 })
@@ -105,40 +105,40 @@ test_that("the report prints", {
 # ---- xvaluedtiecomposition: hand-computed ---------------------------------------
 
 test_that("columns are UCINET's seven", {
-  expect_equal(names(xvaluedtiecomposition(valued())$nodes),
+  expect_equal(node_headings(xvaluedtiecomposition(valued())$nodes),
                c("# of ties", "Sum of values", "Mean", "Std Dev", "Min", "Max",
                  "Range"))
 })
 
 test_that("out-ties by default", {
-  r <- unlist(xvaluedtiecomposition(valued())$nodes["a", ])
+  r <- urow(xvaluedtiecomposition(valued())$nodes["a", ])
   expect_equal(unname(r), c(2, 8, 4, 1, 3, 5, 2))   # population sd of 3 and 5
 })
 
 test_that("in-ties", {
-  r <- unlist(xvaluedtiecomposition(valued(), ties = "in")$nodes["a", ])
+  r <- urow(xvaluedtiecomposition(valued(), ties = "in")$nodes["a", ])
   expect_equal(unname(r), c(1, 2, 2, 0, 2, 2, 0))
 })
 
 test_that("both takes the incoming tie's own value (UCINET issue 19)", {
   expect_differs_from_ucinet(19)
   # 3 and 5 out, 2 in from c. UCINET adds x(a,c) = 5 for the incoming tie.
-  r <- unlist(xvaluedtiecomposition(valued(), ties = "both")$nodes["a", ])
+  r <- urow(xvaluedtiecomposition(valued(), ties = "both")$nodes["a", ])
   expect_equal(r[["# of ties"]], 3)
   expect_equal(r[["Sum of values"]], 10)
 })
 
 test_that("reciprocated and equal", {
-  r <- unlist(xvaluedtiecomposition(valued(), ties = "reciprocated")$nodes["a", ])
+  r <- urow(xvaluedtiecomposition(valued(), ties = "reciprocated")$nodes["a", ])
   expect_equal(r[["# of ties"]], 2)              # both values of the a-c pair
   expect_equal(r[["Sum of values"]], 7)
-  r2 <- unlist(xvaluedtiecomposition(valued(), ties = "equal")$nodes["a", ])
+  r2 <- urow(xvaluedtiecomposition(valued(), ties = "equal")$nodes["a", ])
   expect_equal(r2[["# of ties"]], 0)
   expect_true(all(is.na(r2[-1])))
 })
 
 test_that("an ego with no ties has a count of 0 and nothing else", {
-  r <- unlist(xvaluedtiecomposition(valued())$nodes["b", ])
+  r <- urow(xvaluedtiecomposition(valued())$nodes["b", ])
   expect_equal(r[["# of ties"]], 0)
   expect_true(all(is.na(r[-1])))
 })
@@ -146,7 +146,7 @@ test_that("an ego with no ties has a count of 0 and nothing else", {
 test_that("missing cells are skipped", {
   m <- valued()
   m["a", "b"] <- NA
-  expect_equal(xvaluedtiecomposition(m)$nodes["a", "# of ties"], 1)
+  expect_equal(xvaluedtiecomposition(m)$nodes["a", "ofties"], 1)
 })
 
 test_that("the report prints", {
@@ -156,8 +156,8 @@ test_that("the report prints", {
 # ---- cross-check --------------------------------------------------------------
 
 test_that("the count of out-ties is xdegree on the dichotomized network", {
-  d <- xdegree(camp92, weighted = FALSE)$nodes$Outdeg
-  expect_equal(xvaluedtiecomposition(camp92)$nodes$`# of ties`, d)
+  d <- xdegree(camp92, weighted = FALSE)$nodes$outdeg
+  expect_equal(xvaluedtiecomposition(camp92)$nodes$ofties, d)
 })
 
 # ---- goldens (menu runs) ------------------------------------------------------

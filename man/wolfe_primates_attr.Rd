@@ -7,9 +7,9 @@
 \format{
 A data frame, 20 rows keyed by animal id, 3 columns:
 \describe{
-\item{Age}{age in years}
-\item{Sex}{1 = male, 2 = female}
-\item{Rank}{rank in the troop, 1 being highest}
+\item{age}{age in years}
+\item{sex}{1 = male, 2 = female}
+\item{rank}{rank in the troop, 1 being highest}
 }
 }
 \source{

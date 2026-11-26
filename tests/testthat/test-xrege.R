@@ -95,7 +95,7 @@ test_that("more iterations refine, and the clustering is xhclust's", {
   expect_false(isTRUE(all.equal(a, b)))
   r <- xrege(campnet, k = 2)
   h <- xhclust(r$matrices[[1]], type = "similarities", k = 2, plot = FALSE)
-  expect_equal(r$nodes$Cluster, h$nodes$Cluster)
+  expect_equal(r$nodes$cluster, h$nodes$cluster)
 })
 
 test_that("2-mode data are refused, as UCINET does", {

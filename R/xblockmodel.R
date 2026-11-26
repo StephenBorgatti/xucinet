@@ -68,7 +68,7 @@ blockmodel_methods <- c(average = "Average", count = "Count > 0",
 #'   autocorrelation and the cutoff per relation.
 #' @seealso [xcombinenodes()], [xdensitybygroups()], [xstructuralequivalence()].
 #' @examples
-#' xblockmodel(campnet, camp92_attr$Gender)
+#' xblockmodel(campnet, camp92_attr$gender)
 #' @export
 xblockmodel <- function(net, partition, relations = NULL,
                         method = c("average", "count", "maximum", "minimum",
@@ -79,11 +79,11 @@ xblockmodel <- function(net, partition, relations = NULL,
   require_1mode(net, "xblockmodel()")
 
   if (inherits(partition, "xucinet_output")) {
-    if (is.null(partition$nodes$Cluster) || all(is.na(partition$nodes$Cluster))) {
+    if (is.null(partition$nodes$cluster) || all(is.na(partition$nodes$cluster))) {
       stop("xblockmodel(): that result has no Cluster column to block by.",
            call. = FALSE)
     }
-    groups <- partition$nodes$Cluster
+    groups <- partition$nodes$cluster
   } else {
     expr <- deparse1(substitute(partition))
     groups <- resolve_attribute(partition, net, data, expr)$values

@@ -6,7 +6,7 @@ test_that("the scores are what they say, by hand", {
   m <- matrix(0, 3, 3, dimnames = list(letters[1:3], letters[1:3]))
   m["a", "b"] <- m["a", "c"] <- m["b", "c"] <- 1
   nd <- xinverseweighteddegree(m)$nodes
-  expect_equal(names(nd), c("OutIWD", "InIWD", "nOutIWD", "nInIWD"))
+  expect_equal(node_headings(nd), c("OutIWD", "InIWD", "nOutIWD", "nInIWD"))
   expect_equal(nd$OutIWD, c(1 / 1 + 1 / 2, 1 / 2, 0))
   expect_equal(nd$InIWD, c(0, 1 / 2, 1 / 2 + 1))
   expect_equal(nd$nOutIWD, nd$OutIWD / 2)
@@ -15,13 +15,13 @@ test_that("the scores are what they say, by hand", {
 test_that("in-IWD is the column sums of the row-stochastic matrix", {
   m <- as.matrix(campnet)
   diag(m) <- 0
-  expect_equal(xinverseweighteddegree(campnet)$nodes$InIWD,
+  expect_equal(xinverseweighteddegree(campnet)$nodes$iniwd,
                unname(colSums(m / rowSums(m))))
 })
 
 test_that("symmetric data give one measure", {
   r <- xinverseweighteddegree(xsymmetrize(campnet))
-  expect_equal(names(r$nodes), c("IWD", "nIWD"))
+  expect_equal(node_headings(r$nodes), c("IWD", "nIWD"))
 })
 
 test_that("normalize chooses what is printed first, not what is returned", {

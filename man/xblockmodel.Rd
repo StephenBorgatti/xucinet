@@ -68,7 +68,7 @@ it is added here (ledger entry 34).
 }
 
 \examples{
-xblockmodel(campnet, camp92_attr$Gender)
+xblockmodel(campnet, camp92_attr$gender)
 }
 \seealso{
 \code{\link[=xcombinenodes]{xcombinenodes()}}, \code{\link[=xdensitybygroups]{xdensitybygroups()}}, \code{\link[=xstructuralequivalence]{xstructuralequivalence()}}.

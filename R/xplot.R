@@ -301,7 +301,7 @@ is_colour <- function(x) {
 #' labels) are matched to the nodes by label, and a node without a value is
 #' drawn as missing: white, the smallest size, the default shape. So the two
 #' attribute tables of a 2-mode network can be used as they come, one per
-#' mode: `xplot(supremecourt, nodecolor = "Year", data =
+#' mode: `xplot(supremecourt, nodecolor = "year", data =
 #' supremecourt_cases_attr)` colours the cases and leaves the judges white.
 #' Nodes left without a value otherwise draw a warning that names them, and
 #' labels that match no node at all are an error.
@@ -391,11 +391,11 @@ is_colour <- function(x) {
 #' @seealso [xlayout()].
 #' @examples
 #' xplot(campnet)
-#' xplot(hightech, relation = "Friendship", nodesize = "Tenure",
-#'       nodecolor = "Level", nodeshape = "Level", data = hightech_attr)
+#' xplot(hightech, relation = "Friendship", nodesize = "tenure",
+#'       nodecolor = "level", nodeshape = "level", data = hightech_attr)
 #' xplot(padgett, relation = c("Marriage", "Business"),
 #'       edgecolor = c("darkgreen", "blue", "black"))
-#' xy <- xplot(zachary, relation = "Strength", nodecolor = "Club", data = zachary_attr)
+#' xy <- xplot(zachary, relation = "Strength", nodecolor = "club", data = zachary_attr)
 #' xplot(zachary, relation = "Strength", layout = xy, cutoff = 3, isolates = FALSE)
 #' # Newcomb's fraternity, top three choices in week 1, bigger heads for first choices
 #' xplot(newfrat, relation = "PreferenceT01", cutoff = 4, op = "<",
@@ -431,7 +431,7 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
   col_v <- if (is_colour(nodecolor) && !(length(nodecolor) == 1 &&
                has_attribute(nodecolor, net, data))) NULL else val(nodecolor, "nodecolor")
   # A Cluster column is a partition: categories however many there are.
-  if (!is.null(col_v) && identical(arg_title(nodecolor, substitute(nodecolor)), "Cluster")) {
+  if (!is.null(col_v) && identical(tolower(arg_title(nodecolor, substitute(nodecolor))), "cluster")) {
     col_v <- factor(col_v)
   }
   shape_v <- if (is.character(nodeshape) && all(nodeshape %in% names(shape_pch)))

@@ -36,7 +36,7 @@ set_of <- function(cl) sort(vapply(cl, function(x) paste(sort(x), collapse = ","
 test_that("modularity is UCINET's formula, which is igraph's on symmetric data", {
   u <- sym_campnet()
   g <- igraph::graph_from_adjacency_matrix(u, mode = "undirected")
-  p <- xlouvain(campnet)$nodes$Cluster
+  p <- xlouvain(campnet)$nodes$cluster
   expect_equal(community_modularity(u, p), igraph::modularity(g, p), tolerance = tol)
   expect_equal(community_modularity(barbell8(), two_groups()),
                igraph::modularity(igraph::graph_from_adjacency_matrix(
@@ -174,14 +174,14 @@ test_that("the cliques report prints", {
 
 test_that("an obvious two-faction structure is found from every seed", {
   for (s in 1:10) {
-    expect_same_partition(xfactions(barbell8(), 2, seed = s)$nodes$Cluster,
+    expect_same_partition(xfactions(barbell8(), 2, seed = s)$nodes$cluster,
                           two_groups(), info = paste("seed", s))
   }
 })
 
 test_that("each measure finds the two groups", {
   for (meth in c("hamming", "phi", "modularity", "entailment")) {
-    p <- xfactions(barbell8(), 2, method = meth, seed = 3)$nodes$Cluster
+    p <- xfactions(barbell8(), 2, method = meth, seed = 3)$nodes$cluster
     if (meth != "entailment") {
       expect_same_partition(p, two_groups(), info = meth)
     }
@@ -206,14 +206,14 @@ test_that("the block densities follow the partition", {
 })
 
 test_that("k = 1 puts everyone together", {
-  expect_true(all(xfactions(campnet, 1, seed = 1)$nodes$Cluster == 1))
+  expect_true(all(xfactions(campnet, 1, seed = 1)$nodes$cluster == 1))
 })
 
 test_that("missing cells are no tie (UCINET issue 27)", {
   expect_differs_from_ucinet(27)
   m <- barbell8()
   m["a", "h"] <- NA
-  expect_same_partition(xfactions(m, 2, seed = 1)$nodes$Cluster, two_groups())
+  expect_same_partition(xfactions(m, 2, seed = 1)$nodes$cluster, two_groups())
 })
 
 test_that("the factions report prints", {
@@ -225,7 +225,7 @@ test_that("the factions report prints", {
 test_that("the bridge goes first", {
   r <- xgirvannewman(barbell8())
   expect_same_partition(r$matrices$Partitions[, "C2"], two_groups())
-  expect_same_partition(r$nodes$Cluster, two_groups())
+  expect_same_partition(r$nodes$cluster, two_groups())
 })
 
 test_that("tied edges are removed together, as UCINET does", {
@@ -243,7 +243,7 @@ test_that("modularity is reported per partition, and the best is Cluster", {
   q <- r$matrices$Modularity[1, ]
   expect_equal(r$summary$Modularity, max(q))
   expect_equal(r$summary$Modularity,
-               community_modularity(as.matrix(campnet), r$nodes$Cluster))
+               community_modularity(as.matrix(campnet), r$nodes$cluster))
 })
 
 test_that("k sets what is printed, not what is kept", {
@@ -274,7 +274,7 @@ test_that("the Girvan-Newman report prints", {
 # ---- xlouvain ------------------------------------------------------------------------
 
 test_that("two groups joined by a tie come apart", {
-  expect_same_partition(xlouvain(barbell8())$nodes$Cluster, two_groups())
+  expect_same_partition(xlouvain(barbell8())$nodes$cluster, two_groups())
 })
 
 test_that("the search is deterministic", {
@@ -326,15 +326,15 @@ test_that("2-mode: one partition of rows and columns, rows first, with Mode", {
   a <- as.matrix(davis)
   expect_equal(nrow(r$nodes), nrow(a) + ncol(a))
   expect_equal(rownames(r$nodes), c(rownames(a), colnames(a)))
-  expect_equal(r$nodes$Mode, rep(c("row", "col"), c(nrow(a), ncol(a))))
-  expect_equal(sort(unique(r$nodes$Cluster)), seq_len(r$summary$Clusters))
+  expect_equal(r$nodes$mode, rep(c("row", "col"), c(nrow(a), ncol(a))))
+  expect_equal(sort(unique(r$nodes$cluster)), seq_len(r$summary$Clusters))
 })
 
 test_that("2-mode: the reported modularity is Barber's Q_b of the partition", {
   a <- as.matrix(davis)
   for (s in 1:3) {
     r <- xlouvain(davis, seed = s)
-    p <- r$nodes$Cluster
+    p <- r$nodes$cluster
     expect_equal(r$summary$Modularity,
                  qb(a, p[seq_len(nrow(a))], p[nrow(a) + seq_len(ncol(a))]))
   }
@@ -345,7 +345,7 @@ test_that("2-mode: no single node can raise Q_b by joining a neighbour's communi
   # node's neighbours, as in TwoModeLouvain.
   a <- as.matrix(davis); nr <- nrow(a); nc <- ncol(a)
   r <- xlouvain(davis, seed = 1)
-  p <- r$nodes$Cluster
+  p <- r$nodes$cluster
   q0 <- qb(a, p[1:nr], p[nr + 1:nc])
   for (u in seq_len(nr + nc)) {
     nb <- if (u <= nr) nr + which(a[u, ] != 0) else which(a[, u - nr] != 0)
@@ -369,7 +369,7 @@ test_that("2-mode: two disconnected bicliques are two communities", {
   a <- matrix(0, 4, 4, dimnames = list(paste0("r", 1:4), paste0("c", 1:4)))
   a[1:2, 1:2] <- 1; a[3:4, 3:4] <- 1
   r <- xlouvain(as_xucinet(a, mode = "2-mode"), seed = 3)
-  p <- r$nodes$Cluster
+  p <- r$nodes$cluster
   expect_equal(r$summary$Clusters, 2L)
   expect_equal(p[c(1, 2, 5, 6)], rep(p[1], 4))
   expect_equal(p[c(3, 4, 7, 8)], rep(p[3], 4))
@@ -381,9 +381,9 @@ test_that("2-mode Louvain matches UCINET for the same seed", {
   skip_if_no_golden("g13_louvain2_davis_cols", "twomode")
   r <- xlouvain(davis, seed = 1)
   a <- as.matrix(davis)
-  expect_equal(r$nodes$Cluster[seq_len(nrow(a))],
+  expect_equal(r$nodes$cluster[seq_len(nrow(a))],
                as.vector(golden_matrix("g13_louvain2_davis_rows", "twomode")))
-  expect_equal(r$nodes$Cluster[nrow(a) + seq_len(ncol(a))],
+  expect_equal(r$nodes$cluster[nrow(a) + seq_len(ncol(a))],
                as.vector(golden_matrix("g13_louvain2_davis_cols", "twomode")))
 })
 
@@ -406,7 +406,7 @@ test_that("the Louvain report prints", {
 test_that("fast greedy is igraph's partition", {
   u <- sym_campnet()
   g <- igraph::graph_from_adjacency_matrix(u, mode = "undirected", weighted = TRUE)
-  expect_same_partition(xfastgreedy(campnet)$nodes$Cluster,
+  expect_same_partition(xfastgreedy(campnet)$nodes$cluster,
                         igraph::membership(igraph::cluster_fast_greedy(g)))
 })
 
@@ -425,15 +425,15 @@ test_that("xcommunities puts every method's partition side by side", {
   r <- xcommunities(campnet, seed = 1)
   meths <- c("Louvain", "Leiden", "FastGreedy", "GirvanNewman", "LabelProp",
              "Factions")
-  expect_equal(names(r$nodes), meths)
+  expect_equal(node_headings(r$nodes), meths)
   expect_equal(rownames(r$nodes), rownames(as.matrix(campnet)))
   expect_equal(rownames(r$summary), meths)
   # each column is the routine's own Cluster column, read, not recomputed
-  expect_equal(r$nodes$Louvain, xlouvain(campnet)$nodes$Cluster)
-  expect_equal(r$nodes$Leiden, xleiden(campnet, seed = 1)$nodes$Cluster)
-  expect_equal(r$nodes$Factions, xfactions(campnet, seed = 1)$nodes$Cluster)
-  expect_equal(r$nodes$LabelProp,
-               xlabelpropagation(campnet, seed = 1)$nodes$Cluster)
+  expect_equal(r$nodes$louvain, xlouvain(campnet)$nodes$cluster)
+  expect_equal(r$nodes$leiden, xleiden(campnet, seed = 1)$nodes$cluster)
+  expect_equal(r$nodes$factions, xfactions(campnet, seed = 1)$nodes$cluster)
+  expect_equal(r$nodes$labelprop,
+               xlabelpropagation(campnet, seed = 1)$nodes$cluster)
   for (meth in meths) {
     expect_equal(r$summary[meth, "Modularity"],
                  community_modularity(as.matrix(campnet), r$nodes[[meth]]),
@@ -480,11 +480,11 @@ test_that("factions match UCINET for the seed UCINET used", {
   for (f in c("g11_fact_campnet_2", "g11_fact_campnet_3", "g11_fact_zachary_2")) {
     skip_if_no_golden(f, "subgroups")
   }
-  expect_same_partition(xfactions(campnet, 2, seed = 1)$nodes$Cluster,
+  expect_same_partition(xfactions(campnet, 2, seed = 1)$nodes$cluster,
                         gold_part("g11_fact_campnet_2"))
-  expect_same_partition(xfactions(campnet, 3, seed = 1)$nodes$Cluster,
+  expect_same_partition(xfactions(campnet, 3, seed = 1)$nodes$cluster,
                         gold_part("g11_fact_campnet_3"))
-  expect_same_partition(xfactions(zachary, 2, seed = 1)$nodes$Cluster,
+  expect_same_partition(xfactions(zachary, 2, seed = 1)$nodes$cluster,
                         gold_part("g11_fact_zachary_2"))
 })
 
@@ -587,5 +587,5 @@ test_that("order = \"random\" varies the visiting order under a seed (T11)", {
                numeric(1))
   expect_gt(length(unique(round(qs, 6))), 1)
   expect_true(all(qs <= fixed$summary$Modularity + 1e-9))
-  expect_equal(a$summary$Modularity, community_modularity(as.matrix(zachary), a$nodes$Cluster))
+  expect_equal(a$summary$Modularity, community_modularity(as.matrix(zachary), a$nodes$cluster))
 })

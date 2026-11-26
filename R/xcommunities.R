@@ -66,7 +66,7 @@ xcommunities <- function(net, ...) {
       assumptions <- c(assumptions, sprintf("%s: %s", lab, conditionMessage(res)))
       next
     }
-    part <- res$nodes$Cluster
+    part <- res$nodes$cluster
     nodes[[lab]] <- part
     summ[lab, ] <- community_summary(m, part)[c("Clusters", "Modularity")]
     assumptions <- c(assumptions, setdiff(res$assumptions, assumptions))

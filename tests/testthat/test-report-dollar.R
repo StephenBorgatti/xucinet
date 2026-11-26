@@ -6,7 +6,7 @@ test_that("$ gives the report's parts first, then its node columns", {
   expect_identical(cent$summary, .subset2(cent, "summary"))
   # A node column, in any case, named by node label.
   v <- cent$eigenvector
-  expect_equal(unname(v), cent$nodes$Eigenvector)
+  expect_equal(unname(v), cent$nodes$eigenvector)
   expect_equal(names(v), rownames(cent$nodes))
   expect_identical(cent$Eigenvector, v)
   # Neither: NULL, as for a list.
@@ -29,7 +29,7 @@ test_that("data = takes a report, and names match ignoring case", {
   cent <- xcentrality(zachary)
   labs <- rownames(as.matrix(zachary))
   r <- resolve_attribute("eigenvector", zachary, cent, "")
-  expect_equal(r$values, cent$nodes$Eigenvector)
+  expect_equal(r$values, cent$nodes$eigenvector)
   expect_equal(r$labels, rownames(cent$nodes))
   expect_equal(resolve_attribute("club", zachary, zachary_attr, "")$values,
                zachary_attr$Club)
@@ -58,5 +58,5 @@ test_that("data = takes a list of tables, one per mode of a 2-mode network", {
   expect_error(resolve_attribute("v", NULL, list(a, a), ""), "more than one")
   # An error lists every table's columns.
   expect_error(resolve_attribute("nope", NULL, list(ca, ja), ""),
-               "In data: Year, Majority Size, NoTimesMajority")
+               "In data: year, majoritysize, timesmajority, timesmajority1995")
 })

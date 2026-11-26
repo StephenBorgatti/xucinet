@@ -7,9 +7,9 @@
 \format{
 A data frame, 16 rows keyed by family name, 3 columns:
 \describe{
-\item{Wealth}{net wealth in 1427, in thousands of lira}
-\item{NoPriors}{seats on the civic council held between 1282 and 1344}
-\item{NoTies}{total business or marriage ties in the full 116-family data}
+\item{wealth}{net wealth in 1427, in thousands of lira}
+\item{nopriors}{seats on the civic council held between 1282 and 1344}
+\item{noties}{total business or marriage ties in the full 116-family data}
 }
 }
 \source{
@@ -22,7 +22,7 @@ padgett_attr
 Florentine family attributes
 }
 \examples{
-padgett_attr[order(-padgett_attr$Wealth), ][1:5, ]
+padgett_attr[order(-padgett_attr$wealth), ][1:5, ]
 }
 \seealso{
 \link{padgett}

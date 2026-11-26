@@ -10,7 +10,7 @@ test_that("scores, contributions and cos2 reproduce borgworld at full rank", {
   # does not bite, so everything should agree to floating point.
   bw <- fx$ca_doctorates
   res <- xcorrespondence(doctorates, dim = bw$n.dim, plot = FALSE)
-  expect_equal(as.matrix(res$nodes), bw$row.coords, tolerance = tol)
+  expect_equal(hmat(res$nodes), bw$row.coords, tolerance = tol)
   expect_equal(res$matrices[["Column Scores"]], bw$col.coords, tolerance = tol)
   expect_equal(unname(res$matrices[["Singular Values"]][, "Inertia"]), bw$eigenvalues, tolerance = tol)
   expect_equal(unname(res$matrices[["Singular Values"]][, "Percent"]), bw$variance.explained, tolerance = tol)
@@ -47,14 +47,14 @@ test_that("the decomposition is the textbook one, written out by hand", {
   res <- xcorrespondence(doctorates, dim = 2, plot = FALSE)
   expect_equal(unname(res$matrices[["Singular Values"]][1:2, "Singular value"]), s$d[1:2], tolerance = tol)
   rows <- diag(1 / sqrt(r)) %*% s$u[, 1:2] %*% diag(s$d[1:2])
-  expect_equal_up_to_sign(as.matrix(res$nodes), rows, tolerance = tol)
+  expect_equal_up_to_sign(hmat(res$nodes), rows, tolerance = tol)
   expect_equal(res$summary[["Chi-square"]],
                unname(suppressWarnings(chisq.test(m))$statistic), tolerance = 1e-8)
   # principal coordinates on both margins: the row points are the weighted
   # average of the column points scaled by 1/d (the transition formula)
   cols <- res$matrices[["Column Scores"]]
   profiles <- sweep(m, 1, rowSums(m), "/")
-  expect_equal(as.matrix(res$nodes), (profiles %*% cols) %*% diag(1 / s$d[1:2]),
+  expect_equal(hmat(res$nodes), (profiles %*% cols) %*% diag(1 / s$d[1:2]),
                tolerance = 1e-10, ignore_attr = TRUE)
 })
 
@@ -64,7 +64,7 @@ test_that("a 2-mode dataset and a square table both work; more columns than rows
   expect_equal(nrow(res$matrices[["Column Scores"]]), 14)
   expect_equal(nrow(res$matrices[["Singular Values"]]), 13)
   bw <- fx$ca_davis
-  expect_equal(as.matrix(xcorrespondence(davis, dim = bw$n.dim, plot = FALSE)$nodes),
+  expect_equal(hmat(xcorrespondence(davis, dim = bw$n.dim, plot = FALSE)$nodes),
                bw$row.coords, tolerance = tol)
   wide <- xcorrespondence(t(as.matrix(davis)), plot = FALSE)
   expect_equal(nrow(wide$nodes), 14)
@@ -85,7 +85,7 @@ test_that("input rules: negatives refused, NA to the mean, zero margins dropped 
   res <- xcorrespondence(z, plot = FALSE)
   expect_true(any(grepl("All-zero rows dropped: Nothing", res$assumptions)))
   expect_true(any(grepl("All-zero columns dropped: Empty", res$assumptions)))
-  expect_equal(as.matrix(res$nodes), as.matrix(xcorrespondence(m, plot = FALSE)$nodes), tolerance = tol)
+  expect_equal(hmat(res$nodes), hmat(xcorrespondence(m, plot = FALSE)$nodes), tolerance = tol)
 })
 
 test_that("dim is capped at the rank and says so; a 2 x 2 table has one dimension", {
@@ -116,7 +116,7 @@ test_that("row and column scores match UCINET's up to the sign of each axis", {
   rs <- golden_matrix("g6_ca_doctorates_r", "multivariate")
   cs <- golden_matrix("g6_ca_doctorates_c", "multivariate")
   res <- xcorrespondence(doctorates, dim = ncol(rs), plot = FALSE)
-  expect_equal_up_to_sign(as.matrix(res$nodes), rs[rownames(res$nodes), , drop = FALSE],
+  expect_equal_up_to_sign(hmat(res$nodes), rs[rownames(res$nodes), , drop = FALSE],
                           tolerance = 1e-5, info = "row scores")
   expect_equal_up_to_sign(res$matrices[["Column Scores"]], cs[rownames(res$matrices[["Column Scores"]]), , drop = FALSE],
                           tolerance = 1e-5, info = "column scores")
@@ -136,6 +136,6 @@ test_that("the davis 2-mode goldens agree up to sign", {
   skip_if_no_golden("g6_ca_davis_r", "multivariate")
   rs <- golden_matrix("g6_ca_davis_r", "multivariate")
   res <- xcorrespondence(davis, dim = ncol(rs), plot = FALSE)
-  expect_equal_up_to_sign(as.matrix(res$nodes), rs[rownames(res$nodes), , drop = FALSE],
+  expect_equal_up_to_sign(hmat(res$nodes), rs[rownames(res$nodes), , drop = FALSE],
                           tolerance = 1e-5)
 })

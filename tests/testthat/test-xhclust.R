@@ -104,7 +104,7 @@ test_that("the book's worked example: at level 808 the single-link clusters are 
   expect_same_partition(v, c(BOSTON = 1, NY = 1, DC = 1, MIAMI = 2, CHICAGO = 1,
                              SEATTLE = 3, SF = 3, LA = 3, DENVER = 4))
   expect_equal(res$levels[1:3], c(206, 233, 379))
-  expect_match(names(res$nodes)[1], "^1\\(8\\)206$")
+  expect_match(node_headings(res$nodes)[1], "^1\\(8\\)206$")
 })
 
 test_that("the text cluster diagram is UCINET's, line for line", {
@@ -133,7 +133,7 @@ test_that("levels below 1 print with four decimals, as getdd() decides", {
   m <- as.matrix(campnet); m <- (m + t(m)) / 2
   res <- xhclust(m, type = "s", plot = FALSE)
   # The first level is the largest similarity, 1; the smallest is below 1.
-  expect_match(names(res$nodes)[1], "\\)1\\.0000$")
+  expect_match(node_headings(res$nodes)[1], "\\)1\\.0000$")
   expect_true(any(grepl("^1\\.0000   ", res$preamble)))
 })
 
@@ -148,7 +148,7 @@ test_that("similarity levels are reported as similarities, as Johnson2 does (#40
   expect_equal(res$max_similarity, max(r[row(r) != col(r)]))
   expect_equal(res$levels, res$max_similarity - unique(res$hclust$height),
                tolerance = tol)
-  expect_match(names(res$nodes)[1], "^1\\(17\\)0\\.8838$")
+  expect_match(node_headings(res$nodes)[1], "^1\\(17\\)0\\.8838$")
   expect_true(any(grepl("^0\\.8838   ", res$preamble)))
   j <- which(vapply(res$nodes[seq_len(res$summary$Levels)],
                     function(v) length(unique(v)), integer(1)) == 9L)
@@ -178,11 +178,11 @@ test_that("the printed report snapshot", {
 test_that("k fills the Cluster column without changing the rest", {
   a <- xhclust(cities, type = "d", plot = FALSE)
   b <- xhclust(cities, type = "d", k = 3, plot = FALSE)
-  expect_true(all(is.na(a$nodes$Cluster)))
-  keep <- setdiff(names(a$nodes), "Cluster")
+  expect_true(all(is.na(a$nodes$cluster)))
+  keep <- setdiff(names(a$nodes), "cluster")
   expect_identical(a$nodes[keep], b$nodes[keep])
   expect_true(is.na(a$summary[["Clusters requested"]]))
-  expect_identical(b$nodes$Cluster, unname(cutree(a$hclust, k = 3)))
+  expect_identical(b$nodes$cluster, unname(cutree(a$hclust, k = 3)))
   expect_equal(b$summary[["Clusters requested"]], 3)
   expect_error(xhclust(cities, type = "d", k = 20, plot = FALSE), "between 1 and 9")
 })

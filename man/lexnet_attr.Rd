@@ -8,10 +8,10 @@
 A data frame, 75 rows keyed by employee id, 81 columns: the
 employee's division, department, building, race, education, status and
 full-time status, gender, tenure and rank, survey scales (perceived
-organizational support \code{POS}, affective commitment \code{AffCom...}, job
+organizational support \code{pos}, affective commitment \code{affcom...}, job
 satisfaction \code{jobsat}, justice, organizational citizenship behaviour
 \code{ocb}, work-family conflict, PANAS affect, and others) with their items,
-and supervisor ratings. The UCINET file's \code{GenderText} column is text and
+and supervisor ratings. The UCINET file's \code{gendertext} column is text and
 is left out.
 }
 \source{
@@ -28,8 +28,8 @@ employees.
 \section{Columns used in the book}{
 
 \describe{
-\item{Gender}{1 = male, 0 = female (as Table 8.12 codes it)}
-\item{TenureYrs}{tenure in years}
+\item{gender}{1 = male, 0 = female (as Table 8.12 codes it)}
+\item{tenureyrs}{tenure in years}
 \item{supervisor}{1 = supervisor}
 \item{knowledgeproc}{supervisor's rating, 1-5, of item (a): "great overall
 knowledge of company procedures, products and services"}
@@ -45,7 +45,7 @@ responsibilities"}
 }
 
 \examples{
-summary(lexnet_attr[, c("Gender", "TenureYrs", "supervisor", "knowledge")])
+summary(lexnet_attr[, c("gender", "tenureyrs", "supervisor", "knowledge")])
 }
 \seealso{
 \link{lexnet}

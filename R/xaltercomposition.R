@@ -78,8 +78,8 @@
 #'   attribute, the attribute's frequencies in `$matrices$Frequencies`.
 #' @seealso [xegoaltersimilarity()] for whether alters resemble ego.
 #' @examples
-#' xaltercomposition(campnet, camp92_attr$Gender, type = "categorical")
-#' xaltercomposition(hightech, "Age", data = hightech_attr)
+#' xaltercomposition(campnet, camp92_attr$gender, type = "categorical")
+#' xaltercomposition(hightech, "age", data = hightech_attr)
 #' @export
 xaltercomposition <- function(net, attribute, type = NULL, relation = NULL,
                               ties = c("any", "out", "in",

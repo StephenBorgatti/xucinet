@@ -3,7 +3,7 @@
 # against those formulas rather than against R's defaults.
 
 test_that("the eleven statistics are UCINET's, in UCINET's order", {
-  expect_equal(names(uci_stats(1:4)),
+  expect_equal(node_headings(uci_stats(1:4)),
                c("Mean", "Std Dev", "Sum", "Variance", "SSQ", "MCSSQ",
                  "Euc Norm", "Minimum", "Maximum", "N of Obs", "N Missing"))
 })
@@ -160,7 +160,7 @@ test_that("sort accepts a position and refuses an unknown column", {
   byname <- capture.output(print(fake_output(), sort = "Degree"))
   expect_identical(bypos, byname)
   expect_error(print(fake_output(), sort = "nope"), "must name a column")
-  expect_error(print(fake_output(), sort = "nope"), "Degree, nDegree")
+  expect_error(print(fake_output(), sort = "nope"), "degree, ndegree")
 })
 
 # ---- summary() and as.data.frame() ------------------------------------------
@@ -169,8 +169,8 @@ test_that("summary() of a node-level result is the statistics block", {
   s <- summary(fake_output())
   expect_s3_class(s, "data.frame")
   expect_equal(rownames(s), uci_stat_labels)
-  expect_equal(names(s), c("Degree", "nDegree"))
-  expect_equal(s["Sum", "Degree"], 10)
+  expect_equal(names(s), c("degree", "ndegree"))
+  expect_equal(s["Sum", "degree"], 10)
 })
 
 test_that("summary() of a whole-network result is its statistics", {
@@ -181,7 +181,7 @@ test_that("summary() of a whole-network result is its statistics", {
 
 test_that("as.data.frame() returns the node table when there is one", {
   expect_equal(nrow(as.data.frame(fake_output())), 4)
-  expect_equal(names(as.data.frame(xdensity(campnet)))[1], "Density")
+  expect_equal(node_headings(as.data.frame(xdensity(campnet)))[1], "Density")
 })
 
 # ---- xdensity fidelity ------------------------------------------------------

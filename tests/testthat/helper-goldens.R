@@ -204,3 +204,18 @@ expect_same_partition <- function(a, b, info = NULL) {
   a <- unname(as.vector(a)); b <- unname(as.vector(b))
   testthat::expect_identical(outer(a, a, "=="), outer(b, b, "=="), info = info)
 }
+
+# A row of a node table as a vector named by its UCINET headings (#61), so
+# that tests can keep naming the measures as UCINET prints them.
+urow <- function(df) {
+  v <- unlist(df)
+  names(v) <- node_headings(df)
+  v
+}
+
+# A node table as a matrix with its UCINET headings as column names (#61).
+hmat <- function(df) {
+  m <- as.matrix(df)
+  colnames(m) <- node_headings(df)
+  m
+}

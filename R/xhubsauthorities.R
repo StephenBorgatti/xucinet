@@ -60,6 +60,6 @@ xhubsauthorities <- function(net, relation = NULL) {
     nodes_title = NULL,
     stats_block = FALSE,
     subclass = "xhubsauthorities", call = match.call())
-  out$primary <- "Authority"
+  out$primary <- r_name("Authority")
   out
 }

@@ -13,7 +13,7 @@ test_that("all nine measures match UCINET on campnet", {
   gold <- golden_matrix("g9m_induced_campnet", "centrality")
   res <- xinduced(campnet)$nodes
 
-  expect_identical(names(res), colnames(gold))
+  expect_identical(node_headings(res), colnames(gold))
   for (cn in colnames(gold)) {
     expect_equal(res[[cn]], unname(gold[, cn]), tolerance = tol, info = cn)
   }
@@ -51,8 +51,8 @@ test_that("SumDist and Fragmentation run the other way round", {
 })
 
 test_that("the k cutoff names its own column", {
-  expect_identical(names(xinduced(campnet, k = 2)$nodes)[1], "W'in2")
-  expect_identical(names(xinduced(campnet)$nodes)[1], "W'in3")
+  expect_identical(node_headings(xinduced(campnet, k = 2)$nodes)[1], "W'in2")
+  expect_identical(node_headings(xinduced(campnet)$nodes)[1], "W'in3")
   # a wider cutoff cannot catch fewer pairs
   expect_true(all(xinduced(campnet, k = 4)$nodes[[1]] >=
                     xinduced(campnet, k = 2)$nodes[[1]] - tol))

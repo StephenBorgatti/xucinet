@@ -18,7 +18,7 @@ test_that("betweenness matches UCINET on directed, symmetric and valued data", {
   for (case in cases) {
     skip_if_no_golden(case[[1]], "centrality")
     gold <- as.vector(golden_matrix(case[[1]], "centrality"))
-    expect_equal(xbetweenness(case[[2]])$nodes$Betweenness, gold,
+    expect_equal(xbetweenness(case[[2]])$nodes$betweenness, gold,
                  tolerance = tol, info = case[[1]])
   }
 })
@@ -28,7 +28,7 @@ test_that("every relation of a multi-relation dataset matches", {
   gold <- golden_matrix("G9_BET_SAMPSON", "centrality")
   expect_equal(ncol(gold), 10)
   for (k in seq_len(ncol(gold))) {
-    expect_equal(xbetweenness(sampson, relation = k)$nodes$Betweenness,
+    expect_equal(xbetweenness(sampson, relation = k)$nodes$betweenness,
                  unname(gold[, k]), tolerance = tol,
                  info = colnames(gold)[k])
   }
@@ -40,29 +40,29 @@ test_that("the normalized column is a percentage of the un-halved count", {
   # for a symmetric graph and 100*Betweenness/(n-1)(n-2) for a directed one.
   res <- xbetweenness(campnet)                       # directed
   n <- nrow(res$nodes)
-  expect_equal(res$nodes$nBetweenness,
-               100 * res$nodes$Betweenness / ((n - 1) * (n - 2)), tolerance = tol)
+  expect_equal(res$nodes$nbetweenness,
+               100 * res$nodes$betweenness / ((n - 1) * (n - 2)), tolerance = tol)
 
   sym <- xbetweenness(disc())                        # symmetric
   n <- nrow(sym$nodes)
-  expect_equal(sym$nodes$nBetweenness,
-               200 * sym$nodes$Betweenness / ((n - 1) * (n - 2)), tolerance = tol)
+  expect_equal(sym$nodes$nbetweenness,
+               200 * sym$nodes$betweenness / ((n - 1) * (n - 2)), tolerance = tol)
   # and it is a percentage, so it can exceed 1
-  expect_true(max(res$nodes$nBetweenness) > 1)
+  expect_true(max(res$nodes$nbetweenness) > 1)
 })
 
 test_that("isolates and unreachable pairs give zero, not missing", {
   res <- xbetweenness(iso())
-  expect_false(anyNA(res$nodes$Betweenness))
+  expect_false(anyNA(res$nodes$betweenness))
   # Six zeros: the three isolates, the two ends of the core path, and n3, which
   # the chord n2-n4 routes around so that it lies on no shortest path at all.
-  expect_equal(sum(res$nodes$Betweenness == 0), 6)
-  expect_equal(res$nodes$Betweenness[c(1, 3, 7, 8, 9, 10)], rep(0, 6))
+  expect_equal(sum(res$nodes$betweenness == 0), 6)
+  expect_equal(res$nodes$betweenness[c(1, 3, 7, 8, 9, 10)], rep(0, 6))
 })
 
 test_that("centralization follows XFreeBet's two-step formula", {
   res <- xbetweenness(campnet)
-  b <- res$nodes$Betweenness
+  b <- res$nodes$betweenness
   n <- length(b)
   expect_equal(res$summary$`Un-normalized centralization`,
                sum(max(b) - b), tolerance = tol)
@@ -83,8 +83,8 @@ test_that("the report prints the statistics block, unlike degree", {
 
 test_that("a valued matrix is treated as the graph underneath it", {
   # copyfromtmat dichotomises at > 0, so betweenness never sees the values.
-  expect_equal(xbetweenness(baker_journals)$nodes$Betweenness,
-               xbetweenness(dichotomize_matrix(as.matrix(baker_journals)))$nodes$Betweenness,
+  expect_equal(xbetweenness(baker_journals)$nodes$betweenness,
+               xbetweenness(dichotomize_matrix(as.matrix(baker_journals)))$nodes$betweenness,
                tolerance = tol)
   expect_true(any(grepl("dichotomized", xbetweenness(baker_journals)$assumptions)))
 })
@@ -96,5 +96,5 @@ test_that("brandes agrees with a definition-based count on a small graph", {
   a <- matrix(0, 5, 5)
   for (i in 1:4) { a[i, i + 1] <- 1; a[i + 1, i] <- 1 }
   dimnames(a) <- list(letters[1:5], letters[1:5])
-  expect_equal(xbetweenness(a)$nodes$Betweenness, c(0, 3, 4, 3, 0))
+  expect_equal(xbetweenness(a)$nodes$betweenness, c(0, 3, 4, 3, 0))
 })

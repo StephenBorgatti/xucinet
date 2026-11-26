@@ -73,32 +73,32 @@ xcentrality <- function(net, relation = NULL, directed = NULL,
   # dichotomized graph except the 2-local eigenvector.
   a <- adjacency(m)
   d <- geodesics(a)
-  fr <- mc_frag(a, d, bet$Betweenness)
+  fr <- mc_frag(a, d, bet$betweenness)
   tsb <- mc_twostepbet(a, d, directed)
 
   if (directed) {
     nodes <- data.frame(
-      OutDegree = deg$Outdeg,     InDegree = deg$Indeg,
+      OutDegree = deg$outdeg,     InDegree = deg$indeg,
       OutTwoLocal = mc_local2(m, "out"), InTwoLocal = mc_local2(m, "in"),
       OutBetaCent = bc_out,       InBetaCent = bc_in,
-      OutCloseness = clo$OutClose, InCloseness = clo$InClose,
+      OutCloseness = clo$outclose, InCloseness = clo$inclose,
       OutARD = mc_ard(d, "out"),  InARD = mc_ard(d, "in"),
-      Betweenness = bet$Betweenness,
+      Betweenness = bet$betweenness,
       TwoStepBet = tsb,
       Out2Step = mc_kstep(d, 2, "out"), In2Step = mc_kstep(d, 2, "in"),
       InKCore = mc_kcore(a, "in"),  OutKCore = mc_kcore(a, "out"),
       Frag = fr$Frag,             DwFrag = fr$DwFrag,
       row.names = rownames(m), check.names = FALSE)
   } else {
-    eig <- xeigenvector(m)$nodes$Eigenvector
+    eig <- xeigenvector(m)$nodes$eigenvector
     nodes <- data.frame(
-      Degree = deg$Degree,
+      Degree = deg$degree,
       Eigenvector = eig,
       TwoLocal = mc_local2(m),
       BetaCent = bc_in,
-      Closeness = clo$FreeClo,
+      Closeness = clo$freeclo,
       ARD = mc_ard(d),
-      Betweenness = bet$Betweenness,
+      Betweenness = bet$betweenness,
       TwoStepBet = tsb,
       `2StepReach` = mc_kstep(d, 2),
       kCoreness = mc_kcore(a),
@@ -123,7 +123,7 @@ xcentrality <- function(net, relation = NULL, directed = NULL,
     nodes_title = "Centrality Measures",
     stats_block = TRUE,           # xcentrality.pas prints one
     subclass = "xcentrality", call = match.call())
-  out$primary <- if (directed) "OutDegree" else "Degree"
+  out$primary <- r_name(if (directed) "OutDegree" else "Degree")
   out
 }
 
@@ -214,7 +214,7 @@ twomode_centrality <- function(net, m, mode, call) {
                           toupper(mode), net$title),
     stats_block = FALSE,
     subclass = c("x2modecentrality", "xcentrality"), call = call)
-  out$primary <- "Degree"
+  out$primary <- r_name("Degree")
   out
 }
 
@@ -255,7 +255,7 @@ twomode_single <- function(net, m, mode, cols, routine, subclass, call) {
                           switch(mode, both = "ROWS and COLS", toupper(mode)),
                           net$title),
     stats_block = FALSE, subclass = subclass, call = call)
-  out$primary <- names(cols)[if (length(cols) > 1) 2 else 1]
+  out$primary <- r_name(names(cols)[if (length(cols) > 1) 2 else 1])
   out
 }
 

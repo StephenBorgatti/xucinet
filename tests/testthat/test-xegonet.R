@@ -30,12 +30,12 @@ path3 <- function() {
   m
 }
 
-row_of <- function(res, node) unlist(res$nodes[node, ])
+row_of <- function(res, node) urow(res$nodes[node, ])
 
 # ---- layer (a): hand-computed ------------------------------------------------
 
 test_that("the columns are UCINET's sixteen, in its order, then Symmetric", {
-  expect_equal(names(xegonet(star())$nodes),
+  expect_equal(node_headings(xegonet(star())$nodes),
                c("Size", "Ties", "Pairs", "Density", "AvgRecipDist", "Diameter",
                  "nWeakComp", "CompRatio", "2StepReach", "2StepPct",
                  "ReachEffic", "Broker", "nBroker", "nClosed", "EgoBetween",
@@ -101,15 +101,15 @@ test_that("an isolate gets missing ratios, not UCINET's zeros (issue 17)", {
 
 test_that("ties picks the neighbourhood", {
   p <- path3()
-  expect_equal(xegonet(p, ties = "out")$nodes["b", "Size"], 1)
-  expect_equal(xegonet(p, ties = "in")$nodes["b", "Size"], 1)
+  expect_equal(xegonet(p, ties = "out")$nodes["b", "size"], 1)
+  expect_equal(xegonet(p, ties = "in")$nodes["b", "size"], 1)
   r <- row_of(xegonet(p), "b")
   expect_equal(r[["Size"]], 2)
   # a -> b -> c: one ordered pair through b, not halved because the ego network
   # is not symmetric, over (3-1)(3-2).
   expect_equal(r[["EgoBetween"]], 1)
   expect_equal(r[["nEgoBetween"]], 50)
-  expect_equal(xegonet(p, ties = "out")$nodes["c", "Size"], 0)
+  expect_equal(xegonet(p, ties = "out")$nodes["c", "size"], 0)
 })
 
 test_that("valued data are dichotomized with UCINET's notice", {
@@ -122,7 +122,7 @@ test_that("valued data are dichotomized with UCINET's notice", {
 test_that("missing cells are no tie", {
   m <- triangle()
   m["a", "b"] <- NA
-  expect_equal(xegonet(m)$nodes["c", "Ties"], 1)
+  expect_equal(xegonet(m)$nodes["c", "ties"], 1)
 })
 
 test_that("a multi-relation dataset uses the first relation and says so", {
@@ -145,9 +145,9 @@ test_that("Size is degree in the chosen direction", {
   # Size counts neighbours, which is what xdegree counts on binary data.
   a <- (as.matrix(campnet) > 0) * 1
   diag(a) <- 0
-  expect_equal(xegonet(campnet, ties = "out")$nodes$Size,
+  expect_equal(xegonet(campnet, ties = "out")$nodes$size,
                unname(rowSums(a)))
-  expect_equal(xegonet(campnet, ties = "in")$nodes$Size,
+  expect_equal(xegonet(campnet, ties = "in")$nodes$size,
                unname(colSums(a)))
 })
 
@@ -161,7 +161,7 @@ test_that("ego betweenness agrees with igraph on the ego network", {
   for (v in seq_len(nrow(u))) {
     eg <- igraph::make_ego_graph(g, order = 1, nodes = v)[[1]]
     ego_id <- which(igraph::V(eg)$name == rownames(u)[v])
-    expect_equal(res$nodes$EgoBetween[v],
+    expect_equal(res$nodes$egobetween[v],
                  unname(igraph::betweenness(eg)[ego_id]), tolerance = tol)
   }
 })
@@ -172,7 +172,7 @@ golden_cols <- function(name, res) {
   g <- golden_matrix(name, "ego")
   # UCINET's sixteen columns; Symmetric, the seventeenth, is xegoreciprocity's
   # and is checked against it.
-  ours <- as.matrix(res$nodes[setdiff(names(res$nodes), "Symmetric")])
+  ours <- as.matrix(res$nodes[setdiff(names(res$nodes), "symmetric")])
   expect_equal(unname(ours), unname(g[, seq_len(ncol(ours))]), tolerance = 1e-5)
 }
 
@@ -194,7 +194,7 @@ test_that("g9_iso matches UCINET apart from the isolate (issue 17)", {
   iso <- xreaducinet(file.path(goldens_dir("centrality"), "g9_iso"))
   res <- xegonet(iso)
   g <- golden_matrix("g8_egonet_iso", "ego")
-  keep <- res$nodes$Size > 1
+  keep <- res$nodes$size > 1
   expect_equal(unname(as.matrix(res$nodes[keep, ])), unname(g[keep, ]),
                tolerance = 1e-5)
 })

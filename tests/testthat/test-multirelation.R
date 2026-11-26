@@ -44,7 +44,7 @@ test_that("xcomponents() reads the relation asked for and says which", {
   for (r in xrelations(hightech)) {
     got <- xcomponents(hightech, relation = r)
     one <- xcomponents(as.matrix(hightech, relation = r))
-    expect_equal(got$nodes$Component, one$nodes$Component)
+    expect_equal(got$nodes$component, one$nodes$component)
     expect_equal(got$summary, one$summary, tolerance = tol)
     expect_true(sprintf("Relation: %s (of 3).", r) %in% got$assumptions)
   }

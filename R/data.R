@@ -66,11 +66,10 @@
 
 #' Camp 92 participant attributes
 #'
-#' @format A data frame, 18 rows keyed by participant name, 3 columns:
+#' @format A data frame, 18 rows keyed by participant name, 2 columns:
 #' \describe{
-#'   \item{Gender}{1 = female, 2 = male}
-#'   \item{Role}{1 = participant, 2 = instructor}
-#'   \item{Betweenness}{betweenness centrality, as reported in the book}
+#'   \item{gender}{1 = female, 2 = male}
+#'   \item{role}{1 = participant, 2 = instructor}
 #' }
 #' @source As [camp92].
 #' @seealso [camp92]
@@ -114,12 +113,13 @@
 
 #' Scientist attributes (504 nodes)
 #'
-#' @format A data frame, 504 rows keyed by scientist id, 39 columns of
-#'   personnel and project variables, including `Years` (years employed), `Sex`
-#'   (1 = female, 2 = male), `DeptID` (functional department, reflecting
-#'   discipline), the `disc_1`-`disc_3` discipline codes, the percentage-of-time
-#'   columns ending `Perc`, and precomputed `Degree`, `Closeness`,
-#'   `Betweenness` and `Eigenvector` centralities.
+#' @format A data frame, 504 rows keyed by scientist id, 35 columns of
+#'   personnel and project variables, including `years` (years employed), `sex`
+#'   (1 = female, 2 = male), `deptid` (functional department, reflecting
+#'   discipline), the `disc1`-`disc3` discipline codes, and the
+#'   percentage-of-time columns ending `perc`. UCINET's file also holds
+#'   precomputed centralities; they are left out, so compute them with
+#'   [xcentrality()].
 #' @source As [pv504].
 #' @seealso [pv504]
 #' @examples
@@ -204,15 +204,15 @@
 #'
 #' @format A data frame, 32 rows keyed by researcher id, 2 columns:
 #' \describe{
-#'   \item{Citations}{citations to the person's work in the Social Science
+#'   \item{citations}{citations to the person's work in the Social Science
 #'     Citation Index at the start of the study}
-#'   \item{Discipline}{1 = sociology, 2 = anthropology,
+#'   \item{discipline}{1 = sociology, 2 = anthropology,
 #'     3 = mathematics/statistics, 4 = other}
 #' }
 #' @source As [eies].
 #' @seealso [eies]
 #' @examples
-#' table(eies_attr$Discipline)
+#' table(eies_attr$discipline)
 "eies_attr"
 
 #' Doctorates by field and year
@@ -251,13 +251,13 @@
 #'
 #' @format A data frame, 14 rows keyed by node id (a01-a14), one column:
 #' \describe{
-#'   \item{Gender}{1 = male, 0 = female; seven of each}
+#'   \item{gender}{1 = male, 0 = female; seven of each}
 #' }
 #' @source As [friendship_abc].
 #' @section Book sections: 15.2-15.4 (practices 15.1-15.4).
 #' @seealso [friendship_abc]
 #' @examples
-#' table(friendship_abc_attr$Gender)
+#' table(friendship_abc_attr$gender)
 "friendship_abc_attr"
 
 #' Classrooms: teacher style and core-peripheriness (made up)
@@ -333,9 +333,9 @@
 #'
 #' @format A data frame, 30 rows keyed by node id (e01-e30), three columns:
 #' \describe{
-#'   \item{Age}{years, 22 to 58}
-#'   \item{Extraversion}{a personality score, 1 to 5}
-#'   \item{Satisfaction}{job satisfaction, 1 to 7}
+#'   \item{age}{years, 22 to 58}
+#'   \item{extraversion}{a personality score, 1 to 5}
+#'   \item{satisfaction}{job satisfaction, 1 to 7}
 #' }
 #' @source As [callcenter].
 #' @section Book sections: 14.4 (practice 14.2).
@@ -438,11 +438,11 @@
 
 #' Knecht pupil attributes
 #'
-#' @format A data frame, 26 rows keyed by pupil id, 14 columns: `Sex2M`
-#'   (2 = male), `Age` at wave 1, `Ethnicity`, `Religion`, `DelinquencyT1` to
-#'   `DelinquencyT4`, `AlcoholT2` to `AlcoholT4` (alcohol was not measured at
-#'   wave 1), `CapacityT0`, `PresenceStarts` and `PresenceEnds`. As in the
-#'   original files, 0 marks a missing value in `Ethnicity`, `Religion` and the
+#' @format A data frame, 26 rows keyed by pupil id, 14 columns: `sex2m`
+#'   (2 = male), `age` at wave 1, `ethnicity`, `religion`, `delinquencyt1` to
+#'   `delinquencyt4`, `alcoholt2` to `alcoholt4` (alcohol was not measured at
+#'   wave 1), `capacityt0`, `presencestarts` and `presenceends`. As in the
+#'   original files, 0 marks a missing value in `ethnicity`, `religion` and the
 #'   delinquency scores (1-5); set it to `NA` before use.
 #' @source As [knecht].
 #' @seealso [knecht]
@@ -476,15 +476,15 @@
 #'
 #' @format A data frame, 21 rows keyed by manager id, 4 columns:
 #' \describe{
-#'   \item{Age}{age in years}
-#'   \item{Tenure}{length of service in years}
-#'   \item{Level}{1 = CEO, 2 = vice president, 3 = manager}
-#'   \item{Department}{department code 1-4, with the CEO in department 0}
+#'   \item{age}{age in years}
+#'   \item{tenure}{length of service in years}
+#'   \item{level}{1 = CEO, 2 = vice president, 3 = manager}
+#'   \item{department}{department code 1-4, with the CEO in department 0}
 #' }
 #' @source As [hightech].
 #' @seealso [hightech]
 #' @examples
-#' table(hightech_attr$Level)
+#' table(hightech_attr$level)
 "hightech_attr"
 
 #' Mainas terrorist contact network
@@ -542,14 +542,14 @@
 #'
 #' @format A data frame, 16 rows keyed by family name, 3 columns:
 #' \describe{
-#'   \item{Wealth}{net wealth in 1427, in thousands of lira}
-#'   \item{NoPriors}{seats on the civic council held between 1282 and 1344}
-#'   \item{NoTies}{total business or marriage ties in the full 116-family data}
+#'   \item{wealth}{net wealth in 1427, in thousands of lira}
+#'   \item{nopriors}{seats on the civic council held between 1282 and 1344}
+#'   \item{noties}{total business or marriage ties in the full 116-family data}
 #' }
 #' @source As [padgett].
 #' @seealso [padgett]
 #' @examples
-#' padgett_attr[order(-padgett_attr$Wealth), ][1:5, ]
+#' padgett_attr[order(-padgett_attr$wealth), ][1:5, ]
 "padgett_attr"
 
 #' Pane's training squad
@@ -657,15 +657,15 @@
 #' @format A data frame, 75 rows keyed by employee id, 81 columns: the
 #'   employee's division, department, building, race, education, status and
 #'   full-time status, gender, tenure and rank, survey scales (perceived
-#'   organizational support `POS`, affective commitment `AffCom...`, job
+#'   organizational support `pos`, affective commitment `affcom...`, job
 #'   satisfaction `jobsat`, justice, organizational citizenship behaviour
 #'   `ocb`, work-family conflict, PANAS affect, and others) with their items,
-#'   and supervisor ratings. The UCINET file's `GenderText` column is text and
+#'   and supervisor ratings. The UCINET file's `gendertext` column is text and
 #'   is left out.
 #' @section Columns used in the book:
 #' \describe{
-#'   \item{Gender}{1 = male, 0 = female (as Table 8.12 codes it)}
-#'   \item{TenureYrs}{tenure in years}
+#'   \item{gender}{1 = male, 0 = female (as Table 8.12 codes it)}
+#'   \item{tenureyrs}{tenure in years}
 #'   \item{supervisor}{1 = supervisor}
 #'   \item{knowledgeproc}{supervisor's rating, 1-5, of item (a): "great overall
 #'     knowledge of company procedures, products and services"}
@@ -678,7 +678,7 @@
 #' @section Book sections: 8.6.1.
 #' @seealso [lexnet]
 #' @examples
-#' summary(lexnet_attr[, c("Gender", "TenureYrs", "supervisor", "knowledge")])
+#' summary(lexnet_attr[, c("gender", "tenureyrs", "supervisor", "knowledge")])
 "lexnet_attr"
 
 #' Wolfe's primates
@@ -703,9 +703,9 @@
 #'
 #' @format A data frame, 20 rows keyed by animal id, 3 columns:
 #' \describe{
-#'   \item{Age}{age in years}
-#'   \item{Sex}{1 = male, 2 = female}
-#'   \item{Rank}{rank in the troop, 1 being highest}
+#'   \item{age}{age in years}
+#'   \item{sex}{1 = male, 2 = female}
+#'   \item{rank}{rank in the troop, 1 being highest}
 #' }
 #' @source As [wolfe_primates].
 #' @seealso [wolfe_primates]
@@ -739,15 +739,15 @@
 #'
 #' @format A data frame, 34 rows keyed by member id, 3 columns:
 #' \describe{
-#'   \item{Support}{faction membership from a max-flow / min-cut partition}
-#'   \item{Strength}{strength of support for the chosen faction}
-#'   \item{Club}{which club the member ended up in: 1 = Mr Hi's new club,
+#'   \item{support}{faction membership from a max-flow / min-cut partition}
+#'   \item{supportstrength}{strength of support for the chosen faction}
+#'   \item{club}{which club the member ended up in: 1 = Mr Hi's new club,
 #'     34 = the original club}
 #' }
 #' @source As [zachary].
 #' @seealso [zachary]
 #' @examples
-#' table(zachary_attr$Club)
+#' table(zachary_attr$club)
 "zachary_attr"
 
 #' Lazega's corporate law firm
@@ -777,18 +777,18 @@
 #'
 #' @format A data frame, 71 rows keyed by attorney id, 7 columns:
 #' \describe{
-#'   \item{Status}{1 = partner, 2 = associate}
-#'   \item{Gender}{1 = male, 2 = female}
-#'   \item{Office}{1 = Boston, 2 = Hartford, 3 = Providence}
-#'   \item{Tenure}{years with the firm}
-#'   \item{Age}{age in years}
-#'   \item{Practice}{1 = litigation, 2 = corporate}
-#'   \item{LawSchool}{law school attended, as a code}
+#'   \item{status}{1 = partner, 2 = associate}
+#'   \item{gender}{1 = male, 2 = female}
+#'   \item{office}{1 = Boston, 2 = Hartford, 3 = Providence}
+#'   \item{tenure}{years with the firm}
+#'   \item{age}{age in years}
+#'   \item{practice}{1 = litigation, 2 = corporate}
+#'   \item{lawschool}{law school attended, as a code}
 #' }
 #' @source As [lazega].
 #' @seealso [lazega]
 #' @examples
-#' table(lazega_attr$Office)
+#' table(lazega_attr$office)
 "lazega_attr"
 
 #' Read's New Guinea highland tribes
@@ -852,16 +852,14 @@
 #'
 #' @format A data frame, 376 rows keyed by case id, 2 columns:
 #' \describe{
-#'   \item{Year}{year the case was decided}
-#'   \item{Majority Size}{number of justices in the majority: the row sum of
-#'     [supremecourt], so a 0.5 counts as half. The space is
-#'     UCINET's own column label, so reach it with
-#'     `supremecourt_cases_attr[["Majority Size"]]`.}
+#'   \item{year}{year the case was decided}
+#'   \item{majoritysize}{number of justices in the majority: the row sum of
+#'     [supremecourt], so a 0.5 counts as half}
 #' }
 #' @source As [supremecourt].
 #' @seealso [supremecourt], [supremecourt_judges_attr]
 #' @examples
-#' table(supremecourt_cases_attr$Year)
+#' table(supremecourt_cases_attr$year)
 "supremecourt_cases_attr"
 
 #' Supreme Court justice attributes
@@ -869,12 +867,12 @@
 #' The column-mode attributes of [supremecourt]: one row per justice.
 #'
 #' @format A data frame, 9 rows keyed by justice name, 11 columns:
-#'   `NoTimesMajority`, the number of cases in which the justice was in the
+#'   `timesmajority`, the number of cases in which the justice was in the
 #'   majority (the column sum of [supremecourt], so a 0.5 counts as half),
-#'   then one column per year from `1995` to `2004` giving the same count
-#'   within that year.
+#'   then `timesmajority1995` to `timesmajority2004` giving the same count
+#'   within each year.
 #' @source As [supremecourt].
 #' @seealso [supremecourt], [supremecourt_cases_attr]
 #' @examples
-#' supremecourt_judges_attr[, "NoTimesMajority", drop = FALSE]
+#' supremecourt_judges_attr[, "timesmajority", drop = FALSE]
 "supremecourt_judges_attr"

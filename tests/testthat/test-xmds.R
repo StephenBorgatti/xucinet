@@ -8,10 +8,10 @@ tol <- 1e-12
 test_that("classical MDS of cities is cmdscale, and reproduces borgworld exactly", {
   res <- xmds(cities, type = "d", plot = FALSE)
   ref <- cmdscale(as.matrix(cities), k = 2, eig = TRUE)
-  expect_equal(as.matrix(res$nodes), ref$points, tolerance = 1e-10, ignore_attr = TRUE)
+  expect_equal(hmat(res$nodes), ref$points, tolerance = 1e-10, ignore_attr = TRUE)
   expect_equal(res$eig, ref$eig, tolerance = 1e-10)
   bw <- fx$cmds_cities
-  expect_equal(as.matrix(res$nodes), bw$points, tolerance = tol)
+  expect_equal(hmat(res$nodes), bw$points, tolerance = tol)
   expect_equal(res$eig, bw$eig, tolerance = tol)
   expect_equal(res$summary$Stress, bw$stress, tolerance = tol)
   expect_equal(res$summary$GOF1, unname(bw$GOF["GOF1"]), tolerance = tol)
@@ -26,7 +26,7 @@ test_that("a Euclidean distance matrix recovers its configuration exactly", {
   conf <- matrix(rnorm(24), 12, 2, dimnames = list(letters[1:12], NULL))
   d <- as.matrix(dist(conf))
   res <- xmds(d, type = "d", plot = FALSE)
-  expect_procrustes_equal(as.matrix(res$nodes), conf, tolerance = 1e-10)
+  expect_procrustes_equal(hmat(res$nodes), conf, tolerance = 1e-10)
   expect_lt(abs(res$eig[3]), 1e-8)
   expect_lt(res$summary$Stress, 1e-8)
   expect_equal(res$summary$GOF1, 1, tolerance = 1e-8)
@@ -35,7 +35,7 @@ test_that("a Euclidean distance matrix recovers its configuration exactly", {
 test_that("stress is Kruskal formula 1 with the data in the denominator", {
   res <- xmds(cities, type = "d", plot = FALSE)
   d <- res$dissimilarities
-  dhat <- as.matrix(dist(as.matrix(res$nodes)))
+  dhat <- as.matrix(dist(hmat(res$nodes)))
   expect_equal(res$summary$Stress, sqrt(sum((d - dhat)^2) / sum(d^2)), tolerance = tol)
 })
 
@@ -43,7 +43,7 @@ test_that("similarity input: off-diagonal max; equals borgworld when the diagona
   m <- as.matrix(campnet); m <- (m + t(m)) / 2
   res <- xmds(m, type = "s", plot = FALSE)
   expect_true(any(grepl("converted to dissimilarities as 1 - x", res$assumptions)))
-  expect_equal(as.matrix(res$nodes), fx$cmds_campnet$points, tolerance = tol)
+  expect_equal(hmat(res$nodes), fx$cmds_campnet$points, tolerance = tol)
   # A co-membership matrix has each woman's number of events on the diagonal
   # (up to 8) and a smaller off-diagonal maximum (7), so here the two rules
   # differ by a constant on every distance, and the maps differ (question 9).
@@ -59,11 +59,11 @@ test_that("similarity input: off-diagonal max; equals borgworld when the diagona
 test_that("non-metric MDS of cities reproduces borgworld, with no seed", {
   res <- xmds(cities, type = "d", method = "nonmetric", plot = FALSE)
   bw <- fx$nmds_cities
-  expect_equal(as.matrix(res$nodes), bw$points, tolerance = tol)
+  expect_equal(hmat(res$nodes), bw$points, tolerance = tol)
   expect_equal(res$summary$Stress, bw$stress, tolerance = tol)
   again <- xmds(cities, type = "d", method = "nonmetric", plot = FALSE)
   expect_identical(res$nodes, again$nodes)
-  expect_identical(names(res$shepard), c("Pair", "Dissimilarity", "Distance", "Disparity"))
+  expect_identical(node_headings(res$shepard), c("Pair", "Dissimilarity", "Distance", "Disparity"))
   expect_equal(nrow(res$shepard), 36)
   expect_equal(res$shepard$Dissimilarity, sort(as.dist(as.matrix(cities))))
   # the disparities are monotone in the dissimilarities
@@ -83,12 +83,12 @@ test_that("dim = 1 and dim = 3 work; dim >= n is refused", {
   one <- xmds(cities, type = "d", dim = 1, plot = FALSE)
   expect_equal(ncol(one$nodes), 1)
   three <- xmds(cities, type = "d", dim = 3, plot = FALSE)
-  expect_equal(names(three$nodes), c("Dim1", "Dim2", "Dim3"))
+  expect_equal(node_headings(three$nodes), c("Dim1", "Dim2", "Dim3"))
   expect_error(xmds(cities, type = "d", dim = 9, plot = FALSE), "at most 8")
   expect_error(xmds(cities, type = "d", dim = 0, plot = FALSE), "at least 1")
   m <- matrix(c(0, 3, 3, 0), 2, 2, dimnames = list(c("a", "b"), c("a", "b")))
   expect_error(xmds(m, type = "d", plot = FALSE), "at most 1")
-  expect_equal(abs(diff(xmds(m, type = "d", dim = 1, plot = FALSE)$nodes$Dim1)), 3)
+  expect_equal(abs(diff(xmds(m, type = "d", dim = 1, plot = FALSE)$nodes$dim1)), 3)
 })
 
 test_that("type is required; dist, xucinet and labels are accepted; NA and Inf are refused", {
@@ -135,7 +135,7 @@ test_that("non-metric configuration of cities matches UCINET's under Procrustes,
   skip_if_no_golden("g6_nmds_cities", "multivariate")
   gold <- golden_matrix("g6_nmds_cities", "multivariate")
   res <- xmds(cities, type = "d", method = "nonmetric", plot = FALSE)
-  expect_procrustes_equal(as.matrix(res$nodes), gold[rownames(res$nodes), 1:2], tolerance = 0.05)
+  expect_procrustes_equal(hmat(res$nodes), gold[rownames(res$nodes), 1:2], tolerance = 0.05)
   if (golden_exists("g6_nmds_cities_stress", "multivariate")) {
     theirs <- as.numeric(golden_matrix("g6_nmds_cities_stress", "multivariate"))[1]
     # one-sided: a lower stress is a better fit, not a failure

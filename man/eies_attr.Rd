@@ -7,9 +7,9 @@
 \format{
 A data frame, 32 rows keyed by researcher id, 2 columns:
 \describe{
-\item{Citations}{citations to the person's work in the Social Science
+\item{citations}{citations to the person's work in the Social Science
 Citation Index at the start of the study}
-\item{Discipline}{1 = sociology, 2 = anthropology,
+\item{discipline}{1 = sociology, 2 = anthropology,
 3 = mathematics/statistics, 4 = other}
 }
 }
@@ -23,7 +23,7 @@ eies_attr
 EIES researcher attributes
 }
 \examples{
-table(eies_attr$Discipline)
+table(eies_attr$discipline)
 }
 \seealso{
 \link{eies}

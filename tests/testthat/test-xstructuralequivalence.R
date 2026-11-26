@@ -76,7 +76,7 @@ test_that("the clustering is xhclust's weighted average, UCINET's WTD_AVERAGE", 
   r <- xstructuralequivalence(campnet, k = 3)
   h <- xhclust(r$matrices[[1]], type = "dissimilarities", method = "average",
                k = 3, plot = FALSE)
-  expect_equal(r$nodes$Cluster, h$nodes$Cluster)
+  expect_equal(r$nodes$cluster, h$nodes$cluster)
   s <- xstructuralequivalence(campnet, method = "correlation")
   expect_equal(s$hclust$merge,
                xhclust(s$matrices[[1]], type = "similarities", plot = FALSE)$hclust$merge)

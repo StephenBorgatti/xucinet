@@ -29,4 +29,6 @@ same <- outer(friendship_abc_attr$Gender, friendship_abc_attr$Gender, "==")
 stopifnot(sum(m_A * same) / 2 == 19, sum(m_A * !same) / 2 == 10)
 
 save(friendship_abc, file = "data/friendship_abc.rda", compress = "xz", version = 2)
+source("data-raw/attr-names.R")
+friendship_abc_attr <- lowercase_attributes(friendship_abc_attr, "friendship_abc_attr")
 save(friendship_abc_attr, file = "data/friendship_abc_attr.rda", compress = "xz", version = 2)

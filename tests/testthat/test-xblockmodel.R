@@ -38,7 +38,7 @@ test_that("the autocorrelation correlates each cell with its block value", {
 test_that("a result with a Cluster column can be the partition", {
   se <- xstructuralequivalence(campnet, k = 3)
   a <- xblockmodel(campnet, se)
-  b <- xblockmodel(campnet, se$nodes$Cluster)
+  b <- xblockmodel(campnet, se$nodes$cluster)
   expect_equal(a$matrices, b$matrices)
   expect_error(xblockmodel(campnet, xstructuralequivalence(campnet)), "Cluster")
 })

@@ -87,6 +87,6 @@ xbetweenness <- function(net, relation = NULL, directed = NULL,
     nodes_title = "Betweenness Measures",
     stats_block = TRUE,           # XFreeBet.pas prints one
     subclass = "xbetweenness", call = match.call())
-  out$primary <- if (isTRUE(normalize)) "nBetweenness" else "Betweenness"
+  out$primary <- r_name(if (isTRUE(normalize)) "nBetweenness" else "Betweenness")
   out
 }

@@ -90,6 +90,6 @@ xinduced <- function(net, relation = NULL, k = 3) {
     nodes_title = "Induced Centrality Measures",
     stats_block = FALSE,
     subclass = "xinduced", call = match.call())
-  out$primary <- "SumBetweenness"
+  out$primary <- r_name("SumBetweenness")
   out
 }

@@ -37,15 +37,15 @@ rbm_errors <- function(m, p) {
 test_that("structural: two cliques are found with no errors", {
   r <- xblockoptimize(two_cliques(), k = 2, seed = 1)
   expect_equal(r$summary$Errors, 0)
-  expect_equal(length(unique(r$nodes$Block[1:4])), 1)
-  expect_equal(length(unique(r$nodes$Block[5:9])), 1)
-  expect_false(r$nodes$Block[1] == r$nodes$Block[5])
+  expect_equal(length(unique(r$nodes$block[1:4])), 1)
+  expect_equal(length(unique(r$nodes$block[5:9])), 1)
+  expect_false(r$nodes$block[1] == r$nodes$block[5])
 })
 
 test_that("structural: the errors and R-square are those of the partition", {
   m <- as.matrix(campnet)
   r <- xblockoptimize(campnet, k = 3, seed = 1)
-  p <- r$nodes$Block
+  p <- r$nodes$block
   expect_equal(r$summary$Errors, sbm_errors(m, p))
   off <- row(m) != col(m)
   dens <- outer(p, p, function(a, b) r$matrices[["Density matrix"]][cbind(a, b)])
@@ -55,7 +55,7 @@ test_that("structural: the errors and R-square are those of the partition", {
 test_that("structural, valued: R-square of the block means, and the best start is kept", {
   s <- as.matrix(zachary, relation = "Strength")
   r <- xblockoptimize(zachary, k = 2, relation = "Strength", seed = 3)
-  p <- r$nodes$Block
+  p <- r$nodes$block
   off <- row(s) != col(s)
   means <- outer(p, p, function(a, b) r$matrices[["Density matrix"]][cbind(a, b)])
   expect_equal(r$summary[["R-square"]], stats::cor(s[off], means[off])^2)
@@ -72,14 +72,14 @@ test_that("regular: a complete bipartite graph splits into its two sides", {
   m[1:3, 4:7] <- 1; m[4:7, 1:3] <- 1
   r <- xblockoptimize(m, k = 2, type = "regular", seed = 2)
   expect_equal(r$summary$Errors, 0)
-  expect_equal(length(unique(r$nodes$Block[1:3])), 1)
-  expect_equal(length(unique(r$nodes$Block[4:7])), 1)
-  expect_false(r$nodes$Block[1] == r$nodes$Block[4])
+  expect_equal(length(unique(r$nodes$block[1:3])), 1)
+  expect_equal(length(unique(r$nodes$block[4:7])), 1)
+  expect_false(r$nodes$block[1] == r$nodes$block[4])
 })
 
 test_that("regular: the errors are those of the partition", {
   r <- xblockoptimize(campnet, k = 3, type = "regular", seed = 1, starts = 5)
-  expect_equal(r$summary$Errors, rbm_errors(as.matrix(campnet), r$nodes$Block))
+  expect_equal(r$summary$Errors, rbm_errors(as.matrix(campnet), r$nodes$block))
   expect_true(is.na(r$summary[["R-square"]]))
 })
 

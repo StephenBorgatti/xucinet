@@ -63,12 +63,12 @@ Every relation of a multirelational dataset is analysed, one row each, as
 UCINET's routine does (it loops over the matrices of the dataset).
 }
 \examples{
-gender <- camp92_attr$Gender
+gender <- camp92_attr$gender
 names(gender) <- rownames(camp92_attr)
 xhomophily(campnet, gender)
 
 # one row for each of the three relations
-xhomophily(hightech, "Department", data = hightech_attr)
+xhomophily(hightech, "department", data = hightech_attr)
 }
 \seealso{
 \code{\link[=xmixing]{xmixing()}} for the mixing matrix, \code{\link[=xdensitybygroups]{xdensitybygroups()}} for the

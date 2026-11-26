@@ -16,12 +16,12 @@ ages <- function() c(a = 50, b = 10, c = 20, d = 30, e = 40)
 
 test_that("the columns are own value, f and p per category, Blau, IQV", {
   nd <- xaltercomposition(star_iso(), cats(), type = "categorical")$nodes
-  expect_equal(names(nd), c("Attribute", "f1", "f2", "p1", "p2",
+  expect_equal(node_headings(nd), c("Attribute", "f1", "f2", "p1", "p2",
                             "Blau", "IQV"))
 })
 
 test_that("the centre's alters are two of category 1 and one of 2", {
-  r <- unlist(xaltercomposition(star_iso(), cats(), type = "categorical")$nodes["a", ])
+  r <- urow(xaltercomposition(star_iso(), cats(), type = "categorical")$nodes["a", ])
   expect_equal(r[["Attribute"]], 1)
   expect_equal(r[["f1"]], 2)
   expect_equal(r[["f2"]], 1)
@@ -32,13 +32,13 @@ test_that("the centre's alters are two of category 1 and one of 2", {
 })
 
 test_that("an isolate has zero counts and missing proportions", {
-  r <- unlist(xaltercomposition(star_iso(), cats(), type = "categorical")$nodes["e", ])
+  r <- urow(xaltercomposition(star_iso(), cats(), type = "categorical")$nodes["e", ])
   expect_equal(r[["f1"]], 0)
   expect_true(all(is.na(r[c("p1", "p2", "Blau", "IQV")])))
 })
 
 test_that("ignoreown leaves out ego's own category", {
-  r <- unlist(xaltercomposition(star_iso(), cats(), type = "categorical",
+  r <- urow(xaltercomposition(star_iso(), cats(), type = "categorical",
                                 ignoreown = TRUE)$nodes["a", ])
   expect_equal(r[["f1"]], 0)
   expect_equal(r[["f2"]], 1)
@@ -48,7 +48,7 @@ test_that("ignoreown leaves out ego's own category", {
 test_that("tie values weight the counts, as UCINET's addcase(value, weight) does", {
   m <- star_iso()
   m["a", "d"] <- m["d", "a"] <- 4
-  r <- unlist(xaltercomposition(m, cats(), type = "categorical")$nodes["a", ])
+  r <- urow(xaltercomposition(m, cats(), type = "categorical")$nodes["a", ])
   expect_equal(r[["f2"]], 4)
   expect_equal(r[["p2"]], 4 / 6)
 })
@@ -68,7 +68,7 @@ test_that("ties defines the alters", {
 test_that("a text attribute is categorical without being told", {
   g <- c(a = "x", b = "x", c = "x", d = "y", e = "y")
   nd <- xaltercomposition(star_iso(), g)$nodes
-  expect_equal(names(nd)[2:3], c("fx", "fy"))
+  expect_equal(node_headings(nd)[2:3], c("fx", "fy"))
   expect_equal(nd["a", "fx"], 2)
   # ego's own value is shown by its category's position
   expect_equal(nd$Attribute, c(1, 1, 1, 2, 2))
@@ -88,12 +88,12 @@ test_that("a missing attribute value is skipped", {
 # ---- continuous ----------------------------------------------------------------
 
 test_that("the columns are UCINET's nine", {
-  expect_equal(names(xaltercomposition(star_iso(), ages())$nodes),
+  expect_equal(node_headings(xaltercomposition(star_iso(), ages())$nodes),
                c("Avg", "Sum", "Min", "Max", "StdDev", "EstSD", "CV", "Num", "WtdNum"))
 })
 
 test_that("the centre's alters are aged 10, 20 and 30", {
-  r <- unlist(xaltercomposition(star_iso(), ages())$nodes["a", ])
+  r <- urow(xaltercomposition(star_iso(), ages())$nodes["a", ])
   expect_equal(r[["Avg"]], 20)
   expect_equal(r[["Sum"]], 60)
   expect_equal(r[["Min"]], 10)
@@ -108,24 +108,24 @@ test_that("the centre's alters are aged 10, 20 and 30", {
 test_that("tie strengths weight, multiply or are ignored", {
   m <- star_iso()
   m["a", "d"] <- m["d", "a"] <- 2
-  a <- unlist(xaltercomposition(m, ages())$nodes["a", ])
+  a <- urow(xaltercomposition(m, ages())$nodes["a", ])
   expect_equal(a[["Avg"]], (10 + 20 + 2 * 30) / 4)
   expect_equal(a[["Sum"]], 60)                   # the unweighted total
   expect_equal(a[["WtdNum"]], 4)
-  x <- unlist(xaltercomposition(m, ages(), weighting = "multiply")$nodes["a", ])
+  x <- urow(xaltercomposition(m, ages(), weighting = "multiply")$nodes["a", ])
   expect_equal(x[["Sum"]], 10 + 20 + 60)
-  n <- unlist(xaltercomposition(m, ages(), weighting = "none")$nodes["a", ])
+  n <- urow(xaltercomposition(m, ages(), weighting = "none")$nodes["a", ])
   expect_equal(n[["Avg"]], 20)
 })
 
 test_that("an isolate has counts of zero and nothing else", {
-  r <- unlist(xaltercomposition(star_iso(), ages())$nodes["e", ])
+  r <- urow(xaltercomposition(star_iso(), ages())$nodes["e", ])
   expect_equal(r[c("Num", "WtdNum")], c(Num = 0, WtdNum = 0))
   expect_true(all(is.na(r[1:7])))
 })
 
 test_that("a single alter has a spread of zero, not missing, as UCINET has it", {
-  r <- unlist(xaltercomposition(star_iso(), ages())$nodes["b", ])
+  r <- urow(xaltercomposition(star_iso(), ages())$nodes["b", ])
   expect_equal(r[["StdDev"]], 0)
   expect_equal(r[["EstSD"]], 0)
 })
@@ -134,7 +134,7 @@ test_that("a single alter has a spread of zero, not missing, as UCINET has it", 
 
 test_that("numeric codes are continuous, with a note", {
   res <- xaltercomposition(campnet, camp92_attr$Gender)
-  expect_equal(names(res$nodes)[1], "Avg")
+  expect_equal(node_headings(res$nodes)[1], "Avg")
   expect_true(any(grepl("type = \"categorical\"", res$assumptions)))
 })
 
@@ -154,9 +154,9 @@ test_that("bad input is refused", {
 test_that("the 1e aliases set the type", {
   g <- camp92_attr$Gender
   expect_message(a <- xAlterCompositionCat(campnet, g), "1e name")
-  expect_equal(names(a$nodes)[2:3], c("f1", "f2"))
+  expect_equal(node_headings(a$nodes)[2:3], c("f1", "f2"))
   expect_message(b <- xAlterCompositionCon(campnet, g), "1e name")
-  expect_equal(names(b$nodes)[1], "Avg")
+  expect_equal(node_headings(b$nodes)[1], "Avg")
 })
 
 test_that("the reports print", {

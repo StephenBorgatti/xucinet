@@ -78,7 +78,8 @@ xautoregression <- function(net, formula, data = NULL, model = c("lag", "error")
          call. = FALSE)
   }
 
-  d <- if (!is.null(data)) node_data(data) else xattributes(net)
+  d <- if (!is.null(data)) node_data(data, formula) else xattributes(net)
+  if (!is.null(d)) d <- formula_names(d, formula)
   if (!is.null(d)) {
     if (!is.null(labs) && all(labs %in% rownames(d))) {
       d <- d[labs, , drop = FALSE]

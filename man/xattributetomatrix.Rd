@@ -56,7 +56,7 @@ predictor.
 A missing attribute value gives a missing row and column.
 }
 \examples{
-gender <- camp92_attr$Gender
+gender <- camp92_attr$gender
 names(gender) <- rownames(camp92_attr)
 as.matrix(xattributetomatrix(gender, method = "same"))[1:4, 1:4]
 

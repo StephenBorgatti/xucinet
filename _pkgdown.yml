@@ -237,7 +237,7 @@ reference:
 - title: Datasets
   desc: >
     The datasets the book uses, under their lowercase names. Node attributes are
-    plain data frames named `<dataset>_attr`.
+    data frames named `<dataset>_attr`, with lowercase column names.
   contents:
   - has_keyword("datasets")
 

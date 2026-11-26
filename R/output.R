@@ -233,6 +233,7 @@ new_xucinet_output <- function(routine, net, nodes = NULL, summary = NULL,
                                hide = character(), epilogue = NULL,
                                show_summary = NULL, show_columns = NULL,
                                show_matrix_columns = NULL) {
+  if (is.data.frame(nodes)) nodes <- lower_node_names(nodes)
   structure(
     list(routine = routine, dataset = net$title, nodes = nodes, summary = summary,
          matrices = matrices, assumptions = assumptions, call = call,
@@ -243,6 +244,109 @@ new_xucinet_output <- function(routine, net, nodes = NULL, summary = NULL,
          show_matrix_columns = show_matrix_columns),
     class = c(subclass, "xucinet_output")
   )
+}
+
+# ---- node-table column names (#61; SPEC addendum 25 Nov 2026) ----------------
+#
+# Routines build their node tables under UCINET's headings ("Degree",
+# "2StepReach", "Ln(Constraint)"). The constructor renames the columns to
+# lowercase, valid R names, which is what users type, and keeps the headings in
+# the attribute "headings" (a character vector named by the new names), which
+# is what print() shows. A column whose name is already lowercase and has a
+# heading recorded keeps that heading, so a table taken from one report and
+# extended keeps the headings it had.
+
+digit_words <- c("zero", "one", "two", "three", "four", "five", "six", "seven",
+                 "eight", "nine")
+
+# "2StepReach" -> "twostepreach", "Ln(Constraint)" -> "lnconstraint",
+# "Enterprise%" -> "enterprisepct", "nDegree" -> "ndegree".
+r_name <- function(x) {
+  x <- tolower(x)
+  x <- gsub("%", "pct", x, fixed = TRUE)
+  x <- gsub("*", "star", x, fixed = TRUE)
+  x <- gsub("[^a-z0-9]", "", x)
+  one <- grepl("^[0-9][a-z]", x) | grepl("^[0-9]$", x)
+  x[one] <- paste0(digit_words[as.integer(substr(x[one], 1, 1)) + 1],
+                   substring(x[one], 2))
+  lead <- grepl("^[0-9]", x)
+  x[lead] <- paste0("x", x[lead])
+  x[!nzchar(x)] <- "x"
+  x
+}
+
+lower_node_names <- function(df) {
+  nm <- names(df)
+  old <- attr(df, "headings")
+  heads <- nm
+  known <- nm %in% names(old)
+  heads[known] <- old[nm[known]]
+  new <- r_name(nm)
+  if (anyDuplicated(new)) {
+    stop("internal: node-table columns ", paste(nm[new %in% new[duplicated(new)]],
+                                                 collapse = ", "),
+         " have the same lowercase name.", call. = FALSE)
+  }
+  names(df) <- new
+  attr(df, "headings") <- stats::setNames(heads, new)
+  if (!inherits(df, "xucinet_nodes")) class(df) <- c("xucinet_nodes", class(df))
+  df
+}
+
+# A node table is a data frame whose columns can also be found by any case of
+# their name or by their UCINET heading, so that code written against the
+# headings (`res$nodes$Cluster`, `es$nodes$`Yules Q``) keeps working (#61).
+#' @export
+`$.xucinet_nodes` <- function(x, name) {
+  i <- match_node_column(x, name)
+  if (is.na(i)) NULL else .subset2(x, i)
+}
+
+#' @export
+`[[.xucinet_nodes` <- function(x, i, j, ...) {
+  if (missing(j) && is.character(i) && length(i) == 1) {
+    k <- match_node_column(x, i)
+    if (!is.na(k)) i <- k
+  }
+  NextMethod()
+}
+
+#' @export
+`[.xucinet_nodes` <- function(x, i, j, ...) {
+  heads <- attr(x, "headings")
+  find <- function(v) {
+    k <- vapply(v, function(cc) match_node_column(x, cc), integer(1))
+    unname(ifelse(is.na(k), v, names(x)[k]))
+  }
+  if (!missing(j) && is.character(j)) {
+    j <- find(j)
+  } else if (missing(j) && nargs() == 2 && !missing(i) && is.character(i)) {
+    i <- find(i)
+  }
+  out <- NextMethod()
+  if (is.data.frame(out)) {
+    attr(out, "headings") <- heads[intersect(names(out), names(heads))]
+  }
+  out
+}
+
+# The headings of a node table's columns, for printing.
+node_headings <- function(df) {
+  h <- attr(df, "headings")
+  out <- names(df)
+  known <- out %in% names(h)
+  out[known] <- h[out[known]]
+  out
+}
+
+# A column of a node table by its name or its heading, ignoring case.
+match_node_column <- function(df, col) {
+  if (!is.character(col)) return(as.integer(col))
+  i <- match(col, names(df))
+  if (is.na(i)) i <- match(col, node_headings(df))
+  if (is.na(i)) i <- match(tolower(col), tolower(names(df)))
+  if (is.na(i)) i <- match(tolower(col), tolower(node_headings(df)))
+  i
 }
 
 rule <- function() {
@@ -268,7 +372,7 @@ print.xucinet_output <- function(x, digits = 3, sort = NULL, stats = NULL, ...) 
   # report on screen above the error.
   sort_col <- NULL
   if (!is.null(sort) && !is.null(x$nodes)) {
-    sort_col <- if (is.character(sort)) match(sort, names(x$nodes)) else as.integer(sort)
+    sort_col <- match_node_column(x$nodes, sort)
     if (is.na(sort_col) || sort_col < 1 || sort_col > ncol(x$nodes)) {
       stop("sort must name a column of the node table.\n  Available: ",
            paste(names(x$nodes), collapse = ", "), call. = FALSE)
@@ -325,7 +429,15 @@ print.xucinet_output <- function(x, digits = 3, sort = NULL, stats = NULL, ...) 
 
   if (show_nodes) {
     nodes <- x$nodes
-    if (!is.null(x$show_columns)) nodes <- nodes[, x$show_columns, drop = FALSE]
+    # The columns are printed under UCINET's headings (#61).
+    heads <- node_headings(nodes)
+    if (!is.null(x$show_columns)) {
+      keep <- vapply(x$show_columns, function(cc) match_node_column(x$nodes, cc),
+                     integer(1))
+      nodes <- nodes[, keep, drop = FALSE]
+      heads <- heads[keep]
+    }
+    names(nodes) <- heads
     # The statistics describe the measure, not the view of it, so they are taken
     # from the full table before any sorting or subsetting (SPEC ch 9 decision 2).
     block <- if (isTRUE(stats)) uci_stats_block(nodes) else NULL
@@ -386,9 +498,20 @@ summary.xucinet_output <- function(object, ...) {
 #'
 #' `x$nodes`, `x$summary`, `x$matrices` and the report's other parts work as
 #' for any list. Any other name is looked up among the columns of the node
-#' table, ignoring case, so `cent$eigenvector` is `cent$nodes$Eigenvector`. The
-#' column comes back named by node label, so it can be passed straight to
-#' [xplot()] or matched to another table.
+#' table, so `cent$eigenvector` is `cent$nodes$eigenvector`. The column comes
+#' back named by node label, so it can be passed straight to [xplot()] or
+#' matched to another table.
+#'
+#' @section Column names:
+#' A node table's columns have lowercase names that are valid in R
+#' (`degree`, `twostepreach`, `lnconstraint`), which is what formulas such as
+#' `lm(betweenness ~ degree, data = cent)` need. The printed report shows
+#' UCINET's headings ("Degree", "2StepReach", "Ln(Constraint)"), and the help
+#' pages of the routines name the columns by those headings. `$`, `[[` and
+#' `[` find a column by its name in any case or by its heading, so
+#' `cent$nodes$Degree` and `cent$nodes[["2StepReach"]]` work too. The same
+#' holds for the shipped `<dataset>_attr` tables: `zachary_attr$club`, or
+#' `zachary_attr$Club`.
 #'
 #' @param x A report (`xucinet_output`).
 #' @param name A part of the report or a column of its node table.
@@ -403,10 +526,10 @@ summary.xucinet_output <- function(object, ...) {
   if (name %in% parts) return(.subset2(x, name))
   nodes <- .subset2(x, "nodes")
   if (is.data.frame(nodes)) {
-    hit <- column_of(nodes, name)
-    if (!is.null(hit)) {
-      v <- hit$values
-      if (.row_names_info(nodes) > 0) names(v) <- hit$labels
+    i <- match_node_column(nodes, name)
+    if (!is.na(i)) {
+      v <- .subset2(nodes, i)
+      if (.row_names_info(nodes) > 0) names(v) <- rownames(nodes)
       return(v)
     }
   }

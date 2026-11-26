@@ -222,10 +222,10 @@ test_that("callcenter keeps the properties Practice 14.2 relies on", {
   a <- as.matrix(cc, relation = "Advice")
   expect_equal(rownames(d), rownames(a))
   d$Indeg <- colSums(a)[rownames(d)]
-  f <- Satisfaction ~ Age + Extraversion + Indeg
+  f <- satisfaction ~ age + extraversion + Indeg
   ols <- summary(lm(f, d))$coefficients
   expect_lt(ols["Indeg", 4], 0.05)
-  expect_gt(ols["Age", 4], 0.05)
+  expect_gt(ols["age", 4], 0.05)
   skip_if_not_installed("sna")
   skip_if_not_installed("numDeriv")
   lag <- xautoregression(cc, f, d)$matrices[[1]]
@@ -239,14 +239,14 @@ test_that("lexnet has its four relations and reproduces Table 8.12 (book 8.6.1)"
   lexnet <- get_data("lexnet"); lexnet_attr <- get_data("lexnet_attr")
   expect_equal(xrelations(lexnet), c("Required", "Advice", "Conflict", "Feeling"))
   expect_equal(dim(lexnet), c(75, 75, 4))
-  expect_false("GenderText" %in% names(lexnet_attr))
+  expect_false("gendertext" %in% names(lexnet_attr))
   expect_equal(lexnet_attr$knowledge, (lexnet_attr$knowledgejob + lexnet_attr$knowledgeproc) / 2)
   d <- lexnet_attr
-  d$Constraint <- xstructuralholes(lexnet, relation = "Advice")$nodes[rownames(d), "Constraint"]
-  d <- d[stats::complete.cases(d[, c("knowledge", "Gender", "TenureYrs", "supervisor",
+  d$Constraint <- xstructuralholes(lexnet, relation = "Advice")$nodes[rownames(d), "constraint"]
+  d <- d[stats::complete.cases(d[, c("knowledge", "gender", "tenureyrs", "supervisor",
                                      "Constraint")]), ]
   expect_equal(nrow(d), 63)
-  m2 <- stats::lm(knowledge ~ Gender + TenureYrs + supervisor + Constraint, d)
+  m2 <- stats::lm(knowledge ~ gender + tenureyrs + supervisor + Constraint, d)
   expect_equal(round(stats::coef(m2)[["Constraint"]], 3), -0.785)
   expect_equal(round(summary(m2)$r.squared, 3), 0.243)
 })

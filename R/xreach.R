@@ -76,7 +76,7 @@ xreach <- function(net, relation = NULL, directed = NULL,
     nodes_title = "ReachSummary: Distance-weighted Reach & Avg Reciprocal Distance",
     stats_block = FALSE,
     subclass = "xreach", call = match.call())
-  out$primary <- "ard"
+  out$primary <- r_name("ard")
   out
 }
 
@@ -141,6 +141,6 @@ xbetareach <- function(net, relation = NULL, beta = 0.8, directed = NULL,
     nodes_title = "Beta Reach Scores",
     stats_block = FALSE,
     subclass = "xbetareach", call = match.call())
-  out$primary <- "Beta Reach"
+  out$primary <- r_name("Beta Reach")
   out
 }

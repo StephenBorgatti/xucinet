@@ -69,6 +69,6 @@ xpncentrality <- function(net, relation = NULL) {
     nodes_title = paste0("PN centrality for dataset ", net$title),
     stats_block = FALSE,
     subclass = "xpncentrality", call = match.call())
-  out$primary <- "PN"
+  out$primary <- r_name("PN")
   out
 }

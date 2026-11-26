@@ -7,9 +7,9 @@
 \format{
 A data frame, 34 rows keyed by member id, 3 columns:
 \describe{
-\item{Support}{faction membership from a max-flow / min-cut partition}
-\item{Strength}{strength of support for the chosen faction}
-\item{Club}{which club the member ended up in: 1 = Mr Hi's new club,
+\item{support}{faction membership from a max-flow / min-cut partition}
+\item{supportstrength}{strength of support for the chosen faction}
+\item{club}{which club the member ended up in: 1 = Mr Hi's new club,
 34 = the original club}
 }
 }
@@ -23,7 +23,7 @@ zachary_attr
 Karate club member attributes
 }
 \examples{
-table(zachary_attr$Club)
+table(zachary_attr$club)
 }
 \seealso{
 \link{zachary}

@@ -7,7 +7,7 @@
 \format{
 A data frame, 14 rows keyed by node id (a01-a14), one column:
 \describe{
-\item{Gender}{1 = male, 0 = female; seven of each}
+\item{gender}{1 = male, 0 = female; seven of each}
 }
 }
 \source{
@@ -24,7 +24,7 @@ Gender of the people in networks A, B and C
 }
 
 \examples{
-table(friendship_abc_attr$Gender)
+table(friendship_abc_attr$gender)
 }
 \seealso{
 \link{friendship_abc}

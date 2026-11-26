@@ -7,10 +7,10 @@
 \format{
 A data frame, 21 rows keyed by manager id, 4 columns:
 \describe{
-\item{Age}{age in years}
-\item{Tenure}{length of service in years}
-\item{Level}{1 = CEO, 2 = vice president, 3 = manager}
-\item{Department}{department code 1-4, with the CEO in department 0}
+\item{age}{age in years}
+\item{tenure}{length of service in years}
+\item{level}{1 = CEO, 2 = vice president, 3 = manager}
+\item{department}{department code 1-4, with the CEO in department 0}
 }
 }
 \source{
@@ -23,7 +23,7 @@ hightech_attr
 High-tech manager attributes
 }
 \examples{
-table(hightech_attr$Level)
+table(hightech_attr$level)
 }
 \seealso{
 \link{hightech}

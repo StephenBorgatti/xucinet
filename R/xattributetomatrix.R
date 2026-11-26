@@ -66,7 +66,7 @@ atm_methods <- list(
 #'   (`camp92-sameGender`).
 #' @seealso [xcombinenodes()] to aggregate a network by an attribute instead.
 #' @examples
-#' gender <- camp92_attr$Gender
+#' gender <- camp92_attr$gender
 #' names(gender) <- rownames(camp92_attr)
 #' as.matrix(xattributetomatrix(gender, method = "same"))[1:4, 1:4]
 #'
@@ -207,7 +207,11 @@ column_of <- function(tbl, name) {
       stop("\"", name, "\" matches more than one column ignoring case: ",
            paste(nm[j], collapse = ", "), ".", call. = FALSE)
     }
-    if (!length(j)) return(NULL)
+    if (!length(j)) {
+      # A node table's UCINET heading ("2StepReach") finds its column too.
+      j <- match_node_column(tbl, name)
+      if (is.na(j)) return(NULL)
+    }
     i <- j
   }
   list(values = tbl[[i]], labels = rownames(tbl))

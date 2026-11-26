@@ -47,7 +47,7 @@ test_that("communities are connected and no single move raises the quality", {
   for (nm in c("zachary", "campnet", "padgett")) {
     w <- leiden_w(get(nm))
     for (g in c(0.5, 1, 1.5)) for (s in 1:3) {
-      p <- xleiden(get(nm), resolution = g, seed = s)$nodes$Cluster
+      p <- xleiden(get(nm), resolution = g, seed = s)$nodes$cluster
       expect_true(communities_connected(w, p), info = paste(nm, g, s))
       expect_lte(best_single_move(w, p, g), 1e-10)
     }
@@ -99,8 +99,8 @@ test_that("input handling: symmetrizing, negatives, empty networks, errors", {
   r <- xleiden(m, seed = 1)
   expect_true("Negative values removed." %in% r$assumptions)
   expect_true("Data symmetrized by max." %in% r$assumptions)
-  expect_identical(r$nodes$Cluster, c(1L, 1L, 1L, 2L, 2L, 2L))
-  expect_identical(xleiden(matrix(0, 3, 3), seed = 1)$nodes$Cluster, 1:3)
+  expect_identical(r$nodes$cluster, c(1L, 1L, 1L, 2L, 2L, 2L))
+  expect_identical(xleiden(matrix(0, 3, 3), seed = 1)$nodes$cluster, 1:3)
   expect_error(xleiden(davis, seed = 1), "1-mode")
   expect_error(xleiden(zachary, resolution = 0), "positive")
   expect_error(xleiden(zachary, seed = 1.5), "whole number")

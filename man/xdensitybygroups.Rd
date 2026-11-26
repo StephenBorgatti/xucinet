@@ -45,7 +45,7 @@ Network | Mixing Tables, the density table.
 }
 
 \examples{
-gender <- camp92_attr$Gender
+gender <- camp92_attr$gender
 names(gender) <- rownames(camp92_attr)
 xdensitybygroups(campnet, gender)
 }

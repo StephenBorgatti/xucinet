@@ -13,7 +13,7 @@ hand4 <- function() {
 
 test_that("the node table is UCINET's six proportions in its order", {
   n <- xegoreciprocity(campnet)$nodes
-  expect_equal(names(n), c("Symmetric", "Non-Symmetric", "Out/NonSym",
+  expect_equal(node_headings(n), c("Symmetric", "Non-Symmetric", "Out/NonSym",
                            "In/NonSym", "Sym/Out", "Sym/In"))
   expect_equal(rownames(n), rownames(as.matrix(campnet)))
   # Symmetric and Non-Symmetric partition the contacts
@@ -38,14 +38,14 @@ test_that("node-level symmetry is value equality, not just presence", {
   m <- matrix(0, 3, 3, dimnames = list(letters[1:3], letters[1:3]))
   m["a", "b"] <- 3; m["b", "a"] <- 2
   res <- xegoreciprocity(m)
-  expect_equal(res$nodes["a", "Symmetric"], 0)
+  expect_equal(res$nodes["a", "symmetric"], 0)
   expect_true(any(grepl("3 does not match", res$assumptions)))
   expect_equal(xreciprocity(m)$summary[["Arc Reciprocity"]], 1)
 })
 
 test_that("xegonet's Symmetric column is the same figure", {
-  expect_equal(xegonet(campnet)$nodes$Symmetric,
-               xegoreciprocity(campnet)$nodes$Symmetric)
+  expect_equal(xegonet(campnet)$nodes$symmetric,
+               xegoreciprocity(campnet)$nodes$symmetric)
 })
 
 test_that("xegoreciprocity refuses 2-mode data", {

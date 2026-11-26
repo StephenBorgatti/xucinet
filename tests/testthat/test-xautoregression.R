@@ -8,7 +8,7 @@ skip_if_not_installed("numDeriv")
 ar_data <- function() {
   deg <- xdegree(campnet)$nodes
   data.frame(indeg = deg[["Indeg"]],
-             btw = xbetweenness(campnet)$nodes[["Betweenness"]],
+             btw = xbetweenness(campnet)$nodes[["betweenness"]],
              row.names = rownames(deg))
 }
 
@@ -80,9 +80,9 @@ test_that("the same slots whatever the model", {
   d <- ar_data()
   a <- xautoregression(campnet, indeg ~ btw, d)
   b <- xautoregression(campnet, indeg ~ btw, d, model = "error")
-  expect_equal(names(a$summary), names(b$summary))
+  expect_equal(node_headings(a$summary), node_headings(b$summary))
   expect_equal(colnames(a$matrices[[1]]), colnames(b$matrices[[1]]))
-  expect_equal(names(a$nodes), c("Y-Hat", "Residuals"))
+  expect_equal(node_headings(a$nodes), c("Y-Hat", "Residuals"))
   expect_equal(rownames(a$nodes), rownames(as.matrix(campnet)))
 })
 

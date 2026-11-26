@@ -24,15 +24,15 @@ triangle <- function() {
 # ---- layer (a): hand-computed ------------------------------------------------
 
 test_that("both models return the same columns; whole prints UCINET's five", {
-  expect_equal(names(xstructuralholes(star())$nodes),
+  expect_equal(node_headings(xstructuralholes(star())$nodes),
                c("Degree", "EffSize", "Efficiency", "Constraint", "Hierarchy",
                  "EgoBet", "Ln(Constraint)", "Indirects", "Density", "AvgDeg",
                  "Open Pairs"))
-  expect_equal(names(xstructuralholes(star(), method = "whole")$nodes),
-               names(xstructuralholes(star())$nodes))
+  expect_equal(node_headings(xstructuralholes(star(), method = "whole")$nodes),
+               node_headings(xstructuralholes(star())$nodes))
   expect_equal(xstructuralholes(star(), method = "whole")$show_columns,
                c("EffSize", "Efficiency", "Constraint", "Hierarchy", "Indirects"))
-  expect_equal(names(xstructuralholes(star())$matrices),
+  expect_equal(node_headings(xstructuralholes(star())$matrices),
                c("Dyadic Redundancy", "Dyadic Constraint"))
 })
 
@@ -70,7 +70,7 @@ test_that("an isolate gets the isolate values", {
   expect_equal(r$EffSize, 0)
   expect_true(is.na(r$Constraint))
   expect_true(is.na(r$Efficiency))
-  expect_equal(xstructuralholes(star_iso(), isolate = c(0, 0))$nodes["e", "Constraint"], 0)
+  expect_equal(xstructuralholes(star_iso(), isolate = c(0, 0))$nodes["e", "constraint"], 0)
 })
 
 test_that("a triangle: each alter is half redundant", {
@@ -99,8 +99,8 @@ test_that("the whole-network model agrees with the ego model on a star", {
 })
 
 test_that("the two models differ once alters have ties outside the ego network", {
-  e <- xstructuralholes(campnet)$nodes$Constraint
-  w <- xstructuralholes(campnet, method = "whole")$nodes$Constraint
+  e <- xstructuralholes(campnet)$nodes$constraint
+  w <- xstructuralholes(campnet, method = "whole")$nodes$constraint
   expect_false(isTRUE(all.equal(e, w)))
 })
 
@@ -119,9 +119,9 @@ test_that("ties defines the ego network", {
   m <- matrix(0, 3, 3, dimnames = list(letters[1:3], letters[1:3]))
   m["a", "b"] <- 1
   m["c", "a"] <- 1
-  expect_equal(xstructuralholes(m)$nodes["a", "Degree"], 2)
-  expect_equal(xstructuralholes(m, ties = "out")$nodes["a", "Degree"], 1)
-  expect_equal(xstructuralholes(m, ties = "reciprocated")$nodes["a", "Degree"], 0)
+  expect_equal(xstructuralholes(m)$nodes["a", "degree"], 2)
+  expect_equal(xstructuralholes(m, ties = "out")$nodes["a", "degree"], 1)
+  expect_equal(xstructuralholes(m, ties = "reciprocated")$nodes["a", "degree"], 0)
 })
 
 test_that("the diagonal is ignored unless it is valid", {
@@ -151,7 +151,7 @@ test_that("the whole-network model is igraph's constraint on symmetric data", {
   # neighbours, so they must agree. Ledger entry 17.
   u <- pmax(as.matrix(campnet), t(as.matrix(campnet)))
   g <- igraph::graph_from_adjacency_matrix(u, mode = "undirected")
-  expect_equal(xstructuralholes(u, method = "whole")$nodes$Constraint,
+  expect_equal(xstructuralholes(u, method = "whole")$nodes$constraint,
                unname(igraph::constraint(g)), tolerance = tol)
 })
 
@@ -162,7 +162,7 @@ test_that("the default ego-network model is NOT igraph's constraint", {
   # one of the two definitions has moved. Ledger entry 17.
   u <- pmax(as.matrix(campnet), t(as.matrix(campnet)))
   g <- igraph::graph_from_adjacency_matrix(u, mode = "undirected")
-  expect_false(isTRUE(all.equal(xstructuralholes(u)$nodes$Constraint,
+  expect_false(isTRUE(all.equal(xstructuralholes(u)$nodes$constraint,
                                 unname(igraph::constraint(g)))))
 })
 

@@ -98,7 +98,7 @@
 #' xhclust(cities, type = "dissimilarities", method = "single", plot = FALSE)
 #'
 #' res <- xhclust(cities, type = "d", k = 3, plot = FALSE)
-#' res$nodes$Cluster
+#' res$nodes$cluster
 #' @export
 xhclust <- function(x, type, method = c("average", "single", "complete"),
                     k = NULL, plot = TRUE) {
@@ -148,6 +148,10 @@ xhclust <- function(x, type, method = c("average", "single", "complete"),
   colnames(sizes) <- colnames(moca)
 
   nodes <- as.data.frame(part, check.names = FALSE, stringsAsFactors = FALSE)
+  # The partitions print under UCINET's headings, "1(9)1.0000", and are named
+  # level1, level2, ... for use in R (#61).
+  attr(nodes, "headings") <- stats::setNames(names(nodes), paste0("level", seq_along(nodes)))
+  names(nodes) <- paste0("level", seq_along(nodes))
   summary <- list("Cophenetic" = coph_corr, "Levels" = npart,
                   "Clusters requested" = NA_integer_)
   # `Cluster` and `Clusters requested` are always there, missing when k is not

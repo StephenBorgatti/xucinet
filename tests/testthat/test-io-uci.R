@@ -180,7 +180,7 @@ test_that("node attributes round trip, keyed by label", {
   expect_s3_class(back$attributes, "data.frame")
   expect_equal(names(back$attributes), names(camp92_attr))
   expect_identical(rownames(back$attributes), rownames(camp92_attr))
-  expect_equal(back$attributes$Gender, camp92_attr$Gender)
+  expect_equal(back$attributes$gender, camp92_attr$gender)
 })
 
 test_that("a network without attributes reads back with none", {

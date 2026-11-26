@@ -169,6 +169,6 @@ xcloseness <- function(net, relation = NULL, directed = NULL,
     nodes_title = NULL,
     stats_block = FALSE,          # uc_ClosenessMeasures.pas prints none
     subclass = "xcloseness", call = match.call())
-  out$primary <- if (sym) "FreeClo" else "OutClose"
+  out$primary <- r_name(if (sym) "FreeClo" else "OutClose")
   out
 }

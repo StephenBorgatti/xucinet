@@ -56,7 +56,7 @@ agg_stats <- c(mean = "mean", count = "numpos", max = "max", min = "min",
 #'   usable cells comes back missing.
 #' @seealso [xattributetomatrix()], which goes the other way.
 #' @examples
-#' gender <- camp92_attr$Gender
+#' gender <- camp92_attr$gender
 #' names(gender) <- rownames(camp92_attr)
 #' as.matrix(xcombinenodes(campnet, gender))
 #' as.matrix(xcombinenodes(campnet, gender, method = "sum"))

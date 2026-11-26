@@ -7,9 +7,9 @@
 \format{
 A data frame, 30 rows keyed by node id (e01-e30), three columns:
 \describe{
-\item{Age}{years, 22 to 58}
-\item{Extraversion}{a personality score, 1 to 5}
-\item{Satisfaction}{job satisfaction, 1 to 7}
+\item{age}{years, 22 to 58}
+\item{extraversion}{a personality score, 1 to 5}
+\item{satisfaction}{job satisfaction, 1 to 7}
 }
 }
 \source{

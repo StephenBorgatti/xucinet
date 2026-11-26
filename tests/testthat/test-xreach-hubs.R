@@ -22,13 +22,13 @@ test_that("the reach summary measures match", {
   gold <- golden_matrix("g9m_reach_disc_summary", "centrality")
   res <- xreach(disc())$nodes
 
-  expect_identical(names(res), c("dwr", "ard"))
+  expect_identical(node_headings(res), c("dwr", "ard"))
   expect_equal(res$dwr, unname(gold[, "dwr"]), tolerance = tol)
   expect_equal(res$ard, unname(gold[, "ard"]), tolerance = tol)
   # ard is dwr averaged over the n - 1 others, and dwr is the sum of reciprocal
   # distances, so ard is the same figure xcloseness calls RecipClo.
   expect_equal(res$ard, res$dwr / 11, tolerance = tol)
-  expect_equal(res$ard, xcloseness(disc())$nodes$RecipClo, tolerance = tol)
+  expect_equal(res$ard, xcloseness(disc())$nodes$recipclo, tolerance = tol)
 })
 
 test_that("beta reach matches UCINET at its default beta", {
@@ -49,7 +49,7 @@ test_that("beta reach collapses to its two end cases", {
                unname(xreach(d)$matrices[[1]][, n - 1]), tolerance = tol)
   # beta = 0: only distance 1 counts, so it is degree over n - 1.
   expect_equal(xbetareach(d, beta = 0)$nodes[[1]],
-               xdegree(d)$nodes$Degree / (n - 1), tolerance = tol)
+               xdegree(d)$nodes$degree / (n - 1), tolerance = tol)
 })
 
 test_that("hubs and authorities match, up to the sign UCINET gets wrong", {
@@ -58,7 +58,7 @@ test_that("hubs and authorities match, up to the sign UCINET gets wrong", {
     skip_if_no_golden(case[[1]], "centrality")
     gold <- golden_matrix(case[[1]], "centrality")
     res <- xhubsauthorities(case[[2]])$nodes
-    expect_identical(names(res), c("Hub", "Authority"))
+    expect_identical(node_headings(res), c("Hub", "Authority"))
     expect_equal(res$Hub, abs(unname(gold[, "Hub"])), tolerance = tol,
                  info = case[[1]])
     expect_equal(res$Authority, abs(unname(gold[, "Authority"])),
@@ -83,6 +83,6 @@ test_that("both columns are unit length", {
 
 test_that("on symmetric data hubs and authorities coincide", {
   res <- xhubsauthorities(disc())
-  expect_equal(res$nodes$Hub, res$nodes$Authority, tolerance = tol)
+  expect_equal(res$nodes$hub, res$nodes$authority, tolerance = tol)
   expect_true(any(grepl("symmetric", res$assumptions)))
 })

@@ -120,7 +120,7 @@ test_that("it is a 1-mode undirected network with each node's mode", {
   expect_equal(xattributes(b)$mode, rep(c("row", "col"), c(18, 14)))
   # coercing it again does not make it 2-mode
   expect_equal(as_xucinet(b)$mode, "1-mode")
-  expect_equal(xdegree(b)$nodes[["Degree"]][1:18], rowSums(as.matrix(davis)),
+  expect_equal(xdegree(b)$nodes[["degree"]][1:18], rowSums(as.matrix(davis)),
                ignore_attr = TRUE)
 })
 
@@ -246,9 +246,9 @@ test_that("the centrality routines give 2-Mode Centrality's scores on 2-mode dat
   d <- xdegree(davis, mode = "rows")$nodes
   expect_equal(d$nDegree, rows$Degree)
   expect_equal(d$Degree, unname(rowSums(as.matrix(davis))))
-  expect_equal(xcloseness(davis, mode = "cols")$nodes$Closeness, cols$Closeness)
-  expect_equal(xbetweenness(davis, mode = "rows")$nodes$nBetweenness, rows$Betweenness)
-  expect_equal(xeigenvector(davis, mode = "cols")$nodes$Eigenvector, cols$Eigenvector)
+  expect_equal(xcloseness(davis, mode = "cols")$nodes$closeness, cols$Closeness)
+  expect_equal(xbetweenness(davis, mode = "rows")$nodes$nbetweenness, rows$Betweenness)
+  expect_equal(xeigenvector(davis, mode = "cols")$nodes$eigenvector, cols$Eigenvector)
 })
 
 test_that("Ruth's normalized degree is 4/14, as section 13.4 says", {
@@ -266,7 +266,7 @@ test_that("mode both stacks the rows and the columns with a Mode column", {
 test_that("a square matrix declared 2-mode is treated as 2-mode", {
   m <- small()[1:4, ]
   net <- as_xucinet(m, mode = "2-mode")
-  expect_true(identical(xdegree(net)$nodes$Mode[1], "row"))
+  expect_true(identical(xdegree(net)$nodes$mode[1], "row"))
   u <- m; dimnames(u) <- list(letters[1:4], letters[1:4])
   expect_false("Mode" %in% names(xdegree(u)$nodes))   # same labels: 1-mode
 })

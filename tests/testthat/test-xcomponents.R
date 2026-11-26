@@ -40,9 +40,9 @@ test_that("isolates are components of size one", {
 
 test_that("the node table keeps the original order", {
   out <- xcomponents(split5())
-  expect_equal(out$nodes$Node, letters[1:5])
-  expect_equal(out$nodes$Component[1], out$nodes$Component[2])
-  expect_false(out$nodes$Component[1] == out$nodes$Component[3])
+  expect_equal(out$nodes$node, letters[1:5])
+  expect_equal(out$nodes$component[1], out$nodes$component[2])
+  expect_false(out$nodes$component[1] == out$nodes$component[3])
 })
 
 test_that("the strong count agrees with xcohesion, which UCINET validated", {
@@ -86,8 +86,8 @@ test_that("a single component has no heterogeneity", {
 test_that("min drops the small components and renumbers the rest", {
   out <- xcomponents(split5(), min = 2)
   expect_equal(out$summary$Components, 2)
-  expect_true(is.na(out$nodes$Component[out$nodes$Node == "e"]))
-  expect_equal(sort(unique(out$nodes$Component[!is.na(out$nodes$Component)])),
+  expect_true(is.na(out$nodes$component[out$nodes$node == "e"]))
+  expect_equal(sort(unique(out$nodes$component[!is.na(out$nodes$component)])),
                c(1, 2))
   expect_true(any(grepl("below min", xcomponents(split5(), min = 2)$assumptions)))
 })
@@ -172,9 +172,9 @@ test_that("closeness centralization is the legacy routine's figure", {
   expect_equal(xcloseness(full)$summary[[key]], 0)
   # runcentralization (Xdpmat.pas) divides the sum of differences by the
   # star's, which is the same figure as a proportion.
-  cl <- xcloseness(campnet, directed = FALSE)$nodes$FreeClo
+  cl <- xcloseness(campnet, directed = FALSE)$nodes$freeclo
   starc <- xcloseness(matrix(c(0, rep(1, 17), rep(c(1, rep(0, 17)), 17)), 18, 18,
-                             dimnames = list(1:18, 1:18)))$nodes$FreeClo
+                             dimnames = list(1:18, 1:18)))$nodes$freeclo
   expect_equal(xcloseness(campnet, directed = FALSE)$summary[[key]],
                100 * sum(max(cl) - cl) / sum(max(starc) - starc))
 })

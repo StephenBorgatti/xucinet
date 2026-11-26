@@ -17,10 +17,23 @@ The part, the column, or \code{NULL} when there is neither.
 \description{
 \code{x$nodes}, \code{x$summary}, \code{x$matrices} and the report's other parts work as
 for any list. Any other name is looked up among the columns of the node
-table, ignoring case, so \code{cent$eigenvector} is \code{cent$nodes$Eigenvector}. The
-column comes back named by node label, so it can be passed straight to
-\code{\link[=xplot]{xplot()}} or matched to another table.
+table, so \code{cent$eigenvector} is \code{cent$nodes$eigenvector}. The column comes
+back named by node label, so it can be passed straight to \code{\link[=xplot]{xplot()}} or
+matched to another table.
 }
+\section{Column names}{
+
+A node table's columns have lowercase names that are valid in R
+(\code{degree}, \code{twostepreach}, \code{lnconstraint}), which is what formulas such as
+\code{lm(betweenness ~ degree, data = cent)} need. The printed report shows
+UCINET's headings ("Degree", "2StepReach", "Ln(Constraint)"), and the help
+pages of the routines name the columns by those headings. \code{$}, \code{[[} and
+\code{[} find a column by its name in any case or by its heading, so
+\code{cent$nodes$Degree} and \code{cent$nodes[["2StepReach"]]} work too. The same
+holds for the shipped \verb{<dataset>_attr} tables: \code{zachary_attr$club}, or
+\code{zachary_attr$Club}.
+}
+
 \examples{
 cent <- xcentrality(zachary)
 head(cent$eigenvector)

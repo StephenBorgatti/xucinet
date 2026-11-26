@@ -102,6 +102,6 @@ xeigenvector <- function(net, relation = NULL, mode = c("both", "rows", "cols"))
     nodes_title = paste0("Eigenvector centrality of ", net$title),
     stats_block = FALSE,
     subclass = "xeigenvector", call = match.call())
-  out$primary <- "Eigenvector"
+  out$primary <- r_name("Eigenvector")
   out
 }

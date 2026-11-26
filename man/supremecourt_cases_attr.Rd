@@ -7,11 +7,9 @@
 \format{
 A data frame, 376 rows keyed by case id, 2 columns:
 \describe{
-\item{Year}{year the case was decided}
-\item{Majority Size}{number of justices in the majority: the row sum of
-\link{supremecourt}, so a 0.5 counts as half. The space is
-UCINET's own column label, so reach it with
-\code{supremecourt_cases_attr[["Majority Size"]]}.}
+\item{year}{year the case was decided}
+\item{majoritysize}{number of justices in the majority: the row sum of
+\link{supremecourt}, so a 0.5 counts as half}
 }
 }
 \source{
@@ -24,7 +22,7 @@ supremecourt_cases_attr
 The row-mode attributes of \link{supremecourt}: one row per case.
 }
 \examples{
-table(supremecourt_cases_attr$Year)
+table(supremecourt_cases_attr$year)
 }
 \seealso{
 \link{supremecourt}, \link{supremecourt_judges_attr}

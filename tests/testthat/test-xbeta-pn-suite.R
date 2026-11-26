@@ -17,7 +17,7 @@ test_that("beta centrality matches UCINET at an explicit beta", {
 })
 
 test_that("the column is named for the beta, as UCINET names it", {
-  expect_identical(names(xbeta(campnet, beta = 0.1)$nodes), "B0.10000")
+  expect_identical(node_headings(xbeta(campnet, beta = 0.1)$nodes), "B0.10000")
 })
 
 test_that("in centrality is the default, and transposes first", {
@@ -54,7 +54,7 @@ test_that("PN centrality matches UCINET", {
   for (case in cases) {
     skip_if_no_golden(case[[1]], "centrality")
     gold <- as.vector(golden_matrix(case[[1]], "centrality"))
-    expect_equal(xpncentrality(case[[2]])$nodes$PN, gold,
+    expect_equal(xpncentrality(case[[2]])$nodes$pn, gold,
                  tolerance = tol, info = case[[1]])
   }
 })
@@ -73,14 +73,14 @@ test_that("negative ties are doubled before the inverse", {
   m[1, 2] <- m[2, 1] <- 1
   m[3, 4] <- m[4, 3] <- -1
   doubled <- m; doubled[doubled < 0] <- doubled[doubled < 0] * 2
-  expect_false(isTRUE(all.equal(xpncentrality(m)$nodes$PN,
-                                xpncentrality(doubled)$nodes$PN)))
+  expect_false(isTRUE(all.equal(xpncentrality(m)$nodes$pn,
+                                xpncentrality(doubled)$nodes$pn)))
 })
 
 test_that("an all-positive matrix computes but says the measure is off-label", {
   res <- xpncentrality(campnet)
   expect_true(any(grepl("No negative ties", res$assumptions)))
-  expect_false(anyNA(res$nodes$PN))
+  expect_false(anyNA(res$nodes$pn))
 })
 
 # ---- the suite --------------------------------------------------------------
@@ -88,7 +88,7 @@ test_that("an all-positive matrix computes but says the measure is off-label", {
 test_that("the suite's columns are UCINET's, in UCINET's order", {
   skip_if_no_golden("G9_MC_ISO", "centrality")
   gold <- golden_matrix("G9_MC_ISO", "centrality")
-  expect_identical(names(xcentrality(iso())$nodes), colnames(gold))
+  expect_identical(node_headings(xcentrality(iso())$nodes), colnames(gold))
 })
 
 test_that("the columns that are written match mcent", {
@@ -109,7 +109,7 @@ test_that("Closeness is closeness, not mcent's farness", {
   gold <- golden_matrix("G9_MC_ISO", "centrality")
   ours <- xcentrality(iso())$nodes
 
-  expect_equal(ours$Closeness, xcloseness(iso())$nodes$FreeClo, tolerance = tol)
+  expect_equal(ours$Closeness, xcloseness(iso())$nodes$freeclo, tolerance = tol)
   expect_false(isTRUE(all.equal(ours$Closeness, unname(gold[, "Closeness"]))))
   # and mcent's column really is the raw distance total with unreachable = n
   m <- as.matrix(iso()); n <- nrow(m)
@@ -158,9 +158,9 @@ test_that("the suite-only measures match mcent on all ten sampson relations", {
 test_that("directed data gives the paired columns and no eigenvector", {
   res <- xcentrality(campnet)
   expect_true(all(c("OutDegree", "InDegree", "OutCloseness", "InCloseness")
-                  %in% names(res$nodes)))
-  expect_false("Eigenvector" %in% names(res$nodes))
-  expect_equal(res$nodes$OutDegree, xdegree(campnet)$nodes$Outdeg)
+                  %in% node_headings(res$nodes)))
+  expect_false("Eigenvector" %in% node_headings(res$nodes))
+  expect_equal(res$nodes$outdegree, xdegree(campnet)$nodes$outdeg)
 })
 
 test_that("fragmentation's zero-betweenness shortcut changes nothing", {
@@ -169,7 +169,7 @@ test_that("fragmentation's zero-betweenness shortcut changes nothing", {
   x <- matrix(rbinom(n * n, 1, 1.5 / n), n)
   diag(x) <- 0
   a <- adjacency(x); d <- geodesics(a)
-  b <- xbetweenness(x, directed = TRUE)$nodes$Betweenness
+  b <- xbetweenness(x, directed = TRUE)$nodes$betweenness
   expect_gt(sum(b == 0), 0)
   expect_equal(mc_frag(a, d, b), mc_frag(a, d))
 })

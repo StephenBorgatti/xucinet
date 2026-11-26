@@ -11,7 +11,7 @@ test_that("both margins match UCINET on davis", {
     skip_if_no_golden(case[[1]], "centrality")
     gold <- golden_matrix(case[[1]], "centrality")
     ours <- xcentrality(davis, mode = case[[2]])$nodes
-    expect_identical(names(ours), colnames(gold))
+    expect_identical(node_headings(ours), colnames(gold))
     for (cn in colnames(gold)) {
       # abs() on the golden: UCINET returns 2-mode eigenvector scores negative
       # and we report them positive, which is UCINET issue 2.
@@ -24,9 +24,9 @@ test_that("both margins match UCINET on davis", {
 test_that("every normalization uses the opposite mode", {
   m <- as.matrix(davis)
   nr <- nrow(m); nc <- ncol(m)
-  expect_equal(xcentrality(davis)$nodes$Degree,
+  expect_equal(xcentrality(davis)$nodes$degree,
                unname(rowSums(m)) / nc, tolerance = tol)
-  expect_equal(xcentrality(davis, mode = "cols")$nodes$Degree,
+  expect_equal(xcentrality(davis, mode = "cols")$nodes$degree,
                unname(colSums(m)) / nr, tolerance = tol)
 })
 
@@ -35,7 +35,7 @@ test_that("closeness is the minimum possible distance sum over the actual", {
   # n_i + 2(n_o - 1): one step to everything opposite, two to its own kind.
   m <- as.matrix(davis); nr <- nrow(m); nc <- ncol(m)
   d <- geodesics(bipartite((m > 0) * 1))
-  expect_equal(xcentrality(davis)$nodes$Closeness,
+  expect_equal(xcentrality(davis)$nodes$closeness,
                (nc + 2 * (nr - 1)) / rowSums(d)[seq_len(nr)],
                tolerance = tol, ignore_attr = TRUE)
 })
@@ -61,8 +61,8 @@ test_that("betweenness follows UCINET's getmax, not the 1997 paper", {
 })
 
 test_that("the eigenvector is scaled per mode, not across the whole vector", {
-  r <- xcentrality(davis)$nodes$Eigenvector
-  c2 <- xcentrality(davis, mode = "cols")$nodes$Eigenvector
+  r <- xcentrality(davis)$nodes$eigenvector
+  c2 <- xcentrality(davis, mode = "cols")$nodes$eigenvector
   expect_equal(sum(r^2), 1, tolerance = tol)
   expect_equal(sum(c2^2), 1, tolerance = tol)
   # so the two halves together come to 2, which is what the fixture shows
@@ -72,7 +72,7 @@ test_that("the eigenvector is scaled per mode, not across the whole vector", {
 test_that("a square matrix still goes to the 1-mode suite", {
   res <- xcentrality(campnet)
   expect_false(inherits(res, "x2modecentrality"))
-  expect_true("OutDegree" %in% names(res$nodes))
+  expect_true("OutDegree" %in% node_headings(res$nodes))
 })
 
 test_that("the report says which margin and what was binarized", {

@@ -92,6 +92,6 @@ xinverseweighteddegree <- function(net, relation = NULL, normalize = TRUE) {
     },
     show_columns = shown,
     subclass = "xinverseweighteddegree", call = match.call())
-  out$primary <- shown[1]
+  out$primary <- r_name(shown[1])
   out
 }

@@ -85,8 +85,8 @@ category} is \code{ignoreown}, and the continuous dialog's \emph{Valued tie data
 }
 
 \examples{
-xaltercomposition(campnet, camp92_attr$Gender, type = "categorical")
-xaltercomposition(hightech, "Age", data = hightech_attr)
+xaltercomposition(campnet, camp92_attr$gender, type = "categorical")
+xaltercomposition(hightech, "age", data = hightech_attr)
 }
 \seealso{
 \code{\link[=xegoaltersimilarity]{xegoaltersimilarity()}} for whether alters resemble ego.

@@ -104,8 +104,8 @@ mixing_models <- c(density = "density", configuration = "configuration",
 #' @seealso [xdensitybygroups()] for the density table, [xhomophily()] for
 #'   summary measures of the same mixing, and [xcombinenodes()].
 #' @examples
-#' xmixing(campnet, camp92_attr$Gender)
-#' xmixing(campnet, camp92_attr$Gender, test = TRUE, nperm = 1000, seed = 1)
+#' xmixing(campnet, camp92_attr$gender)
+#' xmixing(campnet, camp92_attr$gender, test = TRUE, nperm = 1000, seed = 1)
 #' @export
 xmixing <- function(net, attribute, relation = NULL, directed = TRUE,
                     data = NULL, test = FALSE, nperm = 5000, seed = NULL,

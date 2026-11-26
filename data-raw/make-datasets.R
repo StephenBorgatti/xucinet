@@ -139,6 +139,8 @@ as_attribute_frame <- function(net) {
   df
 }
 
+source("data-raw/attr-names.R")
+
 # To rebuild only some datasets, set `only` before sourcing, e.g.
 #   only <- c("lexnet", "lexnet_attr"); source("data-raw/make-datasets.R")
 if (exists("only")) manifest <- manifest[manifest$name %in% only, ]
@@ -159,6 +161,7 @@ for (i in seq_len(nrow(manifest))) {
   net <- xreaducinet(path, title = nm)
   value <- if (manifest$kind[i] == "attr") as_attribute_frame(net) else net
   if (nm == "lexnet_attr") value$GenderText <- NULL
+  if (manifest$kind[i] == "attr") value <- lowercase_attributes(value, nm)
   if (!is.null(dataset_notes[[nm]])) xnotes(value) <- dataset_notes[[nm]]
   assign(nm, value)
   save(list = nm, file = file.path("data", paste0(nm, ".rda")),

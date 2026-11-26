@@ -7,13 +7,13 @@
 \format{
 A data frame, 71 rows keyed by attorney id, 7 columns:
 \describe{
-\item{Status}{1 = partner, 2 = associate}
-\item{Gender}{1 = male, 2 = female}
-\item{Office}{1 = Boston, 2 = Hartford, 3 = Providence}
-\item{Tenure}{years with the firm}
-\item{Age}{age in years}
-\item{Practice}{1 = litigation, 2 = corporate}
-\item{LawSchool}{law school attended, as a code}
+\item{status}{1 = partner, 2 = associate}
+\item{gender}{1 = male, 2 = female}
+\item{office}{1 = Boston, 2 = Hartford, 3 = Providence}
+\item{tenure}{years with the firm}
+\item{age}{age in years}
+\item{practice}{1 = litigation, 2 = corporate}
+\item{lawschool}{law school attended, as a code}
 }
 }
 \source{
@@ -26,7 +26,7 @@ lazega_attr
 Law firm attorney attributes
 }
 \examples{
-table(lazega_attr$Office)
+table(lazega_attr$office)
 }
 \seealso{
 \link{lazega}

@@ -5,11 +5,11 @@
 \alias{knecht_attr}
 \title{Knecht pupil attributes}
 \format{
-A data frame, 26 rows keyed by pupil id, 14 columns: \code{Sex2M}
-(2 = male), \code{Age} at wave 1, \code{Ethnicity}, \code{Religion}, \code{DelinquencyT1} to
-\code{DelinquencyT4}, \code{AlcoholT2} to \code{AlcoholT4} (alcohol was not measured at
-wave 1), \code{CapacityT0}, \code{PresenceStarts} and \code{PresenceEnds}. As in the
-original files, 0 marks a missing value in \code{Ethnicity}, \code{Religion} and the
+A data frame, 26 rows keyed by pupil id, 14 columns: \code{sex2m}
+(2 = male), \code{age} at wave 1, \code{ethnicity}, \code{religion}, \code{delinquencyt1} to
+\code{delinquencyt4}, \code{alcoholt2} to \code{alcoholt4} (alcohol was not measured at
+wave 1), \code{capacityt0}, \code{presencestarts} and \code{presenceends}. As in the
+original files, 0 marks a missing value in \code{ethnicity}, \code{religion} and the
 delinquency scores (1-5); set it to \code{NA} before use.
 }
 \source{

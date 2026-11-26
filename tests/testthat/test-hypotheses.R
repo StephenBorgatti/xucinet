@@ -91,7 +91,7 @@ test_that("cases with missing values are dropped and reported", {
   d <- node_df(); d$x2[3] <- NA
   r <- xregression(y ~ x1 + x2, d, nperm = 0)
   expect_equal(r$summary$Nobs, 19)
-  expect_true(is.na(r$nodes["n3", "Residuals"]))
+  expect_true(is.na(r$nodes["n3", "residuals"]))
 })
 
 test_that("a predictor with no variance is refused, as UCINET does", {
@@ -101,9 +101,9 @@ test_that("a predictor with no variance is refused, as UCINET does", {
 
 test_that("data can be a node-level result", {
   res <- xdegree(campnet)
-  res$nodes$y <- res$nodes$Outdeg + res$nodes$Indeg
-  r <- xregression(y ~ Indeg, res, nperm = 0)
-  expect_equal(unname(r$matrices[[1]]["Indeg", "Coef"]), 1)
+  res$nodes$y <- res$nodes$outdeg + res$nodes$indeg
+  r <- xregression(y ~ indeg, res, nperm = 0)
+  expect_equal(unname(r$matrices[[1]]["indeg", "Coef"]), 1)
 })
 
 test_that("xcorrelation is Pearson's r with a permutation p", {
@@ -296,7 +296,7 @@ test_that("LR-QAP: double semi-partialling is the default, Y permutation on requ
   expect_equal(a$fields[["Method:"]], "Double Dekker semi-partialling")
   expect_equal(b$fields[["Method:"]], "Y-permutation")
   # the same slots and observed values whichever method (SPEC, level of analysis 5)
-  expect_identical(names(a$summary), names(b$summary))
+  expect_identical(node_headings(a$summary), node_headings(b$summary))
   expect_identical(dimnames(a$matrices[[1]]), dimnames(b$matrices[[1]]))
   expect_equal(a$matrices[[1]][, c("Coef", "T")], b$matrices[[1]][, c("Coef", "T")])
   # the model's significance is by Y permutation under both

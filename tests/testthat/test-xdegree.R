@@ -13,7 +13,7 @@ test_that("the node table matches the Degree menu routine", {
   res <- xdegree(campnet)
 
   expect_identical(colnames(gold), c("Outdeg", "Indeg", "nOutdeg", "nIndeg"))
-  expect_identical(names(res$nodes), colnames(gold))
+  expect_identical(node_headings(res$nodes), colnames(gold))
   expect_identical(rownames(res$nodes), rownames(gold))
   for (col in colnames(gold)) {
     expect_equal(res$nodes[[col]], unname(gold[, col]), tolerance = tol)
@@ -40,12 +40,12 @@ test_that("the CLI degree() agrees where the two surfaces overlap", {
   gold <- golden_matrix("G9_DEG_CAMPNET", "centrality")
   res <- xdegree(campnet)
 
-  expect_equal(res$nodes$Outdeg, unname(gold[, "Outdegree"]), tolerance = tol)
-  expect_equal(res$nodes$Indeg,  unname(gold[, "Indegree"]),  tolerance = tol)
+  expect_equal(res$nodes$outdeg, unname(gold[, "Outdegree"]), tolerance = tol)
+  expect_equal(res$nodes$indeg,  unname(gold[, "Indegree"]),  tolerance = tol)
   # The CLI's extra "Degree" column is the symmetrized degree, which is what we
   # return when directed = FALSE.
   sym <- xdegree(campnet, directed = FALSE)
-  expect_equal(sym$nodes$Degree, unname(gold[, "Degree"]), tolerance = tol)
+  expect_equal(sym$nodes$degree, unname(gold[, "Degree"]), tolerance = tol)
 })
 
 test_that("normalization divides by maxval * (n - 1)", {
@@ -53,9 +53,9 @@ test_that("normalization divides by maxval * (n - 1)", {
   gold <- golden_matrix("G9_DEGN_CAMPNET", "centrality")
   res <- xdegree(campnet)
 
-  expect_equal(res$nodes$nOutdeg, unname(gold[, "Outdegree"]), tolerance = tol)
-  expect_equal(res$nodes$nIndeg,  unname(gold[, "Indegree"]),  tolerance = tol)
-  expect_equal(res$nodes$nOutdeg, res$nodes$Outdeg / 17, tolerance = tol)
+  expect_equal(res$nodes$noutdeg, unname(gold[, "Outdegree"]), tolerance = tol)
+  expect_equal(res$nodes$nindeg,  unname(gold[, "Indegree"]),  tolerance = tol)
+  expect_equal(res$nodes$noutdeg, res$nodes$outdeg / 17, tolerance = tol)
 })
 
 test_that("valued data sums values, and normalizes by the largest of them", {
@@ -65,12 +65,12 @@ test_that("valued data sums values, and normalizes by the largest of them", {
   m <- as.matrix(baker_journals)
   diag(m) <- 0
 
-  expect_equal(res$nodes$Outdeg, unname(gold[, "Outdegree"]), tolerance = tol)
-  expect_equal(res$nodes$Outdeg, unname(rowSums(m)), tolerance = tol)
+  expect_equal(res$nodes$outdeg, unname(gold[, "Outdegree"]), tolerance = tol)
+  expect_equal(res$nodes$outdeg, unname(rowSums(m)), tolerance = tol)
   # Weighted normalization is UCINET's default, so the denominator carries the
   # largest cell value; on binary data it collapses to n - 1.
-  expect_equal(res$nodes$nOutdeg,
-               res$nodes$Outdeg / (max(as.matrix(baker_journals)) * 19),
+  expect_equal(res$nodes$noutdeg,
+               res$nodes$outdeg / (max(as.matrix(baker_journals)) * 19),
                tolerance = tol)
 })
 
@@ -78,18 +78,18 @@ test_that("weighted = FALSE dichotomizes first", {
   res <- xdegree(baker_journals, weighted = FALSE)
   m <- dichotomize_matrix(as.matrix(baker_journals))
   diag(m) <- 0
-  expect_equal(res$nodes$Outdeg, unname(rowSums(m)), tolerance = tol)
-  expect_equal(res$nodes$nOutdeg, res$nodes$Outdeg / 19, tolerance = tol)
+  expect_equal(res$nodes$outdeg, unname(rowSums(m)), tolerance = tol)
+  expect_equal(res$nodes$noutdeg, res$nodes$outdeg / 19, tolerance = tol)
   expect_true(any(grepl("dichotomized", res$assumptions)))
 })
 
 test_that("symmetric data gives two columns and one centralization", {
   skip_if_no_golden("G9_DEG_DISC", "centrality")
   res <- xdegree(xreaducinet(file.path(goldens_dir("centrality"), "g9_disc")))
-  expect_identical(names(res$nodes), c("Degree", "nDegree"))
-  expect_identical(names(res$summary), "Centralization")
+  expect_identical(node_headings(res$nodes), c("Degree", "nDegree"))
+  expect_identical(node_headings(res$summary), "Centralization")
   # Freeman's denominator for a symmetric graph is (n-1)(n-2), not (n-1)^2.
-  d <- res$nodes$Degree
+  d <- res$nodes$degree
   n <- length(d)
   expect_equal(res$summary$Centralization,
                (n * max(d) - sum(d)) / ((n - 1) * (n - 2)), tolerance = tol)
@@ -99,9 +99,9 @@ test_that("isolates come back as zeros rather than as missing", {
   skip_if_no_golden("G9_DEG_ISO", "centrality")
   gold <- golden_matrix("G9_DEG_ISO", "centrality")
   res <- xdegree(xreaducinet(file.path(goldens_dir("centrality"), "g9_iso")))
-  expect_equal(res$nodes$Degree, unname(gold[, 1]), tolerance = tol)
-  expect_equal(sum(res$nodes$Degree == 0), 3)
-  expect_false(anyNA(res$nodes$Degree))
+  expect_equal(res$nodes$degree, unname(gold[, 1]), tolerance = tol)
+  expect_equal(sum(res$nodes$degree == 0), 3)
+  expect_false(anyNA(res$nodes$degree))
 })
 
 test_that("the printed table reproduces UCINET's layout", {
@@ -136,5 +136,5 @@ test_that("sort is a printing choice and does not move the statistics", {
 })
 
 test_that("a rectangular matrix gets 2-mode degree (chapter 13)", {
-  expect_true(all(c("Degree", "nDegree", "Mode") %in% names(xdegree(davis)$nodes)))
+  expect_true(all(c("Degree", "nDegree", "Mode") %in% node_headings(xdegree(davis)$nodes)))
 })

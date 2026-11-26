@@ -91,7 +91,7 @@ from R's, which is why this note exists.
 xhclust(cities, type = "dissimilarities", method = "single", plot = FALSE)
 
 res <- xhclust(cities, type = "d", k = 3, plot = FALSE)
-res$nodes$Cluster
+res$nodes$cluster
 }
 \references{
 Johnson, S. C. (1967). Hierarchical clustering schemes.

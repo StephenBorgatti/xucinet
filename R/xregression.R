@@ -154,14 +154,29 @@ xcorrelation <- function(x, y, data = NULL, nperm = 10000, seed = NULL,
 
 # Where node-level variables live: a data frame, a result's $nodes, or a
 # network's attributes.
-node_data <- function(data) {
-  if (inherits(data, "xucinet_output")) return(data$nodes)
-  if (inherits(data, "xucinet")) return(xattributes(data))
-  as.data.frame(data)
+node_data <- function(data, formula = NULL) {
+  d <- if (inherits(data, "xucinet_output")) data$nodes
+       else if (inherits(data, "xucinet")) xattributes(data)
+       else as.data.frame(data)
+  if (!is.null(formula) && !is.null(d)) d <- formula_names(d, formula)
+  d
+}
+
+# A formula names its variables as the user wrote them. A variable that is not
+# a column under that exact name, but is one in another case or under its
+# UCINET heading (`Satisfaction` for `satisfaction`, `Degree` for `degree`),
+# has its column renamed to match, so formulas written before the names were
+# lowercased keep working and the output uses the formula's spelling (#61).
+formula_names <- function(d, formula) {
+  for (v in setdiff(all.vars(formula), names(d))) {
+    i <- match_node_column(d, v)
+    if (!is.na(i)) names(d)[i] <- v
+  }
+  d
 }
 
 node_model_frame <- function(formula, data, env) {
-  d <- if (is.null(data)) NULL else node_data(data)
+  d <- if (is.null(data)) NULL else node_data(data, formula)
   mf <- stats::model.frame(formula, data = d, na.action = stats::na.pass)
   if (is.null(d)) d <- mf
   y <- stats::model.response(mf)

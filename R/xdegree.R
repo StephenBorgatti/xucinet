@@ -126,5 +126,6 @@ xdegree <- function(net, relation = NULL, directed = NULL, weighted = NULL,
   } else {
     if (directed) "Outdeg" else "Degree"
   }
+  out$primary <- r_name(out$primary)
   out
 }

@@ -5,12 +5,13 @@
 \alias{pv504_attr}
 \title{Scientist attributes (504 nodes)}
 \format{
-A data frame, 504 rows keyed by scientist id, 39 columns of
-personnel and project variables, including \code{Years} (years employed), \code{Sex}
-(1 = female, 2 = male), \code{DeptID} (functional department, reflecting
-discipline), the \code{disc_1}-\code{disc_3} discipline codes, the percentage-of-time
-columns ending \code{Perc}, and precomputed \code{Degree}, \code{Closeness},
-\code{Betweenness} and \code{Eigenvector} centralities.
+A data frame, 504 rows keyed by scientist id, 35 columns of
+personnel and project variables, including \code{years} (years employed), \code{sex}
+(1 = female, 2 = male), \code{deptid} (functional department, reflecting
+discipline), the \code{disc1}-\code{disc3} discipline codes, and the
+percentage-of-time columns ending \code{perc}. UCINET's file also holds
+precomputed centralities; they are left out, so compute them with
+\code{\link[=xcentrality]{xcentrality()}}.
 }
 \source{
 As \link{pv504}.

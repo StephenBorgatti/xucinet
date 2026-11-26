@@ -71,7 +71,9 @@ xbeta <- function(net, relation = NULL, beta = NULL,
   }
 
   nodes <- data.frame(v, row.names = rownames(m), check.names = FALSE)
-  names(nodes) <- paste0("B", formatC(beta, format = "f", digits = 5))
+  # UCINET's heading names the beta ("B0.10000"); the column is `beta` (#61).
+  names(nodes) <- "beta"
+  attr(nodes, "headings") <- c(beta = paste0("B", formatC(beta, format = "f", digits = 5)))
 
   out <- new_xucinet_output(
     "Beta centrality", net,
@@ -80,6 +82,6 @@ xbeta <- function(net, relation = NULL, beta = NULL,
     nodes_title = paste0("Beta centrality for dataset ", net$title),
     stats_block = FALSE,
     subclass = "xbeta", call = match.call())
-  out$primary <- names(nodes)[1]
+  out$primary <- r_name(names(nodes)[1])
   out
 }

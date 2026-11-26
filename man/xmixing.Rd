@@ -99,8 +99,8 @@ Network | Mixing Tables, run once for each \emph{Model for expected values}.
 }
 
 \examples{
-xmixing(campnet, camp92_attr$Gender)
-xmixing(campnet, camp92_attr$Gender, test = TRUE, nperm = 1000, seed = 1)
+xmixing(campnet, camp92_attr$gender)
+xmixing(campnet, camp92_attr$gender, test = TRUE, nperm = 1000, seed = 1)
 }
 \seealso{
 \code{\link[=xdensitybygroups]{xdensitybygroups()}} for the density table, \code{\link[=xhomophily]{xhomophily()}} for

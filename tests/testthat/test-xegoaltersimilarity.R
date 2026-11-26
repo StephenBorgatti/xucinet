@@ -15,13 +15,13 @@ groups <- function() c(a = 1, b = 1, c = 2, d = 1, e = 2, f = 2)
 
 test_that("the columns are UCINET's thirteen and ego's value", {
   nd <- xegoaltersimilarity(six(), groups(), type = "categorical")$nodes
-  expect_equal(names(nd), c("H", "H*", "Coleman", "EI", "Jaccard", "Yules Q",
+  expect_equal(node_headings(nd), c("H", "H*", "Coleman", "EI", "Jaccard", "Yules Q",
                             "Kappa", "Phi", "Bona", "Odds_Ratio", "Log_Odds",
                             "fInGroup", "fOutGroup", "Attribute"))
 })
 
 test_that("the two-by-two gives every measure", {
-  r <- unlist(xegoaltersimilarity(six(), groups(), type = "categorical")$nodes["a", ])
+  r <- urow(xegoaltersimilarity(six(), groups(), type = "categorical")$nodes["a", ])
   expect_equal(r[["H"]], 1 / 2)
   expect_equal(r[["H*"]], 1 / 2 - 2 / 5)         # a + c over n = 5
   expect_equal(r[["Coleman"]], 0.1 / 0.6)
@@ -39,16 +39,16 @@ test_that("the two-by-two gives every measure", {
 })
 
 test_that("an ego with no ties has every measure missing", {
-  r <- unlist(xegoaltersimilarity(six(), groups(), type = "categorical")$nodes["b", ])
+  r <- urow(xegoaltersimilarity(six(), groups(), type = "categorical")$nodes["b", ])
   expect_true(all(is.na(r[1:13])))
   expect_equal(r[["Attribute"]], 1)
 })
 
 test_that("out-ties by default; ties changes the rows", {
   expect_true(is.na(xegoaltersimilarity(six(), groups(),
-                                        type = "categorical")$nodes["b", "H"]))
+                                        type = "categorical")$nodes["b", "h"]))
   expect_equal(xegoaltersimilarity(six(), groups(), type = "categorical",
-                                   ties = "in")$nodes["b", "H"], 1)
+                                   ties = "in")$nodes["b", "h"], 1)
 })
 
 test_that("valued data are dichotomized", {
@@ -60,7 +60,7 @@ test_that("valued data are dichotomized", {
 test_that("an ego with a missing value is skipped", {
   g <- groups()
   g["a"] <- NA
-  expect_true(is.na(xegoaltersimilarity(six(), g, type = "categorical")$nodes["a", "H"]))
+  expect_true(is.na(xegoaltersimilarity(six(), g, type = "categorical")$nodes["a", "h"]))
 })
 
 test_that("EI and H agree with xhomophily's definitions node by node", {
@@ -92,7 +92,7 @@ test_that("correction adds a constant to each cell for Q and the odds ratio only
   expect_equal(cor["A17", "Log_Odds"], log((4.5 * 2.5) / (14.5 * 0.5)), tolerance = tol)
   expect_equal(cor["A03", "Yules Q"], (2.5 * 13.5 - 0.5 * 5.5) / (2.5 * 13.5 + 0.5 * 5.5),
                tolerance = tol)
-  others <- setdiff(names(raw), c("Yules Q", "Odds_Ratio", "Log_Odds"))
+  others <- setdiff(node_headings(raw), c("Yules Q", "Odds_Ratio", "Log_Odds"))
   expect_equal(cor[others], raw[others])
   expect_true(is.na(cor["A07", "Yules Q"]))         # no ties: still missing
 })
@@ -113,7 +113,7 @@ test_that("-AbsDiff is the default and is Pearson's r of ties on similarity", {
   expect_equal(res$show_columns, "-AbsDiff")
   tie <- c(1, 1, 0, 0, 0)
   sim <- -abs(1 - c(2, 4, 7, 11, 16))
-  expect_equal(res$nodes["a", "-AbsDiff"], stats::cor(tie, sim), tolerance = tol)
+  expect_equal(res$nodes["a", "absdiff"], stats::cor(tie, sim), tolerance = tol)
 })
 
 test_that("every measure is returned; method chooses what is printed", {
@@ -121,13 +121,13 @@ test_that("every measure is returned; method chooses what is printed", {
                              method = c("negabsdiff", "zegers", "absdiff"))
   nd <- res$nodes
   expect_equal(res$show_columns, c("Zegers", "Absolute difference", "-AbsDiff"))
-  expect_equal(names(nd), c("Zegers", "MinOverMax", "Absolute difference",
+  expect_equal(node_headings(nd), c("Zegers", "MinOverMax", "Absolute difference",
                             "Difference Squared", "Product", "-AbsDiff"))
   expect_equal(nd$`Absolute difference`, -nd$`-AbsDiff`)
 })
 
 test_that("an ego with no ties has no correlation", {
-  expect_true(is.na(xegoaltersimilarity(six(), vals())$nodes["b", "-AbsDiff"]))
+  expect_true(is.na(xegoaltersimilarity(six(), vals())$nodes["b", "absdiff"]))
 })
 
 test_that("normalization moves the attribute, not the difference measures", {
@@ -138,8 +138,8 @@ test_that("normalization moves the attribute, not the difference measures", {
   expect_equal(a, b)
   expect_equal(a, z)
   pz <- xegoaltersimilarity(six(), vals(), method = "product",
-                            normalize = "additive")$nodes$Product
-  pa <- xegoaltersimilarity(six(), vals(), method = "product")$nodes$Product
+                            normalize = "additive")$nodes$product
+  pa <- xegoaltersimilarity(six(), vals(), method = "product")$nodes$product
   expect_false(isTRUE(all.equal(pz, pa)))
 })
 
@@ -157,7 +157,7 @@ test_that("bad methods are refused", {
 test_that("the 1e aliases set the type", {
   g <- camp92_attr$Gender
   expect_message(a <- xEgoAlterSimilarityCat(campnet, g), "1e name")
-  expect_equal(names(a$nodes)[1], "H")
+  expect_equal(node_headings(a$nodes)[1], "H")
   expect_message(b <- xEgoAlterSimilarityCon(campnet, g), "1e name")
   expect_equal(b$show_columns, "-AbsDiff")
 })
