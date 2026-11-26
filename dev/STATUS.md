@@ -11,6 +11,17 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **26 Nov 2026 (Claude Code, #61): step 3 of the attributes plan done (e1e4feb).** Node
+  tables and the 14 `_attr` tables have lowercase column names; printed reports keep
+  UCINET's headings (every snapshot passes unchanged). `$`, `[[`, `[` and xucinet's formula
+  routines also accept the old names and the headings, so `res$nodes$Cluster`,
+  `zachary_attr$Club` and `xregression(Satisfaction ~ Age ...)` still work; base `lm()`
+  needs the new names. zachary `supportstrength`; supremecourt `timesmajority...`; pv504 and
+  camp92 lose their precomputed scores. Book: asnr2e text-changes T63-T66 (1902b68).
+  Full suite and check 0/0/0. Not installed, not pushed. Next: step 4 (attach the `_attr`
+  tables to the shipped networks, per-mode `xmatch()`, subsetting and `xunpack()` keep
+  attributes).
+
 - **25 Nov 2026 (Claude Code, #60): step 2 of the attributes plan done (cd87538).**
   `cent$eigenvector` returns the node column (any case, named by label); the report's own
   parts come first, and tab completion offers the columns. `data =` in every routine that
@@ -899,6 +910,9 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
 - 25 Nov 2026 (Steve): zachary_attr `Strength` is renamed `supportstrength` in step 3;
   pv504_attr loses all four precomputed scores (Degree, Closeness, Betweenness,
   Eigenvector), camp92_attr its Betweenness.
+- 26 Nov 2026 (Claude Code, #61, implementing 4b): node tables and `_attr` tables are
+  class `xucinet_nodes`, whose `$`, `[[` and `[` accept any case and the UCINET heading, so
+  existing code keeps working. Recorded in the SPEC addendum of 25 Nov.
 - 25 Nov 2026 (Steve; plan 4e): a 2-mode network's `$attributes` is one table over all
   nodes, row nodes then column nodes, with a `mode` column ("row"/"col"); a variable of one
   mode is NA for the other. Labels must be unique across modes (checked on attach);

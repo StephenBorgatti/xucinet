@@ -650,3 +650,17 @@ node-level results is `dev/design/attributes-plan.md` (decided 25 Nov).
   Users give one table per mode and never build the stacked table themselves.
 - Node values given with labels are matched by label; a node without a value is missing
   (#59).
+
+### Implementation of the lowercase names (26 Nov 2026, #61)
+
+- `new_xucinet_output()` renames the node table's columns with `r_name()` (lowercase, `%` to
+  `pct`, `*` to `star`, other symbols dropped, a single leading digit spelled out:
+  `2StepReach` -> `twostepreach`) and keeps the UCINET headings in `attr(, "headings")`. Routines
+  keep building their tables under UCINET's headings; a routine that wants a different R name
+  sets the headings itself (`xhclust`: `level1`...; `xbeta`: `beta`).
+- `print()` shows the headings; `sort =` and `show_columns` accept either.
+- Node tables and the shipped `_attr` tables have class `c("xucinet_nodes", "data.frame")`.
+  `$`, `[[` and `[` also find a column by any case of its name or by its heading. xucinet's
+  formula routines rename a column to the formula's spelling when only that match exists.
+  Base R formulas (`lm()`) need the lowercase names.
+- Variables read from a user's own files keep the user's names.

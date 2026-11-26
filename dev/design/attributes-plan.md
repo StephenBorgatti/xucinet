@@ -72,7 +72,7 @@ table (`xdensity`, `xtransitivity`, `xreciprocity`, every whole-network routine)
 would split into two kinds. The book's code says `$nodes` throughout. And the report parts,
 stored as attributes of a data frame, are silently dropped by many common operations.
 
-### Step 3: lowercase names for the data, UCINET headings for the printed report
+### Step 3: lowercase names for the data, UCINET headings for the printed report (done, #61)
 
 Column names in every node table become lowercase, valid R names: `degree`, `eigenvector`,
 `twolocal`, `betacent`, `twostepreach`, `kcoreness`, `cluster`. Each table carries its UCINET
@@ -157,8 +157,8 @@ With these, Option A is only the stored form. Users and the book work with one t
 
 1. #58, the lookup order. **Done**, commit on 24 Nov.
 2. Step 2. **Done** (#60, 25 Nov), with `data = list(...)` from 4e.
-3. After 4b: step 3. This is the largest step: every node-level routine, the snapshots, the
-   `_attr` names. One issue, one commit per chapter's routines.
+3. Step 3. **Done** (#61, 26 Nov). Node tables and `_attr` tables also accept the old
+   names and the headings, so the book's code keeps working except in base R formulas.
 4. After 4c-4e: step 4 and the subsetting and `xunpack()` fixes (one issue), then the
    datasets rebuilt.
 5. Book text changes for steps 3 and 4, in one pass, once both are in.
