@@ -12,7 +12,8 @@ xtranspose(net)
 \value{
 An \code{xucinet} object, titled as UCINET names it (\code{campnet-Transp}),
 with a \code{history} attribute. Multi-relation input is transposed relation by
-relation and stays a stack.
+relation and stays a stack. A 2-mode network's \code{\link[=xattributes]{xattributes()}} table is
+reordered to the new rows and columns, and its \code{mode} column swapped.
 }
 \description{
 UCINET: Transform | Transpose. Rows become columns and columns become rows.

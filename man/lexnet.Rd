@@ -37,6 +37,10 @@ Kristin Scott: four networks among the employees, and survey and
 supervisor ratings for each employee in \link{lexnet_attr}. UCINET's sample file
 \verb{Datafiles\\lexnet}.
 }
+\details{
+It carries \link{lexnet_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  8.6.1.
 }

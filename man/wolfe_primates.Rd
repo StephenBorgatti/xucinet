@@ -22,6 +22,10 @@ wolfe_primates
 Three months of interaction among a troop of monkeys observed in the wild by
 Linda Wolfe as they sported by a river in Ocala, Florida.
 }
+\details{
+It carries \link{wolfe_primates_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  7.2.1, 7.2.2 (ASNR).
 }

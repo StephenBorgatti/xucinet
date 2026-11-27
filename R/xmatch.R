@@ -45,12 +45,28 @@
 #'   `"alphabetical"` or `"numerical"`.
 #' @param fill What to put in a network cell for a node the network did not
 #'   have. `0`, as UCINET allocates; `NA` gives Time Stack's behaviour.
-#' @param attach Return the first network with the attribute table attached as
-#'   its `$attributes`, instead of the list. Only for a call of one network
-#'   and one data frame.
+#' @param rows,cols For a 2-mode network: the attribute table of the row nodes
+#'   and of the column nodes, either or both. Give the network alone in `...`.
+#'   Each table is matched to its own mode by label, and the network's node
+#'   sets do not change (`nodes` and `sort` are not used).
+#' @param attach Return the network with the attribute table attached as
+#'   its `$attributes` (see [xattributes()]), instead of the list. For a call
+#'   of one network and one data frame, or of one 2-mode network with `rows`
+#'   and `cols`.
 #' @return A named list, in argument order, of the datasets on the common node
 #'   set. Networks keep their class, mode, directedness, relation stack and
-#'   title; data frames stay data frames.
+#'   title; data frames stay data frames. With `rows` and `cols`, a list of the
+#'   network and the two matched tables.
+#'
+#' @section Two-mode attributes:
+#' A 2-mode network keeps its attributes in one table, the row nodes then the
+#' column nodes, with a `mode` column (`"row"` or `"col"`), as [xbipartite()]
+#' makes. A variable that only one mode has is `NA` for the other. You do not
+#' build it yourself: give each mode's table to `rows` and `cols` and set
+#' `attach = TRUE`. Every label must then be used once, across both modes.
+#' Routines that read an attribute (`nodecolor = "year"` in [xplot()]) find it
+#' by node label, so they work with either the stacked table or one mode's
+#' table given as `data =`.
 #' @seealso [xjoin()] to stack the result into one multi-relation dataset,
 #'   which is what UCINET's Time Stack does.
 #' @examples
@@ -58,13 +74,27 @@
 #' b <- matrix(2, 3, 3, dimnames = list(c("y","z","w"), c("y","z","w")))
 #' m <- xmatch(a, b, nodes = "union")
 #' as.matrix(m[[1]])
+#'
+#' # Attach an attribute table to a network, by node label
+#' net <- xmatch(campnet, camp92_attr, attach = TRUE)
+#' head(xattributes(net))
+#'
+#' # A 2-mode network: one table per mode
+#' sc <- xmatch(supremecourt, rows = supremecourt_cases_attr,
+#'              cols = supremecourt_judges_attr, attach = TRUE)
+#' tail(xattributes(sc)[, 1:4])
 #' @export
-xmatch <- function(..., nodes = c("first", "intersection", "union", "last"),
+xmatch <- function(..., rows = NULL, cols = NULL,
+                   nodes = c("first", "intersection", "union", "last"),
                    by = "rownames", sort = c("first", "alphabetical", "numerical"),
                    fill = 0, attach = FALSE) {
   nodes <- match.arg(nodes)
   sort <- match.arg(sort)
   sets <- list(...)
+  if (!is.null(rows) || !is.null(cols)) {
+    nm <- match_names(sets, match.call(expand.dots = FALSE)$...)
+    return(match_modes(sets, nm, rows, cols, by, attach))
+  }
   if (length(sets) < 2) {
     stop("xmatch() lines up two or more datasets; it was given ",
          length(sets), ".", call. = FALSE)
@@ -141,7 +171,9 @@ match_one <- function(x, keep, by, fill) {
     return(out)
   }
   net <- as_xucinet(x)
-  map_relations(net, function(m) match_matrix(m, keep, fill))
+  net <- map_relations(net, function(m) match_matrix(m, keep, fill))
+  net$attributes <- keep_attributes(net$attributes, keep)
+  net
 }
 
 # A node the network did not have gets `fill` in its row and column.
@@ -167,4 +199,93 @@ match_attach <- function(out, nms) {
   net <- out[[which(isnet)]]
   net$attributes <- out[[which(isdf)]]
   net
+}
+
+# ---- 2-mode: one attribute table per mode (#62) ------------------------------
+
+match_modes <- function(sets, nms, rows, cols, by, attach) {
+  if (length(sets) != 1L) {
+    stop("with rows = and cols =, give xmatch() one network; it was given ",
+         length(sets), " datasets.", call. = FALSE)
+  }
+  net <- as_xucinet(sets[[1L]])
+  if (!identical(net$mode, "2-mode")) {
+    stop("rows = and cols = are for a 2-mode network; ", nms[1L], " is 1-mode.
+",
+         "  For a 1-mode network give the table in the call: ",
+         "xmatch(net, table, attach = TRUE).", call. = FALSE)
+  }
+  m <- relation_matrices(net)[[1L]]
+  rl <- rownames(m)
+  cl <- colnames(m)
+  both <- intersect(rl, cl)
+  if (length(both)) {
+    stop("a row and a column of ", nms[1L], " share the label \"", both[1L], "\".
+",
+         "  The attribute table holds both modes, so every label must be used once.",
+         call. = FALSE)
+  }
+  rt <- match_mode_table(rows, rl, by, "rows")
+  ct <- match_mode_table(cols, cl, by, "cols")
+  if (!attach) return(stats::setNames(list(net, rt, ct), c(nms[1L], "rows", "cols")))
+  net$attributes <- stack_modes(rt, ct)
+  net
+}
+
+# One mode's table on that mode's labels, in the network's order.
+match_mode_table <- function(tbl, labels, by, what) {
+  if (is.null(tbl)) return(data.frame(row.names = labels))
+  if (!is.data.frame(tbl)) {
+    stop(what, " = must be a data frame of attributes; it is a ", class(tbl)[1L], ".",
+         call. = FALSE)
+  }
+  have <- dataset_labels(tbl, by)
+  hit <- sum(labels %in% have)
+  if (!hit) {
+    stop("none of the labels of ", what, " = is a ", sub("s$", "", what),
+         " of the network.
+",
+         "  The table has: ", paste(utils::head(have, 4), collapse = ", "),
+         "
+  The network has: ", paste(utils::head(labels, 4), collapse = ", "),
+         call. = FALSE)
+  }
+  dropped <- sum(!have %in% labels)
+  added <- length(labels) - hit
+  if (dropped || added) {
+    message("xmatch(): ", what, " - ", dropped, " node", if (dropped == 1) "" else "s",
+            " dropped, ", added, " added")
+  }
+  out <- match_one(tbl, labels, by, NA)
+  if (!identical(by, "rownames")) out[[by]] <- NULL
+  out
+}
+
+# The stacked form: row nodes then column nodes, a `mode` column first, and
+# each variable NA for the mode that lacks it. Node-table headings are kept.
+stack_modes <- function(rt, ct) {
+  if ("mode" %in% c(names(rt), names(ct))) {
+    stop("an attribute table has a column called \"mode\", which the 2-mode ",
+         "table uses to say which mode a node is in. Rename it first.", call. = FALSE)
+  }
+  heads <- c(attr(rt, "headings"), attr(ct, "headings"))
+  vars <- union(names(rt), names(ct))
+  na_like <- function(x, n) x[rep(NA_integer_, n)]
+  col <- function(k) {
+    a <- if (k %in% names(rt)) .subset2(rt, k) else NULL
+    b <- if (k %in% names(ct)) .subset2(ct, k) else NULL
+    if (is.null(a)) a <- na_like(b, nrow(rt))
+    if (is.null(b)) b <- na_like(a, nrow(ct))
+    c(a, b)
+  }
+  out <- c(list(mode = rep(c("row", "col"), c(nrow(rt), nrow(ct)))),
+           stats::setNames(lapply(vars, col), vars))
+  out <- structure(out, class = "data.frame",
+                   row.names = c(rownames(rt), rownames(ct)))
+  if (length(heads)) {
+    heads <- heads[!duplicated(names(heads))]
+    attr(out, "headings") <- c(mode = "mode", heads[intersect(vars, names(heads))])
+    class(out) <- c("xucinet_nodes", "data.frame")
+  }
+  out
 }

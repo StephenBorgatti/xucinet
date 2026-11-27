@@ -141,7 +141,8 @@ join_bind <- function(nets, labs, mode) {
 #' @param prefix Put in front of each relation's name to title the dataset it
 #'   becomes. UCINET's dialog offers the same.
 #' @return A named list of one-relation `xucinet` objects, or a single one
-#'   when `relation` is given.
+#'   when `relation` is given. Each keeps the dataset's [xnotes()] and
+#'   [xattributes()].
 #' @seealso [xjoin()], [xcombine()].
 #' @examples
 #' parts <- xunpack(hightech)
@@ -155,7 +156,8 @@ xunpack <- function(net, relation = NULL, prefix = "") {
 
   one <- function(i) {
     out <- new_xucinet(mats[[i]], mode = net$mode, directed = net$directed,
-                       title = paste0(prefix, rels[i]), notes = net$notes)
+                       title = paste0(prefix, rels[i]), notes = net$notes,
+                       attributes = net$attributes)
     attr(out, "history") <- paste0("unpacked from ", net$title)
     out
   }
@@ -221,7 +223,8 @@ xcombine <- function(net, relations = NULL,
   dimnames(out) <- dimnames(mats[[1]])
 
   res <- new_xucinet(out, mode = net$mode, directed = net$directed,
-                     title = net$title, notes = net$notes)
+                     title = net$title, notes = net$notes,
+                     attributes = net$attributes)
   transformed(res, "-agg",
               paste0("combined ", length(mats), " relations (", method, "): ",
                      paste(rels, collapse = ", ")))
@@ -276,7 +279,8 @@ xmultiplex <- function(net) {
   }
 
   res <- new_xucinet(out, mode = net$mode, directed = net$directed,
-                     title = net$title, notes = net$notes)
+                     title = net$title, notes = net$notes,
+                     attributes = net$attributes)
   transformed(res, "-mpx",
               c("multiplex codes", multiplex_legend(out, rels)))
 }

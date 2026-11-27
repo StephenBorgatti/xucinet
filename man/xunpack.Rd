@@ -17,7 +17,8 @@ becomes. UCINET's dialog offers the same.}
 }
 \value{
 A named list of one-relation \code{xucinet} objects, or a single one
-when \code{relation} is given.
+when \code{relation} is given. Each keeps the dataset's \code{\link[=xnotes]{xnotes()}} and
+\code{\link[=xattributes]{xattributes()}}.
 }
 \description{
 UCINET: Data | Unpack. The other half of \code{\link[=xjoin]{xjoin()}}.

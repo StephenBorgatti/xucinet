@@ -25,6 +25,10 @@ in one year, collected for Knecht's dissertation on how friendship selection
 and peer influence unfold together. The attributes carry the delinquency and
 alcohol measures that make it a standard co-evolution example.
 }
+\details{
+It carries \link{knecht_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  15.6.3, 15.8 (practice 15.7).
 }

@@ -31,6 +31,10 @@ an opinion). Thirty-four cells hold 0.5;}
 1e38.}
 }
 
+It carries both attribute tables as its node attributes, in one table
+with a \code{mode} column (see \code{\link[=xattributes]{xattributes()}}), so
+\code{xplot(supremecourt, nodecolor = "year")} needs no \verb{data =}.
+
 The codes were established in 2026 by comparing the cases that
 contain 0.5 with the written vote summaries, and four coding errors in the
 data of the 3rd edition were corrected on 2 October 2026: in E061 (Lewis

@@ -40,7 +40,9 @@ columns.
 }
 \details{
 \verb{$attributes} has a \code{mode} column, \code{"row"} or \code{"col"}, so a plot or a
-later routine can tell the two kinds of node apart.
+later routine can tell the two kinds of node apart. When the 2-mode network
+carries attributes (see \code{\link[=xmatch]{xmatch()}}'s \code{rows} and \code{cols}), they come along as
+the other columns.
 }
 \section{UCINET equivalent}{
 

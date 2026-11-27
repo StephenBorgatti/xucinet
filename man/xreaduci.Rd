@@ -16,8 +16,8 @@ the file's own title, or the file name when it has none.}
 }
 \value{
 An \code{xucinet} object. When the file carries node attributes they are
-attached as \verb{$attributes}, a plain data frame keyed by node label; it is
-\code{NULL} otherwise and no routine reads it (SPEC D1). Notes, when the file
+attached as \verb{$attributes}, a plain data frame keyed by node label (see
+\code{\link[=xattributes]{xattributes()}}); it is \code{NULL} otherwise. Notes, when the file
 has any, are \verb{$notes}; see \code{\link[=xnotes]{xnotes()}}.
 }
 \description{

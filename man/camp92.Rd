@@ -25,6 +25,10 @@ respondent sorted cards bearing the other participants' names in order of how
 much interaction they had, so 1 is the person interacted with most.
 Collected at the end of the second and third weeks.
 }
+\details{
+It carries \link{camp92_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  2.3, 2.4, 5.5.7, 11.10, 12.10, 14.7 (practices 5.7, 7.7).
 }

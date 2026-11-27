@@ -35,8 +35,8 @@ need_jsonlite <- function() {
 #'   the file's own title, or the file name when it has none.
 #' @param ... Reserved.
 #' @return An `xucinet` object. When the file carries node attributes they are
-#'   attached as `$attributes`, a plain data frame keyed by node label; it is
-#'   `NULL` otherwise and no routine reads it (SPEC D1). Notes, when the file
+#'   attached as `$attributes`, a plain data frame keyed by node label (see
+#'   [xattributes()]); it is `NULL` otherwise. Notes, when the file
 #'   has any, are `$notes`; see [xnotes()].
 #' @seealso [xsaveuci()], and [xreaducinet()] for the older `##h`/`##d` pair.
 #' @examples

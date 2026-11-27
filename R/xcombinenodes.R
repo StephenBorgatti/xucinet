@@ -83,6 +83,8 @@ xcombinenodes <- function(net, attribute,
   }
 
   out <- map_relations(net, function(m) aggregate_blocks(m, groups, method, diagonal))
+  # The nodes are now the groups, which the attribute table does not describe.
+  out$attributes <- NULL
   transformed(out, "-blk",
               paste0("aggregated by ",
                      if (nzchar(res$name)) res$name else expr,

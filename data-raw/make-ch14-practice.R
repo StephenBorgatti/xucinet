@@ -103,3 +103,6 @@ save(callcenter, file = "data/callcenter.rda", compress = "xz", version = 2)
 source("data-raw/attr-names.R")
 callcenter_attr <- lowercase_attributes(callcenter_attr, "callcenter_attr")
 save(callcenter_attr, file = "data/callcenter_attr.rda", compress = "xz", version = 2)
+
+# Attach the attribute tables to their networks (#62).
+source("data-raw/attach-attributes.R")

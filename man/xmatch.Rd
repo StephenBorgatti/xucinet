@@ -6,6 +6,8 @@
 \usage{
 xmatch(
   ...,
+  rows = NULL,
+  cols = NULL,
   nodes = c("first", "intersection", "union", "last"),
   by = "rownames",
   sort = c("first", "alphabetical", "numerical"),
@@ -16,6 +18,11 @@ xmatch(
 \arguments{
 \item{...}{The datasets: networks, attribute data frames, or a mix. Names
 given here name the elements of the result.}
+
+\item{rows, cols}{For a 2-mode network: the attribute table of the row nodes
+and of the column nodes, either or both. Give the network alone in \code{...}.
+Each table is matched to its own mode by label, and the network's node
+sets do not change (\code{nodes} and \code{sort} are not used).}
 
 \item{nodes}{Which node set to use: \code{"first"} (the default, UCINET's
 "primary"), \code{"last"}, \code{"intersection"} (only nodes every dataset has) or
@@ -30,14 +37,16 @@ given here name the elements of the result.}
 \item{fill}{What to put in a network cell for a node the network did not
 have. \code{0}, as UCINET allocates; \code{NA} gives Time Stack's behaviour.}
 
-\item{attach}{Return the first network with the attribute table attached as
-its \verb{$attributes}, instead of the list. Only for a call of one network
-and one data frame.}
+\item{attach}{Return the network with the attribute table attached as
+its \verb{$attributes} (see \code{\link[=xattributes]{xattributes()}}), instead of the list. For a call
+of one network and one data frame, or of one 2-mode network with \code{rows}
+and \code{cols}.}
 }
 \value{
 A named list, in argument order, of the datasets on the common node
 set. Networks keep their class, mode, directedness, relation stack and
-title; data frames stay data frames.
+title; data frames stay data frames. With \code{rows} and \code{cols}, a list of the
+network and the two matched tables.
 }
 \description{
 UCINET: Data | Match Datasets. Puts any number of networks and attribute
@@ -52,11 +61,32 @@ with. A node that an attribute table did not have arrives as \code{NA}
 throughout instead: an unobserved tie is reasonably a zero, but an
 unobserved attribute is not.
 }
+\section{Two-mode attributes}{
+
+A 2-mode network keeps its attributes in one table, the row nodes then the
+column nodes, with a \code{mode} column (\code{"row"} or \code{"col"}), as \code{\link[=xbipartite]{xbipartite()}}
+makes. A variable that only one mode has is \code{NA} for the other. You do not
+build it yourself: give each mode's table to \code{rows} and \code{cols} and set
+\code{attach = TRUE}. Every label must then be used once, across both modes.
+Routines that read an attribute (\code{nodecolor = "year"} in \code{\link[=xplot]{xplot()}}) find it
+by node label, so they work with either the stacked table or one mode's
+table given as \verb{data =}.
+}
+
 \examples{
 a <- matrix(1, 3, 3, dimnames = list(c("x","y","z"), c("x","y","z")))
 b <- matrix(2, 3, 3, dimnames = list(c("y","z","w"), c("y","z","w")))
 m <- xmatch(a, b, nodes = "union")
 as.matrix(m[[1]])
+
+# Attach an attribute table to a network, by node label
+net <- xmatch(campnet, camp92_attr, attach = TRUE)
+head(xattributes(net))
+
+# A 2-mode network: one table per mode
+sc <- xmatch(supremecourt, rows = supremecourt_cases_attr,
+             cols = supremecourt_judges_attr, attach = TRUE)
+tail(xattributes(sc)[, 1:4])
 }
 \seealso{
 \code{\link[=xjoin]{xjoin()}} to stack the result into one multi-relation dataset,

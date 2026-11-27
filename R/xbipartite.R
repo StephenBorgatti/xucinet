@@ -22,7 +22,9 @@
 #' columns.
 #'
 #' `$attributes` has a `mode` column, `"row"` or `"col"`, so a plot or a
-#' later routine can tell the two kinds of node apart.
+#' later routine can tell the two kinds of node apart. When the 2-mode network
+#' carries attributes (see [xmatch()]'s `rows` and `cols`), they come along as
+#' the other columns.
 #'
 #' @section UCINET equivalent:
 #' Transform | Graph Theoretic | Bipartite. *Value to fill blocks* is `fill`,
@@ -65,8 +67,18 @@ xbipartite <- function(net, relation = NULL, fill = 0, symmetric = TRUE,
 
   out <- as_xucinet(y, directed = !isTRUE(symmetric), mode = "1-mode",
                     title = paste0(net$title, "-bi"))
-  out$attributes <- data.frame(mode = rep(c("row", "col"), c(nr, nc)),
-                               row.names = labels, stringsAsFactors = FALSE)
+  modes <- rep(c("row", "col"), c(nr, nc))
+  att <- net$attributes
+  if (is.null(att)) {
+    out$attributes <- data.frame(mode = modes, row.names = labels,
+                                 stringsAsFactors = FALSE)
+  } else {
+    # The 2-mode network's own stacked table, relabelled (#62).
+    att <- att[match(c(rl, cl), rownames(att)), , drop = FALSE]
+    att$mode <- modes
+    rownames(att) <- labels
+    out$attributes <- att[c("mode", setdiff(names(att), "mode"))]
+  }
   attr(out, "history") <- c(attr(net, "history"), sprintf(
     "bipartite: %d rows and %d columns as %d nodes", nr, nc, n))
   out

@@ -187,24 +187,30 @@ xrelations <- function(net) {
 
 #' Node attributes carried by a dataset
 #'
-#' The `.uci` format is a single-file container, so it can hold node attributes
-#' alongside the network and a reader has to put them somewhere. They live in
-#' `net$attributes` as an ordinary data frame keyed by node label, and this is
-#' the supported way to reach them.
+#' A network can carry a table of node attributes, a data frame keyed by node
+#' label (its row names). The shipped datasets that have an `_attr` table carry
+#' it (`xattributes(zachary)` is `zachary_attr`), a `.uci` or VNA file brings
+#' its own, and [xmatch()] with `attach = TRUE` attaches one by label.
 #'
-#' SPEC D1 keeps attributes out of the network object, and that still holds for
-#' analysis: no routine reads this, every function that wants covariates takes
-#' them as its own argument, and the slot is `NULL` for a network that arrived
-#' any other way. It exists so that a `.uci` file round trips whole.
+#' Routines that take an attribute by name (`attribute = "club"`,
+#' `nodecolor = "club"`) look first in their `data =` argument and then in
+#' this table, so with a carried table `data =` can be left out. Subsetting,
+#' [xunpack()] and the transformations keep the table, with the rows of the
+#' nodes kept.
+#'
+#' A 2-mode network keeps one table: the row nodes, then the column nodes,
+#' with a `mode` column saying which is which. Build it with
+#' `xmatch(net, rows = , cols = , attach = TRUE)`; see [xmatch()].
 #'
 #' @param net A network (any accepted form).
 #' @return A data frame of attributes keyed by node label, or `NULL` when the
 #'   dataset carries none.
-#' @seealso [xreaduci()], [xsaveuci()]
+#' @seealso [xmatch()], [xreaduci()], [xsaveuci()]
 #' @examples
+#' head(xattributes(zachary))
 #' f <- system.file("schema", "campnet-example.uci", package = "xucinet")
 #' xattributes(xreaduci(f))
-#' xattributes(campnet)   # NULL: campnet came from a ##h pair
+#' xattributes(davis)   # NULL: no attributes ship with davis
 #' @export
 xattributes <- function(net) {
   as_xucinet(net)$attributes
@@ -351,8 +357,9 @@ pick_relation <- function(x, relation = NULL) {
 #' columns so the result stays square. `net[i, j]` keeps rows `i` and columns
 #' `j`, which is what 2-mode data needs. Indices may be positions, negative
 #' positions to drop nodes, a logical vector, or node labels. Labels, mode,
-#' directedness, the dataset title, any [xnotes()] and every relation of a
-#' multi-relation stack are carried through.
+#' directedness, the dataset title, any [xnotes()], every relation of a
+#' multi-relation stack, and the [xattributes()] rows of the nodes kept are
+#' carried through.
 #'
 #' @param x An `xucinet` object.
 #' @param i Rows (and, for a 1-mode network with `j` missing, columns) to keep.
@@ -386,7 +393,9 @@ pick_relation <- function(x, relation = NULL) {
     detect_directed(sub, newmode)
   new_xucinet(if (is.list(x$data)) sub else sub[[1L]],
               mode = newmode, directed = newdirected, title = x$title,
-              notes = x$notes)
+              notes = x$notes,
+              attributes = keep_attributes(x$attributes,
+                                           c(rownames(sub[[1L]]), colnames(sub[[1L]]))))
 }
 
 # Turn positions / negative positions / logicals / labels into positions.
@@ -515,11 +524,22 @@ xnet <- function(net, expr, ...) {
 # `notes` is NULL (the element is then absent) or the data frame as_notes()
 # makes. The transformations keep it without asking, because map_relations()
 # edits the object in place; the routines that build a new object from the old
-# one's matrices pass it on here.
-new_xucinet <- function(data, mode, directed, title, notes = NULL) {
+# one's matrices pass it on here. `attributes` likewise (#62).
+new_xucinet <- function(data, mode, directed, title, notes = NULL, attributes = NULL) {
   x <- list(data = data, mode = mode, directed = directed, title = title)
   x$notes <- as_notes(notes)
+  x$attributes <- attributes
   structure(x, class = "xucinet")
+}
+
+# The attribute rows for the nodes a network now has (#62): the rows kept by a
+# subset, or the stacked table of a 2-mode network in its new order (`labels`
+# are the row labels then the column labels). Labels the table lacks are left
+# out, as a node the table never had stays without a row.
+keep_attributes <- function(att, labels) {
+  if (is.null(att)) return(NULL)
+  labels <- unique(labels)
+  att[labels[labels %in% rownames(att)], , drop = FALSE]
 }
 
 match_mode <- function(mode) {

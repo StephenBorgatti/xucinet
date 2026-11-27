@@ -61,7 +61,8 @@ require_1mode <- function(net, what) {
 #' @param net A network (any accepted form).
 #' @return An `xucinet` object, titled as UCINET names it (`campnet-Transp`),
 #'   with a `history` attribute. Multi-relation input is transposed relation by
-#'   relation and stays a stack.
+#'   relation and stays a stack. A 2-mode network's [xattributes()] table is
+#'   reordered to the new rows and columns, and its `mode` column swapped.
 #' @seealso [xsymmetrize()] to fold the two directions together instead.
 #' @examples
 #' m <- matrix(c(0,1,1, 0,0,1, 0,0,0), 3, 3, byrow = TRUE,
@@ -75,7 +76,22 @@ require_1mode <- function(net, what) {
 xtranspose <- function(net) {
   net <- xnet(net, substitute(net))
   out <- map_relations(net, t)
+  out$attributes <- flip_attribute_modes(out)
   transformed(out, "-Transp", "transposed")
+}
+
+# A 2-mode network's stacked attribute table, rows then columns, after the
+# rows and columns have swapped (#62).
+flip_attribute_modes <- function(net) {
+  att <- net$attributes
+  if (is.null(att) || !identical(net$mode, "2-mode")) return(att)
+  m <- relation_matrices(net)[[1]]
+  att <- keep_attributes(att, c(rownames(m), colnames(m)))
+  if (!is.null(att$mode)) {
+    att$mode <- c(row = "col", col = "row")[as.character(att$mode)]
+    att$mode <- unname(att$mode)
+  }
+  att
 }
 
 # ---- xdichotomize -----------------------------------------------------------

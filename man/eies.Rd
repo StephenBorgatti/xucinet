@@ -29,6 +29,10 @@ Information Exchange System; the data record acquaintance before and after,
 and the messages actually sent. The 32 people here are those who completed
 the study.
 }
+\details{
+It carries \link{eies_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  8.8, 10.7, 15.6.2, 15.8 (practice 15.6).
 }

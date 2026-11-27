@@ -22,6 +22,10 @@ seven women, drawn for chapter 15 to show what an ERGM picks up: network A
 is dense with closed triads and some gender homophily, network B is sparse
 and star-like, network C has few triangles but many 4-cycles.
 }
+\details{
+It carries \link{friendship_abc_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  15.2-15.4 (practices 15.1-15.4).
 }

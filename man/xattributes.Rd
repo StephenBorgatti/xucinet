@@ -14,22 +14,28 @@ A data frame of attributes keyed by node label, or \code{NULL} when the
 dataset carries none.
 }
 \description{
-The \code{.uci} format is a single-file container, so it can hold node attributes
-alongside the network and a reader has to put them somewhere. They live in
-\code{net$attributes} as an ordinary data frame keyed by node label, and this is
-the supported way to reach them.
+A network can carry a table of node attributes, a data frame keyed by node
+label (its row names). The shipped datasets that have an \verb{_attr} table carry
+it (\code{xattributes(zachary)} is \code{zachary_attr}), a \code{.uci} or VNA file brings
+its own, and \code{\link[=xmatch]{xmatch()}} with \code{attach = TRUE} attaches one by label.
 }
 \details{
-SPEC D1 keeps attributes out of the network object, and that still holds for
-analysis: no routine reads this, every function that wants covariates takes
-them as its own argument, and the slot is \code{NULL} for a network that arrived
-any other way. It exists so that a \code{.uci} file round trips whole.
+Routines that take an attribute by name (\code{attribute = "club"},
+\code{nodecolor = "club"}) look first in their \verb{data =} argument and then in
+this table, so with a carried table \verb{data =} can be left out. Subsetting,
+\code{\link[=xunpack]{xunpack()}} and the transformations keep the table, with the rows of the
+nodes kept.
+
+A 2-mode network keeps one table: the row nodes, then the column nodes,
+with a \code{mode} column saying which is which. Build it with
+\code{xmatch(net, rows = , cols = , attach = TRUE)}; see \code{\link[=xmatch]{xmatch()}}.
 }
 \examples{
+head(xattributes(zachary))
 f <- system.file("schema", "campnet-example.uci", package = "xucinet")
 xattributes(xreaduci(f))
-xattributes(campnet)   # NULL: campnet came from a ##h pair
+xattributes(davis)   # NULL: no attributes ship with davis
 }
 \seealso{
-\code{\link[=xreaduci]{xreaduci()}}, \code{\link[=xsaveuci]{xsaveuci()}}
+\code{\link[=xmatch]{xmatch()}}, \code{\link[=xreaduci]{xreaduci()}}, \code{\link[=xsaveuci]{xsaveuci()}}
 }

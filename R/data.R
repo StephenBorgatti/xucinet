@@ -51,6 +51,9 @@
 #' much interaction they had, so 1 is the person interacted with most.
 #' Collected at the end of the second and third weeks.
 #'
+#' It carries [camp92_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
+#'
 #' @format An `xucinet` object, 18 x 18, two relations:
 #' \describe{
 #'   \item{MostInteractionsT2}{interaction rank at the end of week 2}
@@ -87,6 +90,9 @@
 #' so their attributes are in [camp92_attr], whose row names line up with this
 #' network's node for node.
 #'
+#' It carries [camp92_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
+#'
 #' @format An `xucinet` object, 18 x 18, one binary directed relation.
 #' @source Borgatti, S. P., Bernard, H. R., Pelto, P., Ryan, G. and DeJordy, R.
 #'   (2012). The Camp '92 dataset. *Connections*, 32(1), 51-53.
@@ -101,6 +107,9 @@
 #' The main component of [pv960]: how much time, in days, scientists at a large
 #' applied research institute worked on projects together. Derived from a
 #' 960-by-3154 person-by-project matrix by the sum-of-minimums method.
+#'
+#' It carries [pv504_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 504 x 504, one valued undirected relation.
 #' @source Borgatti, S. P., Everett, M. G., Johnson, J. C. and Agneessens, F.
@@ -183,6 +192,9 @@
 #' and the messages actually sent. The 32 people here are those who completed
 #' the study.
 #'
+#' It carries [eies_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
+#'
 #' @format An `xucinet` object, 32 x 32, three relations:
 #' \describe{
 #'   \item{TIME_1}{acquaintance at the start: 4 = close personal friend,
@@ -235,6 +247,9 @@
 #' seven women, drawn for chapter 15 to show what an ERGM picks up: network A
 #' is dense with closed triads and some gender homophily, network B is sparse
 #' and star-like, network C has few triangles but many 4-cycles.
+#'
+#' It carries [friendship_abc_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 14 x 14, three binary undirected relations:
 #'   `NetworkA` (29 ties, 96 2-stars, 19 triangles), `NetworkB` (14 ties, 32
@@ -314,6 +329,9 @@
 #' Satisfaction was generated to rise with in-degree and to be pulled toward
 #' the satisfaction of the people one asks (a true rho of 0.3), an effect too
 #' small to tell apart from zero with 30 people.
+#'
+#' It carries [callcenter_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 30 nodes (e01-e30), one binary directed
 #'   relation, `Advice`: a 1 in cell (i, j) means i goes to j for advice.
@@ -422,6 +440,9 @@
 #' and peer influence unfold together. The attributes carry the delinquency and
 #' alcohol measures that make it a standard co-evolution example.
 #'
+#' It carries [knecht_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
+#'
 #' @format An `xucinet` object, 26 x 26, five relations: `FriendshipT1` to
 #'   `FriendshipT4`, plus `CoattendedPrimary` (whether the pair knew each other
 #'   from primary school). As in the original files, 9 marks a missing answer
@@ -456,6 +477,9 @@
 #' 100 employees. Advice and friendship come from the managers themselves;
 #' the reporting relation comes from company documents, which is why it is the
 #' standard example of a formal hierarchy sitting under an informal network.
+#'
+#' It carries [hightech_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 21 x 21, three relations:
 #' \describe{
@@ -527,6 +551,9 @@
 #' illustration of how a family with middling wealth (the Medici) can hold a
 #' commanding structural position. The original coding is symmetric, which is
 #' natural for marriage and more debatable for finance.
+#'
+#' It carries [padgett_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 16 x 16, two relations `Marriage` and
 #'   `Business`, both binary and symmetric.
@@ -622,6 +649,9 @@
 #' supervisor ratings for each employee in [lexnet_attr]. UCINET's sample file
 #' `Datafiles\lexnet`.
 #'
+#' It carries [lexnet_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
+#'
 #' @format An `xucinet` object, 75 x 75, four directed relations:
 #' \describe{
 #'   \item{Required}{binary. 1 if i is required to interact with j because of
@@ -686,6 +716,9 @@
 #' Three months of interaction among a troop of monkeys observed in the wild by
 #' Linda Wolfe as they sported by a river in Ocala, Florida.
 #'
+#' It carries [wolfe_primates_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
+#'
 #' @format An `xucinet` object, 20 x 20, two relations:
 #' \describe{
 #'   \item{Kinship}{putative kin relationships among the animals}
@@ -719,6 +752,9 @@
 #' and 1972. A dispute split the club in two, and Zachary used an information
 #' flow model to predict, from the network alone, which side each member would
 #' take. Probably the most reused dataset in the field.
+#'
+#' It carries [zachary_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 34 x 34, two relations:
 #' \describe{
@@ -756,6 +792,9 @@
 #' alike, in a north-eastern US corporate law firm between 1988 and 1991. A
 #' standard testbed for exponential random graph models, because the three
 #' relations and the rich attribute set let you ask what predicts a tie.
+#'
+#' It carries [lazega_attr] as its node attributes (see [xattributes()]), so
+#' a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 71 x 71, three relations:
 #' \describe{
@@ -824,6 +863,10 @@
 #'   \item{`NA`}{took no part in the case. Nine cells; UCINET stores them as
 #'     1e38.}
 #' }
+#'
+#' It carries both attribute tables as its node attributes, in one table
+#' with a `mode` column (see [xattributes()]), so
+#' `xplot(supremecourt, nodecolor = "year")` needs no `data =`.
 #'
 #' @details The codes were established in 2026 by comparing the cases that
 #'   contain 0.5 with the written vote summaries, and four coding errors in the

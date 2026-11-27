@@ -25,6 +25,10 @@ The 21 managers of a high-tech company on the US west coast, with just over
 the reporting relation comes from company documents, which is why it is the
 standard example of a formal hierarchy sitting under an informal network.
 }
+\details{
+It carries \link{hightech_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  3.7, 5.2.2, 5.5.8, 5.9, 7.2-7.3.2, 8.4.1-8.5.2, 9.9,
 10.2.1-10.5, 14.5.2.

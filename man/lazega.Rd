@@ -28,6 +28,10 @@ alike, in a north-eastern US corporate law firm between 1988 and 1991. A
 standard testbed for exponential random graph models, because the three
 relations and the rich attribute set let you ask what predicts a tie.
 }
+\details{
+It carries \link{lazega_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \examples{
 xrelations(lazega)
 }

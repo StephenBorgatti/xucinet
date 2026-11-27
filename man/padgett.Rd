@@ -22,6 +22,10 @@ illustration of how a family with middling wealth (the Medici) can hold a
 commanding structural position. The original coding is symmetric, which is
 natural for marriage and more debatable for finance.
 }
+\details{
+It carries \link{padgett_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  3.2, 4.6, 7.3.3, 9.3.4, 9.3.5, 14.5.1 (ASNR).
 }

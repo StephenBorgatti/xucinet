@@ -19,6 +19,10 @@ The main component of \link{pv960}: how much time, in days, scientists at a larg
 applied research institute worked on projects together. Derived from a
 960-by-3154 person-by-project matrix by the sum-of-minimums method.
 }
+\details{
+It carries \link{pv504_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  7.2.3, 7.3.2, 7.4.1, 7.5.1-7.5.3 (practices 7.3, 7.6).
 }

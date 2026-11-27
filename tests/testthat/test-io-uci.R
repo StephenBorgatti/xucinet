@@ -185,7 +185,14 @@ test_that("node attributes round trip, keyed by label", {
 
 test_that("a network without attributes reads back with none", {
   skip_if_no_jsonlite()
-  expect_null(roundtrip(campnet)$attributes)
+  expect_null(roundtrip(davis)$attributes)
+})
+
+test_that("a network's own attributes are written by default (#62)", {
+  skip_if_no_jsonlite()
+  back <- roundtrip(campnet)
+  expect_identical(rownames(back$attributes), rownames(camp92_attr))
+  expect_equal(back$attributes$gender, camp92_attr$gender)
 })
 
 # ---- wiring into xread and xsave --------------------------------------------
@@ -282,8 +289,8 @@ test_that("xattributes() is the documented way to reach them", {
   net <- xreaduci(system.file("schema", "campnet-example.uci", package = "xucinet"))
   expect_identical(xattributes(net), net$attributes)
   expect_equal(names(xattributes(net)), c("Gender", "Role", "Betweenness"))
-  # NULL for a network that arrived by any other route
-  expect_null(xattributes(campnet))
+  # NULL for a network that carries none
+  expect_null(xattributes(davis))
   expect_null(xattributes(matrix(0, 2, 2)))
 })
 

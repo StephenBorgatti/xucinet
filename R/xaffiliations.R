@@ -142,6 +142,10 @@ xaffiliations <- function(net, mode = c("rows", "cols"),
   }
 
   out <- map_relations(net, project)
+  # The projection's nodes are one mode: keep their attribute rows (#62).
+  att <- keep_attributes(net$attributes, rownames(relation_matrices(out)[[1]]))
+  if (!is.null(att)) att$mode <- NULL
+  out$attributes <- att
   out$mode <- "1-mode"
   out$directed <- FALSE
   out <- transformed(out, if (mode == "rows") "Rows" else "Columns",

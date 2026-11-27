@@ -26,6 +26,10 @@ and 1972. A dispute split the club in two, and Zachary used an information
 flow model to predict, from the network alone, which side each member would
 take. Probably the most reused dataset in the field.
 }
+\details{
+It carries \link{zachary_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  3.7, 8.3, 11.3-11.5 (ASNR).
 }

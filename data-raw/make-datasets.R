@@ -177,3 +177,6 @@ for (i in seq_len(nrow(manifest))) {
 cat("\nbuilt ", length(built), " datasets, ",
     round(sum(file.info(list.files("data", full.names = TRUE))$size) / 1024), " KB total\n",
     sep = "")
+
+# Attach the attribute tables to their networks (#62).
+source("data-raw/attach-attributes.R")

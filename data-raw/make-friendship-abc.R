@@ -32,3 +32,6 @@ save(friendship_abc, file = "data/friendship_abc.rda", compress = "xz", version 
 source("data-raw/attr-names.R")
 friendship_abc_attr <- lowercase_attributes(friendship_abc_attr, "friendship_abc_attr")
 save(friendship_abc_attr, file = "data/friendship_abc_attr.rda", compress = "xz", version = 2)
+
+# Attach the attribute tables to their networks (#62).
+source("data-raw/attach-attributes.R")

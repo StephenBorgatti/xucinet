@@ -24,6 +24,10 @@ Satisfaction was generated to rise with in-degree and to be pulled toward
 the satisfaction of the people one asks (a true rho of 0.3), an effect too
 small to tell apart from zero with 30 people.
 }
+\details{
+It carries \link{callcenter_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
+a routine can take one by name without \verb{data =}.
+}
 \section{Book sections}{
  14.4 (practice 14.2).
 }
