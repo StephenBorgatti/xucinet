@@ -1,6 +1,6 @@
 # xucinet — status
 
-Updated 23 Nov 2026 (Claude Code; Cowork should
+Updated 27 Nov 2026 (Claude Code; Cowork should
 correct anything here it knows better). Overwrite the first three sections each session;
 append to the last two.
 
@@ -10,6 +10,19 @@ batch at the end.** Design questions for all remaining chapters are batched in
 `asnr2e/docs/prompts/` (read `README.md` and `prompt-conventions.md` there first).
 
 ## Where things stand
+
+- **27 Nov 2026 (Claude Code, #62): step 4 of the attributes plan done (f6b1489).** The 13
+  networks with an `_attr` table carry it in `$attributes` (campnet carries camp92_attr),
+  attached by label in `data-raw/attach-attributes.R`, which every builder sources; a test
+  checks each network against its table. supremecourt carries both tables stacked (rows =
+  cases, then judges) with a `mode` column, built by the new
+  `xmatch(net, rows =, cols =, attach = TRUE)`. `xplot(zachary, nodecolor = "club")` and
+  `xplot(supremecourt, nodecolor = "year")` need no `data =`. Subsetting, `xunpack()`,
+  `xcombine()`, `xmultiplex()` and the transformations keep the attributes; `xtranspose()`
+  swaps the modes; `xaffiliations()` keeps the projected mode; `xbipartite()` carries the
+  table; `xcombinenodes()` drops it. `xsaveuci()` now writes a shipped network's
+  attributes by default. Book: asnr2e T67 (b9b380c). Full suite and check 0/0/0. Not
+  installed, not pushed. Next: step 5 (the book text changes T63-T67, one pass).
 
 - **26 Nov 2026 (Claude Code, #61): step 3 of the attributes plan done (e1e4feb).** Node
   tables and the 14 `_attr` tables have lowercase column names; printed reports keep

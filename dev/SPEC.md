@@ -664,3 +664,18 @@ node-level results is `dev/design/attributes-plan.md` (decided 25 Nov).
   formula routines rename a column to the formula's spelling when only that match exists.
   Base R formulas (`lm()`) need the lowercase names.
 - Variables read from a user's own files keep the user's names.
+
+### Implementation of attached attributes (27 Nov 2026, #62)
+
+- `data-raw/attach-attributes.R` attaches each `_attr` table to its network with `xmatch()`
+  (by label) and is sourced by every builder; `campnet` carries `camp92_attr`.
+- `xmatch(net, rows =, cols =, attach = TRUE)` builds a 2-mode network's stacked table:
+  `mode` first (`"row"`, `"col"`), then the union of both tables' columns; a table may be
+  left out; a label used by both modes, or a column called `mode`, is an error.
+- `new_xucinet()` takes `attributes =`. `[.xucinet`, `xunpack()`, `xcombine()`,
+  `xmultiplex()` keep the rows of the nodes kept (`keep_attributes()`); routines built on
+  `map_relations()` keep the table as is. `xtranspose()` reorders a 2-mode table and swaps
+  its `mode` values; `xaffiliations()` keeps the projected mode's rows without `mode`;
+  `xbipartite()` carries the table; `xcombinenodes()` drops it (its nodes are groups).
+- `xsaveuci()` writes a network's attributes by default, as before; shipped networks now
+  have some.

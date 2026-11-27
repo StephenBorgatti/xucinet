@@ -85,7 +85,7 @@ The same rule for the attribute tables: `club`, `gender`, `age`. The ugly pv504 
 Variables a user reads from their own files keep the user's names. Case-insensitive lookup
 covers them.
 
-### Step 4: shipped networks carry their attributes
+### Step 4: shipped networks carry their attributes (done, #62)
 
 Each network with an `_attr` table gets it in `$attributes`, joined **by node label**
 through `xmatch()`, never by row position. The build script checks that every label matches.
@@ -159,8 +159,8 @@ With these, Option A is only the stored form. Users and the book work with one t
 2. Step 2. **Done** (#60, 25 Nov), with `data = list(...)` from 4e.
 3. Step 3. **Done** (#61, 26 Nov). Node tables and `_attr` tables also accept the old
    names and the headings, so the book's code keeps working except in base R formulas.
-4. After 4c-4e: step 4 and the subsetting and `xunpack()` fixes (one issue), then the
-   datasets rebuilt.
+4. Step 4 and the subsetting and `xunpack()` fixes. **Done** (#62, 27 Nov), with per-mode
+   `xmatch(rows =, cols =)` from 4e. The datasets are re-saved with their attributes.
 5. Book text changes for steps 3 and 4, in one pass, once both are in.
 
 Steps 2 and 3 are independent of step 4. If 4c waits for the coauthors, 2 and 3 can go ahead.
