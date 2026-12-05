@@ -71,6 +71,17 @@ g10_comp_campnet_weak   = comp(campnet weak)
 g10_comp_campnet_strong = comp(campnet strong)
 g10_comp_disc_weak      = comp(g9_disc weak)
 g10_comp_iso_weak       = comp(g9_iso weak)
+
+// --- K-cores (Network | Regions | K-Core; chapter 7, 7.5.1) ----------------
+// For xkcores(). The command-line kcore() and the menu agree on symmetric
+// data, which pv504 dichotomized at > 3 is. xkcores() gives the 1- to 10-cores
+// 504, 417, 344, 274, 205, 158, 98, 12, 11, 11 nodes (no isolates; the largest
+// k is 10).
+g7_pv504_gt3   = dichot(pv504 GT 3)
+g7_kcore_pv504 = kcore(g7_pv504_gt3)
+// Also run Network | Regions | K-Core on g7_pv504_gt3 from the menu and keep
+// its log as log_kcore_menu.txt: its K-Coreness column must equal
+// g7_kcore_pv504.
 // Record from the log, for each run: Component ratio, Heterogeneity,
 // Normalized heterogeneity, Entropy, Normalized entropy. Those five are
 // printed and not saved to a dataset, so the log is the only record of them.

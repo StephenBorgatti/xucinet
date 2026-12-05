@@ -375,6 +375,11 @@ is_colour <- function(x) {
 #'   the layout is made, so the others keep their places (7.5.1).
 #' @param legend Draw legends for categorical colours and shapes and for
 #'   relations?
+#' @param legendtitle Titles for the node legends: one string for both, or two,
+#'   the first for colour and the second for shape. `NULL` (the default) titles
+#'   each legend with the attribute's name or the expression passed, so
+#'   `legendtitle = "Gender"` replaces a variable name such as `sexp` (Figure
+#'   7.15).
 #' @param data A data frame, a node-level result (its node table is used), or a
 #'   list of them, such as one table per mode of a 2-mode network, in which
 #'   attribute names are looked up first. Names match ignoring case.
@@ -406,7 +411,7 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
                   labelsize = NULL, edgewidth = NULL, edgecolor = NULL,
                   edgestyle = NULL, arrows = NULL, arrowsize = NULL,
                   cutoff = NULL, op = ">", keep = NULL, ego = NULL, isolates = TRUE,
-                  legend = TRUE, labelpos = c("auto", "right"),
+                  legend = TRUE, legendtitle = NULL, labelpos = c("auto", "right"),
                   palette = c("color", "grey"), data = NULL, seed = 1, main = NULL,
                   file = NULL, width = 7, height = 7, dpi = 300, ...) {
   net <- xnet(net, substitute(net))
@@ -588,10 +593,13 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
     graphics::text(pts[, 1] + off[, 1] * ux, pts[, 2] + off[, 2] * uy,
                    labels = lab[shown], cex = lcex[shown], adj = c(0.5, 0.5))
   }
-  if (length(leg)) draw_legends(leg, col_v, shape_v, cat_col, cat_shape,
-                                names(g$mats), edgecolor, edgestyle, g$mode, palette,
-                                arg_title(nodecolor, substitute(nodecolor)),
-                                arg_title(nodeshape, substitute(nodeshape)))
+  if (length(leg)) {
+    titles <- if (is.null(legendtitle)) {
+      c(arg_title(nodecolor, substitute(nodecolor)), arg_title(nodeshape, substitute(nodeshape)))
+    } else rep_len(as.character(legendtitle), 2)
+    draw_legends(leg, col_v, shape_v, cat_col, cat_shape, names(g$mats), edgecolor,
+                 edgestyle, g$mode, palette, titles[1], titles[2])
+  }
 
   out <- xy[shown, , drop = FALSE]
   dimnames(out) <- list(labels[shown], c("x", "y"))

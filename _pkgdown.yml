@@ -117,6 +117,7 @@ reference:
   desc: The pieces a network falls into.
   contents:
   - xcomponents
+  - xkcores
 
 - title: Network | Centrality
   desc: >

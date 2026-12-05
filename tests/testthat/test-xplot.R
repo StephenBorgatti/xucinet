@@ -344,3 +344,21 @@ test_that("node values are matched by label, never silently by position (#59)", 
   expect_equal(unname(node_values("Club", zachary, pos, labs, "", "nodecolor")),
                zachary_attr$Club)
 })
+
+test_that("legendtitle replaces the variable name in the legend", {
+  seen <- NULL
+  local_mocked_bindings(draw_legends = function(leg, col_v, shape_v, cat_col, cat_shape,
+                                                relnames, edgecolor, edgestyle, mode,
+                                                palette, col_title, shape_title) {
+    seen <<- c(col_title, shape_title)
+  })
+  sexp <- factor(c("men", "women", "men", "women", "men"))
+  m <- matrix(1, 5, 5, dimnames = list(letters[1:5], letters[1:5])); diag(m) <- 0
+  pdf(NULL); on.exit(dev.off(), add = TRUE)
+  xplot(m, nodeshape = sexp)
+  expect_equal(seen, c("NULL", "sexp"))
+  xplot(m, nodeshape = sexp, legendtitle = "Gender")
+  expect_equal(seen, c("Gender", "Gender"))
+  xplot(m, nodecolor = sexp, nodeshape = sexp, legendtitle = c("Sex", "Gender"))
+  expect_equal(seen, c("Sex", "Gender"))
+})

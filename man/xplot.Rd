@@ -24,6 +24,7 @@ xplot(
   ego = NULL,
   isolates = TRUE,
   legend = TRUE,
+  legendtitle = NULL,
   labelpos = c("auto", "right"),
   palette = c("color", "grey"),
   data = NULL,
@@ -86,6 +87,12 @@ the layout is made, so the others keep their places (7.5.1).}
 
 \item{legend}{Draw legends for categorical colours and shapes and for
 relations?}
+
+\item{legendtitle}{Titles for the node legends: one string for both, or two,
+the first for colour and the second for shape. \code{NULL} (the default) titles
+each legend with the attribute's name or the expression passed, so
+\code{legendtitle = "Gender"} replaces a variable name such as \code{sexp} (Figure
+7.15).}
 
 \item{labelpos}{Where labels go: \code{"auto"} (the default) tries right, left,
 above, below and the four diagonals of each node and takes the place that
