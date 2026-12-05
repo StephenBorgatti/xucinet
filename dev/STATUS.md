@@ -19,8 +19,7 @@ batch at the end.** Design questions for all remaining chapters are batched in
   UCINET's command-line `kcore()` uses out-cores for asymmetric data while the menu symmetrizes;
   xkcores() follows the menu (the two agree on symmetric data). `xplot(legendtitle =)` names the
   node legends. pv504 and burkhardt book sections in `R/data.R` follow ch07's renumbering.
-  check 0/0/0 at c8c255e; installed from that commit. The uncommitted xcorrespondence() help
-  edits below (Cowork, 4 Dec) are still uncommitted.
+  check 0/0/0 at c8c255e; installed from that commit.
 
 - **27 Nov 2026 (Claude Code, #62): step 4 of the attributes plan done (f6b1489).** The 13
   networks with an `_attr` table carry it in `$attributes` (campnet carries camp92_attr),
@@ -244,7 +243,7 @@ batch at the end.** Design questions for all remaining chapters are batched in
 - UCINET source for porting: `C:\Dev\ucinet\Source` and `C:\Dev\tools` (Delphi 13). The
   Dropbox copies are stale.
 
-## Cowork, 4 Dec 2026: xcorrespondence() help on disconnected tables (not yet committed)
+## Cowork, 4 Dec 2026: xcorrespondence() help on disconnected tables (committed 5 Dec)
 
 Steve asked whether UCINET's correspondence analysis (no centring; drops the first singular
 vectors) is equivalent to the centred version xcorrespondence() uses. It is, algebraically, unless
@@ -254,8 +253,8 @@ to the uncentred-and-drop-first method up to sign), a two-block table (Dim1 = th
 blocks, singular value 1) and a three-block table (Dims 1-2 both 1; their orientation within the
 plane is the SVD routine's choice). No code change. Added a paragraph to the help (R/xcorrespondence.R
 roxygen and man/xcorrespondence.Rd edited by hand to match) saying that with k components the first
-k - 1 dimensions have singular value 1 and, for k > 2, are determined only up to rotation. To do:
-commit; re-run devtools::document() to confirm the Rd is unchanged. UCINET itself not tested on a
+k - 1 dimensions have singular value 1 and, for k > 2, are determined only up to rotation. Committed
+5 Dec 2026 (Claude Code); devtools::document() leaves the Rd unchanged. UCINET itself not tested on a
 two-block table; Steve to check.
 
 ## Findings 18 Oct 2026: permutation methods for MRQAP and LR-QAP (#38, Step 1 of asnr2e `docs/prompts/ch14-dsp-default.md`)

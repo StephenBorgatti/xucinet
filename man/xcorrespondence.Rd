@@ -41,6 +41,14 @@ determined only up to sign, and UCINET, borgworld and xucinet fix the sign
 differently, so a map that looks mirror-imaged against UCINET's is the same
 map; see the differences vignette.
 
+If the table splits into k separate blocks (a two-mode network with k
+components), the first k - 1 dimensions all have a singular value of 1 and
+separate the blocks. For k = 2 that single dimension is determined up to
+sign; for k > 2 the data determine only the space the k - 1 dimensions
+span, not the axes within it, so any rotation of them is an equally good
+solution and the one reported is whichever the SVD routine returns.
+Distances between points in that space do not depend on the rotation.
+
 UCINET's singular-values table reports each singular value as a share of
 their sum. The table here reports the principal inertias (squared singular
 values) and their share of the total inertia, which is what "variance
