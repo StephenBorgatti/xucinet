@@ -114,7 +114,7 @@
 #' @format An `xucinet` object, 504 x 504, one valued undirected relation.
 #' @source Borgatti, S. P., Everett, M. G., Johnson, J. C. and Agneessens, F.
 #'   *Analyzing Social Networks*. 3rd edition. Sage.
-#' @section Book sections: 7.2.3, 7.3.2, 7.4.1, 7.5.1-7.5.3 (practices 7.3, 7.6).
+#' @section Book sections: 7.2.3, 7.3.2, 7.4.1, 7.5.1-7.5.3, 7.6 (practices 7.3, 7.4, 7.6, 7.7).
 #' @seealso [pv504_attr], [pv960]
 #' @examples
 #' dim(pv504)
@@ -163,7 +163,7 @@
 #' @source Burkhardt, M. E. and Brass, D. J. (1990). Changing patterns or
 #'   patterns of change: the effects of a change in technology on social network
 #'   structure and power. *Administrative Science Quarterly*, 35, 104-127.
-#' @section Book sections: 7.6 (practices 5.3, 7.7).
+#' @section Book sections: 7.7 (practices 5.3, 7.8).
 #' @examples
 #' xrelations(burkhardt)
 "burkhardt"

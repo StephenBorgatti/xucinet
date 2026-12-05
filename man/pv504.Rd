@@ -24,7 +24,7 @@ It carries \link{pv504_attr} as its node attributes (see \code{\link[=xattribute
 a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
- 7.2.3, 7.3.2, 7.4.1, 7.5.1-7.5.3 (practices 7.3, 7.6).
+ 7.2.3, 7.3.2, 7.4.1, 7.5.1-7.5.3, 7.6 (practices 7.3, 7.4, 7.6, 7.7).
 }
 
 \examples{

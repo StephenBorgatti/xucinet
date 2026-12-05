@@ -23,7 +23,7 @@ Brass used the data to ask whether technological change reshapes the network
 or merely follows it.
 }
 \section{Book sections}{
- 7.6 (practices 5.3, 7.7).
+ 7.7 (practices 5.3, 7.8).
 }
 
 \examples{
