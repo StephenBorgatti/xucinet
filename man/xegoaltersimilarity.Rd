@@ -102,11 +102,10 @@ has no UCINET equivalent.
 }
 
 \examples{
-xegoaltersimilarity(campnet, camp92_attr$gender, type = "categorical")
+xegoaltersimilarity(campnet, "gender", type = "categorical")
 xegoaltersimilarity(hightech, "Department", relation = "Friendship",
-                    type = "categorical", correction = 0.5,
-                    data = hightech_attr)
-xegoaltersimilarity(hightech, "age", data = hightech_attr)
+                    type = "categorical", correction = 0.5)
+xegoaltersimilarity(hightech, "age")
 }
 \seealso{
 \code{\link[=xhomophily]{xhomophily()}} for the whole-network measures, and

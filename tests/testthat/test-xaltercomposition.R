@@ -133,14 +133,14 @@ test_that("a single alter has a spread of zero, not missing, as UCINET has it", 
 # ---- type detection (G3) ------------------------------------------------------
 
 test_that("numeric codes are continuous, with a note", {
-  res <- xaltercomposition(campnet, camp92_attr$Gender)
+  res <- xaltercomposition(campnet, xattributes(camp92)$Gender)
   expect_equal(node_headings(res$nodes)[1], "Avg")
   expect_true(any(grepl("type = \"categorical\"", res$assumptions)))
 })
 
 test_that("an attribute can be named and looked up in data", {
-  a <- xaltercomposition(hightech, "Age", data = hightech_attr)
-  b <- xaltercomposition(hightech, hightech_attr$Age)
+  a <- xaltercomposition(hightech, "Age", data = xattributes(hightech))
+  b <- xaltercomposition(hightech, xattributes(hightech)$Age)
   expect_equal(a$nodes, b$nodes)
 })
 
@@ -152,7 +152,7 @@ test_that("bad input is refused", {
 })
 
 test_that("the 1e aliases set the type", {
-  g <- camp92_attr$Gender
+  g <- xattributes(camp92)$Gender
   expect_message(a <- xAlterCompositionCat(campnet, g), "1e name")
   expect_equal(node_headings(a$nodes)[2:3], c("f1", "f2"))
   expect_message(b <- xAlterCompositionCon(campnet, g), "1e name")
@@ -160,9 +160,9 @@ test_that("the 1e aliases set the type", {
 })
 
 test_that("the reports print", {
-  expect_snapshot(xaltercomposition(campnet, camp92_attr$Gender,
+  expect_snapshot(xaltercomposition(campnet, xattributes(camp92)$Gender,
                                     type = "categorical"))
-  expect_snapshot(xaltercomposition(hightech, "Age", data = hightech_attr))
+  expect_snapshot(xaltercomposition(hightech, "Age", data = xattributes(hightech)))
 })
 
 # ---- goldens --------------------------------------------------------------------
@@ -170,13 +170,13 @@ test_that("the reports print", {
 test_that("campnet by gender matches UCINET", {
   skip_if_no_golden("g8_egocomp_campnet_gender", "ego")
   g <- golden_matrix("g8_egocomp_campnet_gender", "ego")
-  res <- xaltercomposition(campnet, camp92_attr$Gender, type = "categorical")
+  res <- xaltercomposition(campnet, xattributes(camp92)$Gender, type = "categorical")
   expect_equal(unname(as.matrix(res$nodes)), unname(g), tolerance = 1e-5)
 })
 
 test_that("hightech advice by age matches UCINET", {
   skip_if_no_golden("g8_compcont_hightech_age", "ego")
   g <- golden_matrix("g8_compcont_hightech_age", "ego")
-  res <- xaltercomposition(hightech, "Age", data = hightech_attr)
+  res <- xaltercomposition(hightech, "Age", data = xattributes(hightech))
   expect_equal(unname(as.matrix(res$nodes)), unname(g), tolerance = 1e-5)
 })

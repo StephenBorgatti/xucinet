@@ -23,7 +23,9 @@ An \code{igraph}, \code{network} or \code{tbl_graph} object.
 }
 \description{
 The way out of xucinet and into the rest of the R network ecosystem. Node
-labels, directedness, edge values and 2-mode structure are carried across.
+labels, directedness, edge values and 2-mode structure are carried across,
+and so are the network's attributes (\code{\link[=xattributes]{xattributes()}}), as vertex attributes
+matched by node label, which is how ergm and igraph's routines find them.
 A multi-relation dataset has no single-graph equivalent, so pick one with
 \code{relation}; the first is used by default.
 }

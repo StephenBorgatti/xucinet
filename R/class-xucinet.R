@@ -188,8 +188,8 @@ xrelations <- function(net) {
 #' Node attributes carried by a dataset
 #'
 #' A network can carry a table of node attributes, a data frame keyed by node
-#' label (its row names). The shipped datasets that have an `_attr` table carry
-#' it (`xattributes(zachary)` is `zachary_attr`), a `.uci` or VNA file brings
+#' label (its row names). The shipped datasets carry theirs (`xattributes(zachary)`,
+#' and `zachary$club` takes one column), a `.uci` or VNA file brings
 #' its own, and [xmatch()] with `attach = TRUE` attaches one by label.
 #'
 #' Routines that take an attribute by name (`attribute = "club"`,
@@ -437,7 +437,9 @@ resolve_index <- function(idx, labels, what) {
 #' Convert a network to igraph, statnet or tidygraph form
 #'
 #' The way out of xucinet and into the rest of the R network ecosystem. Node
-#' labels, directedness, edge values and 2-mode structure are carried across.
+#' labels, directedness, edge values and 2-mode structure are carried across,
+#' and so are the network's attributes ([xattributes()]), as vertex attributes
+#' matched by node label, which is how ergm and igraph's routines find them.
 #' A multi-relation dataset has no single-graph equivalent, so pick one with
 #' `relation`; the first is used by default.
 #'
@@ -464,14 +466,30 @@ as_igraph <- function(net, relation = NULL) {
     } else {
       igraph::graph_from_incidence_matrix
     }
-    return(fn(m, weighted = if (is_valued(m)) TRUE else NULL))
+    g <- fn(m, weighted = if (is_valued(m)) TRUE else NULL)
+    return(with_vertex_attributes(g, net, igraph::V(g)$name, igraph::set_vertex_attr))
   }
-  igraph::graph_from_adjacency_matrix(
+  g <- igraph::graph_from_adjacency_matrix(
     m,
     mode = if (isTRUE(net$directed)) "directed" else "undirected",
     weighted = if (is_valued(m)) TRUE else NULL,
     diag = TRUE
   )
+  with_vertex_attributes(g, net, igraph::V(g)$name, igraph::set_vertex_attr)
+}
+
+# A5i (Steve, 5 Dec 2026): the attribute table goes across as vertex
+# attributes, matched by node label (ergm needs them on the network object).
+# `set` is igraph::set_vertex_attr or a wrapper of network::set.vertex.attribute.
+with_vertex_attributes <- function(g, net, labels, set) {
+  att <- net$attributes
+  if (is.null(att) || is.null(labels)) return(g)
+  rows <- match(labels, rownames(att))
+  for (nm in names(att)) {
+    if (nm %in% c("name", "vertex.names", "na", "type")) next   # the graph's own
+    g <- set(g, nm, value = att[[nm]][rows])
+  }
+  g
 }
 
 #' @rdname as_igraph
@@ -482,7 +500,7 @@ as_network <- function(net, relation = NULL) {
   m <- export_matrix(net, relation, "network")
   valued <- is_valued(m)
   twomode <- net$mode == "2-mode"
-  network::network(
+  nw <- network::network(
     m,
     directed  = if (twomode) FALSE else isTRUE(net$directed),
     bipartite = if (twomode) nrow(m) else FALSE,
@@ -490,6 +508,11 @@ as_network <- function(net, relation = NULL) {
     ignore.eval = !valued,
     names.eval  = if (valued) "weight" else NULL
   )
+  labels <- if (twomode) c(rownames(m), colnames(m)) else rownames(m)
+  with_vertex_attributes(nw, net, labels, function(g, nm, value) {
+    network::set.vertex.attribute(g, nm, value)
+    g
+  })
 }
 
 #' @rdname as_igraph

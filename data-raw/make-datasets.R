@@ -146,6 +146,7 @@ source("data-raw/attr-names.R")
 if (exists("only")) manifest <- manifest[manifest$name %in% only, ]
 
 dir.create("data", showWarnings = FALSE)
+dir.create("data-raw/attributes", showWarnings = FALSE)
 built <- character(0)
 for (i in seq_len(nrow(manifest))) {
   nm <- manifest$name[i]
@@ -164,7 +165,10 @@ for (i in seq_len(nrow(manifest))) {
   if (manifest$kind[i] == "attr") value <- lowercase_attributes(value, nm)
   if (!is.null(dataset_notes[[nm]])) xnotes(value) <- dataset_notes[[nm]]
   assign(nm, value)
-  save(list = nm, file = file.path("data", paste0(nm, ".rda")),
+  # Attribute tables are sources, not exported (A5, Steve 5 Dec 2026): they go
+  # to data-raw/attributes/, and attach-attributes.R puts them on the networks.
+  save(list = nm, file = file.path(if (manifest$kind[i] == "attr") "data-raw/attributes" else "data",
+                                   paste0(nm, ".rda")),
        compress = "xz", version = 2)
   built <- c(built, nm)
   cat(sprintf("%-22s <- %-40s %s\n", nm, basename(path),

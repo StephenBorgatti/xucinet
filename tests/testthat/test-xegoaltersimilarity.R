@@ -66,13 +66,13 @@ test_that("an ego with a missing value is skipped", {
 test_that("EI and H agree with xhomophily's definitions node by node", {
   # xhomophily's E-I index over a single ego's row is (b - a)/(a + b), the same
   # quantity.
-  nd <- xegoaltersimilarity(campnet, camp92_attr$Gender, type = "categorical")$nodes
+  nd <- xegoaltersimilarity(campnet, xattributes(camp92)$Gender, type = "categorical")$nodes
   expect_equal(nd$EI, (nd$fOutGroup - nd$fInGroup) / (nd$fOutGroup + nd$fInGroup))
   expect_equal(nd$H, nd$fInGroup / (nd$fInGroup + nd$fOutGroup))
 })
 
 test_that("the report prints", {
-  expect_snapshot(xegoaltersimilarity(campnet, camp92_attr$Gender,
+  expect_snapshot(xegoaltersimilarity(campnet, xattributes(camp92)$Gender,
                                       type = "categorical"))
 })
 
@@ -81,10 +81,10 @@ test_that("correction adds a constant to each cell for Q and the odds ratio only
   # d = 2, so Q is 1 uncorrected and (4.5 * 2.5 - 14.5 * 0.5) / (4.5 * 2.5 +
   # 14.5 * 0.5) = 4 / 18.5 with 0.5 added to each cell.
   raw <- xegoaltersimilarity(hightech, "Department", relation = "Friendship",
-                             type = "categorical", data = hightech_attr)$nodes
+                             type = "categorical", data = xattributes(hightech))$nodes
   cor <- xegoaltersimilarity(hightech, "Department", relation = "Friendship",
                              type = "categorical", correction = 0.5,
-                             data = hightech_attr)$nodes
+                             data = xattributes(hightech))$nodes
   expect_equal(raw["A17", "Yules Q"], 1)
   expect_true(is.na(raw["A17", "Odds_Ratio"]))
   expect_equal(cor["A17", "Yules Q"], 4 / 18.5, tolerance = tol)
@@ -155,7 +155,7 @@ test_that("bad methods are refused", {
 })
 
 test_that("the 1e aliases set the type", {
-  g <- camp92_attr$Gender
+  g <- xattributes(camp92)$Gender
   expect_message(a <- xEgoAlterSimilarityCat(campnet, g), "1e name")
   expect_equal(node_headings(a$nodes)[1], "H")
   expect_message(b <- xEgoAlterSimilarityCon(campnet, g), "1e name")
@@ -163,7 +163,7 @@ test_that("the 1e aliases set the type", {
 })
 
 test_that("the report prints", {
-  expect_snapshot(xegoaltersimilarity(hightech, "Age", data = hightech_attr))
+  expect_snapshot(xegoaltersimilarity(hightech, "Age", data = xattributes(hightech)))
 })
 
 # ---- goldens --------------------------------------------------------------------
@@ -171,14 +171,14 @@ test_that("the report prints", {
 test_that("campnet by gender matches UCINET's categohom", {
   skip_if_no_golden("g8_egohom_campnet_gender", "ego")
   g <- golden_matrix("g8_egohom_campnet_gender", "ego")
-  res <- xegoaltersimilarity(campnet, camp92_attr$Gender, type = "categorical")
+  res <- xegoaltersimilarity(campnet, xattributes(camp92)$Gender, type = "categorical")
   expect_equal(unname(as.matrix(res$nodes)), unname(g), tolerance = 1e-5)
 })
 
 test_that("hightech advice by age matches UCINET", {
   skip_if_no_golden("g8_egohomcont_hightech_age", "ego")
   g <- golden_matrix("g8_egohomcont_hightech_age", "ego")
-  res <- xegoaltersimilarity(hightech, "Age", data = hightech_attr,
+  res <- xegoaltersimilarity(hightech, "Age", data = xattributes(hightech),
                              method = c("zegers", "minovermax", "absdiff",
                                         "sqdiff", "product", "negabsdiff"))
   expect_equal(unname(as.matrix(res$nodes)), unname(g), tolerance = 1e-5)

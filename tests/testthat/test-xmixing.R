@@ -12,7 +12,7 @@ four <- function() {
 }
 grp <- function() c(a = 1, b = 1, c = 2, d = 2)
 
-gender <- function() camp92_attr$Gender
+gender <- function() xattributes(camp92)$Gender
 
 test_that("ten tables, the same ten every time (Steve, 23 and 27 Sep)", {
   want <- c("Observed", "Expected (density)", "Expected (configuration)",
@@ -117,7 +117,7 @@ test_that("2-mode data are refused", {
 })
 
 test_that("the report prints", {
-  expect_snapshot(xmixing(campnet, camp92_attr$Gender))
+  expect_snapshot(xmixing(campnet, xattributes(camp92)$Gender))
 })
 
 # ---- goldens --------------------------------------------------------------------

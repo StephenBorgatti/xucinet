@@ -101,16 +101,12 @@ test_that("data frames stay data frames", {
   expect_s3_class(m[[2]], "data.frame")
 })
 
-test_that("attach returns the network carrying the attributes", {
-  n <- suppressMessages(xmatch(netA(), attrD(), attach = TRUE))
+test_that("attach is gone; xaddattributes() puts the table on the network (A5e)", {
+  expect_error(xmatch(netA(), attrD(), attach = TRUE), "xaddattributes")
+  n <- suppressMessages(xaddattributes(netA(), attrD()))
   expect_s3_class(n, "xucinet")
-  expect_equal(rownames(xattributes(n)), c("x", "y", "z"))
+  expect_equal(rownames(xattributes(n)), rownames(as.matrix(netA())))
   expect_equal(xattributes(n)["y", "g"], 10)
-})
-
-test_that("attach needs exactly one network and one table", {
-  expect_error(suppressMessages(xmatch(netA(), netB(), attach = TRUE)),
-               "one network and one attribute table")
 })
 
 test_that("more than two datasets line up at once", {

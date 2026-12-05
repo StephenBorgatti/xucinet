@@ -23,17 +23,25 @@ Three months of interaction among a troop of monkeys observed in the wild by
 Linda Wolfe as they sported by a river in Ocala, Florida.
 }
 \details{
-It carries \link{wolfe_primates_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  7.2.1, 7.2.2 (ASNR).
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{wolfe_primates$age}
+takes one column): a data frame, 20 rows keyed by animal id, 3 columns:
+\describe{
+\item{age}{age in years}
+\item{sex}{1 = male, 2 = female}
+\item{rank}{rank in the troop, 1 being highest}
+}
+}
+
 \examples{
 xrelations(wolfe_primates)
-}
-\seealso{
-\link{wolfe_primates_attr}
 }
 \keyword{datasets}

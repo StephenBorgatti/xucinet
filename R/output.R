@@ -510,8 +510,8 @@ summary.xucinet_output <- function(object, ...) {
 #' pages of the routines name the columns by those headings. `$`, `[[` and
 #' `[` find a column by its name in any case or by its heading, so
 #' `cent$nodes$Degree` and `cent$nodes[["2StepReach"]]` work too. The same
-#' holds for the shipped `<dataset>_attr` tables: `zachary_attr$club`, or
-#' `zachary_attr$Club`.
+#' holds for the attribute tables networks carry: `xattributes(zachary)$Club`,
+#' or `zachary$Club` (see [xattributes()]).
 #'
 #' @param x A report (`xucinet_output`).
 #' @param name A part of the report or a column of its node table.

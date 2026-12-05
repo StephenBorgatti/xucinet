@@ -43,15 +43,32 @@ v. Casey, 1996) Scalia's 0.5 and Souter's 1 had been swapped; in E116
 States v. Armstrong, 1996) Breyer is 1, not 0.5; in E336 (Virginia v.
 Black, 2003) Kennedy and Ginsburg are 0.5, not 1. The cells holding 0.5
 went from 32 to 34, "Ginsberg" became "Ginsburg", and the derived
-attributes in \link{supremecourt_cases_attr} and \link{supremecourt_judges_attr}
-were recomputed. The dataset carries this as a note; see \code{\link[=xnotes]{xnotes()}}.
+attributes (see the Attributes section) were recomputed. The dataset carries this as a note; see \code{\link[=xnotes]{xnotes()}}.
 }
+\section{Attributes}{
+
+The network carries one attribute table for both modes (see
+\code{\link[=xattributes]{xattributes()}}): the cases (the rows), then the justices (the columns),
+with a \code{mode} column saying which, and each variable \code{NA} for the mode
+that lacks it.
+
+Cases: A data frame, 376 rows keyed by case id, 2 columns:
+\describe{
+\item{year}{year the case was decided}
+\item{majoritysize}{number of justices in the majority: the row sum of
+\link{supremecourt}, so a 0.5 counts as half}
+}
+
+Justices: A data frame, 9 rows keyed by justice name, 11 columns:
+\code{timesmajority}, the number of cases in which the justice was in the
+majority (the column sum of \link{supremecourt}, so a 0.5 counts as half),
+then \code{timesmajority1995} to \code{timesmajority2004} giving the same count
+within each year.
+}
+
 \examples{
 dim(supremecourt)
 sum(is.na(as.matrix(supremecourt)))
 xnotes(supremecourt)
-}
-\seealso{
-\link{supremecourt_cases_attr}, \link{supremecourt_judges_attr}
 }
 \keyword{datasets}

@@ -20,12 +20,12 @@ the running example through much of the book. A tie means the respondent
 placed that person among those they interacted with most.
 }
 \details{
-There is no \code{campnet_attr}. These are the same 18 participants as \link{camp92},
-so their attributes are in \link{camp92_attr}, whose row names line up with this
+These are the same 18 participants as \link{camp92}, whose attributes it
+carries, and whose row names line up with this
 network's node for node.
 
-It carries \link{camp92_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries the attributes of \link{camp92} (see \code{\link[=xattributes]{xattributes()}}), so a routine
+can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  5.2.3.
@@ -35,6 +35,6 @@ a routine can take one by name without \verb{data =}.
 xdensity(campnet)
 }
 \seealso{
-\link{camp92}, \link{camp92_attr}
+\link{camp92}
 }
 \keyword{datasets}

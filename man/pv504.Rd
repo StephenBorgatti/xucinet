@@ -20,17 +20,29 @@ applied research institute worked on projects together. Derived from a
 960-by-3154 person-by-project matrix by the sum-of-minimums method.
 }
 \details{
-It carries \link{pv504_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  7.2.3, 7.3.2, 7.4.1, 7.5.1-7.5.3, 7.6 (practices 7.3, 7.4, 7.6, 7.7).
+}
+
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{pv504$column}
+takes one column): a data frame, 504 rows keyed by scientist id, 35 columns of
+personnel and project variables, including \code{years} (years employed), \code{sex}
+(1 = female, 2 = male), \code{deptid} (functional department, reflecting
+discipline), the \code{disc1}-\code{disc3} discipline codes, and the
+percentage-of-time columns ending \code{perc}. UCINET's file also holds
+precomputed centralities; they are left out, so compute them with
+\code{\link[=xcentrality]{xcentrality()}}.
 }
 
 \examples{
 dim(pv504)
 }
 \seealso{
-\link{pv504_attr}, \link{pv960}
+\link{pv960}
 }
 \keyword{datasets}

@@ -9,15 +9,21 @@
 #'   or the name without extension.
 #' @param filetype One of `"ucinet"` (`.##h`/`.##d`), `"uci"` (JSON), `"dl"`,
 #'   `"csv"`, `"xlsx"`, `"vna"`; `NULL` detects from the extension.
-#' @param layout One of `"matrix"`, `"edgelist"`, `"nodelist"`; `NULL` detects
-#'   from the shape of the data (only relevant for csv/xlsx).
+#' @param layout One of `"matrix"`, `"edgelist"`, `"nodelist"`, `"attributes"`;
+#'   `NULL` detects from the shape of the data (only relevant for csv/xlsx). A
+#'   nodes-by-variables table is read as `"attributes"` when a column holds
+#'   text, when it has one column, or when its values are not all 0/1 and
+#'   fewer than half are zero; otherwise a table whose column labels are not
+#'   its row labels is a 2-mode network. A message says which was chosen.
 #' @param sheet Sheet name or number for `.xlsx` files.
 #' @param labels Logical; does the first row/column hold node labels? (csv/xlsx)
 #' @param directed,mode,title Passed to [as_xucinet()].
 #' @param duplicates For an edge list, what to do when the same pair is listed
 #'   more than once. See [xfromedgelist()]; `"sum"` by default.
 #' @param ... Reserved.
-#' @return An `xucinet` object.
+#' @return An `xucinet` object; for an attribute table, a data frame keyed by
+#'   node label (text columns stay text), to give to [xaddattributes()] or as
+#'   `data =`.
 #' @section Shipped datasets:
 #' If `file` names no file on disk but does name one of the datasets the package
 #' ships, that dataset is used. So `xdensity("campnet")` works the way the
@@ -56,8 +62,20 @@ xread <- function(file, filetype = NULL, layout = NULL, sheet = 1, labels = TRUE
     xlsx = read_xlsx_grid(file, sheet)
   )
   has_header <- if (is.null(labels) || isTRUE(labels)) detect_header(g) else FALSE
-  if (is.null(layout)) layout <- detect_layout_grid(g, has_header)
-  layout <- match.arg(tolower(layout), c("matrix", "edgelist", "nodelist"))
+  if (is.null(layout)) {
+    layout <- detect_layout_grid(g, has_header)
+    if (layout == "matrix" && is_attribute_grid(g, has_header)) {
+      layout <- "attributes"
+      message("Read as an attribute table: ", nrow(g) - 1L, " nodes by ", ncol(g) - 1L,
+              if (ncol(g) == 2L) " variable" else " variables",
+              ". layout = \"matrix\" reads it as a 2-mode network.")
+    } else if (layout == "matrix" && has_header &&
+               !length(intersect(g[-1, 1], g[1, -1])) && ncol(g) > 2L) {
+      message("Read as a 2-mode network. layout = \"attributes\" reads it as an attribute table.")
+    }
+  }
+  layout <- match.arg(tolower(layout), c("matrix", "edgelist", "nodelist", "attributes"))
+  if (layout == "attributes") return(grid_to_attributes(g, has_header))
   switch(layout,
     matrix   = as_xucinet(grid_to_matrix(g, has_header), directed = directed,
                           mode = mode, title = title),
@@ -307,16 +325,46 @@ xfromnodelist <- function(df, ego = 1, directed = TRUE, mode = NULL, title = NUL
   new_xucinet(m, mode = "1-mode", directed = directed, title = title)
 }
 
-#' Save a network to a file
+#' Save a network, or a table of attributes, to a file
 #'
-#' @param net A network (any accepted form).
+#' Networks and attribute tables can each be saved on their own.
+#'
+#' * A network goes to any of the formats. A `.##h` (UCINET) or `.csv` file
+#'   holds the network alone; when the network carries attributes, a message
+#'   says how to save them too. A `.uci` or `.vna` file holds both, unless
+#'   `attributes = FALSE`.
+#' * A data frame of attributes keyed by node label (such as
+#'   `xattributes(net)`), or a node-level result (its node table), is saved as
+#'   an attribute table: `.##h` as a UCINET attribute dataset (nodes by
+#'   variables, numbers only, so a text column is coded 1, 2, ... with a
+#'   message saying how), `.csv` as a table.
+#'
+#' @param net A network (any accepted form), a data frame of attributes, or a
+#'   node-level result.
 #' @param file Output path. The extension sets the file type unless `filetype`
-#'   is given; `.uci` is the default.
+#'   is given; `.uci` is the default for a network, `.csv` for a table.
 #' @param filetype One of `"uci"`, `"ucinet"`, `"dl"`, `"csv"`, `"xlsx"`, `"vna"`.
+#' @param attributes For `.uci` and `.vna`: save the network's attributes with
+#'   it (the default) or not.
 #' @param ... Reserved.
 #' @return `file`, invisibly.
+#' @examples
+#' f <- tempfile(fileext = ".##h")
+#' xsave(xattributes(eies), f)            # the attributes on their own
+#' head(xread(f))
 #' @export
-xsave <- function(net, file, filetype = NULL, ...) {
+xsave <- function(net, file, filetype = NULL, attributes = TRUE, ...) {
+  table <- if (inherits(net, "xucinet_output")) {
+    tbl <- .subset2(net, "nodes")
+    if (!is.data.frame(tbl)) {
+      stop("this result has no node table to save; save its parts with write.csv().", call. = FALSE)
+    }
+    class(tbl) <- "data.frame"            # keeps the row names (node labels)
+    if ("node" %in% names(tbl)) { rownames(tbl) <- tbl$node; tbl$node <- NULL }
+    tbl
+  } else if (is.data.frame(net)) net else NULL
+  if (!is.null(table)) return(invisible(save_attribute_table(table, file, filetype,
+                                                              deparse1(substitute(net)))))
   net <- as_xucinet(net)
   if (is.null(filetype)) {
     if (is_ucinet_path(file)) {
@@ -328,6 +376,14 @@ xsave <- function(net, file, filetype = NULL, ...) {
     }
   }
   filetype <- match.arg(tolower(filetype), c("uci", "ucinet", "dl", "csv", "xlsx", "vna"))
+  if (isFALSE(attributes)) net$attributes <- NULL
+  if (!is.null(net$attributes) && filetype %in% c("ucinet", "csv", "dl")) {
+    stem <- sub("([.]##[hHdD]|[.][A-Za-z]+)$", "", file)
+    ext <- if (filetype == "ucinet") ".##h" else ".csv"
+    message("The network carries attributes, which a ", if (filetype == "ucinet") "##h" else filetype,
+            " file of the network has no room for. Save them with xsave(xattributes(",
+            deparse1(substitute(net)), "), \"", basename(stem), "_attr", ext, "\").")
+  }
   switch(filetype,
     csv    = utils::write.csv(as.matrix(net), file),
     uci    = return(invisible(xsaveuci(net, file, ...))),
@@ -337,4 +393,44 @@ xsave <- function(net, file, filetype = NULL, ...) {
     stop("xsave() for filetype '", filetype, "' is not implemented yet (Phase 0).", call. = FALSE)
   )
   invisible(file)
+}
+
+# An attribute table to file (A5h; the bug of 5 Dec 2026, #68: a data frame
+# used to go through as_xucinet() and be written as an edge list). .##h is a
+# UCINET attribute dataset - a rectangular matrix, nodes by variables - so text
+# columns are coded as UCINET codes them; .csv is the table as it is.
+save_attribute_table <- function(tbl, file, filetype, what) {
+  if (is.null(filetype)) {
+    filetype <- if (is_ucinet_path(file)) "ucinet" else {
+      ext <- tolower(tools::file_ext(file))
+      if (ext == "") { file <- paste0(file, ".csv"); "csv" } else detect_filetype(file)
+    }
+  }
+  filetype <- match.arg(tolower(filetype), c("uci", "ucinet", "dl", "csv", "xlsx", "vna"))
+  if (!filetype %in% c("ucinet", "csv")) {
+    stop("an attribute table is saved as a UCINET dataset (.##h) or a .csv file; ",
+         "to save it with its network, attach it (xaddattributes()) and save the network as .uci or .vna.",
+         call. = FALSE)
+  }
+  tbl <- as.data.frame(tbl, check.names = FALSE, optional = TRUE)
+  if (filetype == "csv") {
+    utils::write.csv(tbl, file)
+    return(file)
+  }
+  m <- matrix(NA_real_, nrow(tbl), ncol(tbl), dimnames = list(rownames(tbl), names(tbl)))
+  for (j in seq_along(tbl)) {
+    col <- tbl[[j]]
+    if (is.factor(col)) col <- as.character(col)
+    if (is.logical(col)) col <- as.numeric(col)
+    if (is.character(col)) {
+      lv <- sort(unique(col[!is.na(col)]))
+      message("Column ", names(tbl)[j], " is text; coded ",
+              paste(sprintf("%s=%d", lv, seq_along(lv)), collapse = ", "), ".")
+      col <- match(col, lv)
+    }
+    m[, j] <- as.numeric(col)
+  }
+  title <- sub("[.]##[hH]$", "", basename(file))
+  xsaveucinet(as_xucinet(m, mode = "2-mode", title = title), file)
+  file
 }

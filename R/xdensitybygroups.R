@@ -46,8 +46,7 @@
 #' @seealso [xmixing()] for observed and expected mixing, [xcombinenodes()],
 #'   and [xhomophily()].
 #' @examples
-#' gender <- camp92_attr$gender
-#' names(gender) <- rownames(camp92_attr)
+#' gender <- campnet$gender      # named by node label
 #' xdensitybygroups(campnet, gender)
 #' @export
 xdensitybygroups <- function(net, attribute, relation = NULL, directed = NULL, data = NULL) {

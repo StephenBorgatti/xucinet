@@ -1,7 +1,7 @@
 # the reports print
 
     Code
-      xaltercomposition(campnet, camp92_attr$Gender, type = "categorical")
+      xaltercomposition(campnet, xattributes(camp92)$Gender, type = "categorical")
     Output
       EGONET COMPOSITION
       --------------------------------------------------------------------------------
@@ -53,7 +53,7 @@
 ---
 
     Code
-      xaltercomposition(hightech, "Age", data = hightech_attr)
+      xaltercomposition(hightech, "Age", data = xattributes(hightech))
     Output
       EGONET COMPOSITION: CONTINUOUS ATTRIBUTES
       --------------------------------------------------------------------------------

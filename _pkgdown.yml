@@ -66,6 +66,8 @@ reference:
   - xfromnodelist
   - xrelations
   - xattributes
+  - xaddattributes
+  - "`$.xucinet`"
   - xnotes
   - "`[.xucinet`"
 

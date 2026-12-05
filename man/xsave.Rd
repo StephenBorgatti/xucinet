@@ -2,17 +2,21 @@
 % Please edit documentation in R/io.R
 \name{xsave}
 \alias{xsave}
-\title{Save a network to a file}
+\title{Save a network, or a table of attributes, to a file}
 \usage{
-xsave(net, file, filetype = NULL, ...)
+xsave(net, file, filetype = NULL, attributes = TRUE, ...)
 }
 \arguments{
-\item{net}{A network (any accepted form).}
+\item{net}{A network (any accepted form), a data frame of attributes, or a
+node-level result.}
 
 \item{file}{Output path. The extension sets the file type unless \code{filetype}
-is given; \code{.uci} is the default.}
+is given; \code{.uci} is the default for a network, \code{.csv} for a table.}
 
 \item{filetype}{One of \code{"uci"}, \code{"ucinet"}, \code{"dl"}, \code{"csv"}, \code{"xlsx"}, \code{"vna"}.}
+
+\item{attributes}{For \code{.uci} and \code{.vna}: save the network's attributes with
+it (the default) or not.}
 
 \item{...}{Reserved.}
 }
@@ -20,5 +24,23 @@ is given; \code{.uci} is the default.}
 \code{file}, invisibly.
 }
 \description{
-Save a network to a file
+Networks and attribute tables can each be saved on their own.
+}
+\details{
+\itemize{
+\item A network goes to any of the formats. A \code{.##h} (UCINET) or \code{.csv} file
+holds the network alone; when the network carries attributes, a message
+says how to save them too. A \code{.uci} or \code{.vna} file holds both, unless
+\code{attributes = FALSE}.
+\item A data frame of attributes keyed by node label (such as
+\code{xattributes(net)}), or a node-level result (its node table), is saved as
+an attribute table: \code{.##h} as a UCINET attribute dataset (nodes by
+variables, numbers only, so a text column is coded 1, 2, ... with a
+message saying how), \code{.csv} as a table.
+}
+}
+\examples{
+f <- tempfile(fileext = ".##h")
+xsave(xattributes(eies), f)            # the attributes on their own
+head(xread(f))
 }

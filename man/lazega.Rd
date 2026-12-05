@@ -29,13 +29,25 @@ standard testbed for exponential random graph models, because the three
 relations and the rich attribute set let you ask what predicts a tie.
 }
 \details{
-It carries \link{lazega_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{lazega$status}
+takes one column): a data frame, 71 rows keyed by attorney id, 7 columns:
+\describe{
+\item{status}{1 = partner, 2 = associate}
+\item{gender}{1 = male, 2 = female}
+\item{office}{1 = Boston, 2 = Hartford, 3 = Providence}
+\item{tenure}{years with the firm}
+\item{age}{age in years}
+\item{practice}{1 = litigation, 2 = corporate}
+\item{lawschool}{law school attended, as a code}
+}
+}
+
 \examples{
 xrelations(lazega)
-}
-\seealso{
-\link{lazega_attr}
 }
 \keyword{datasets}

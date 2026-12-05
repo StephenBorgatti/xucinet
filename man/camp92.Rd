@@ -26,17 +26,24 @@ much interaction they had, so 1 is the person interacted with most.
 Collected at the end of the second and third weeks.
 }
 \details{
-It carries \link{camp92_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  2.3, 2.4, 5.5.7, 11.10, 12.10, 14.7 (practices 5.7, 7.7).
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{camp92$gender}
+takes one column): a data frame, 18 rows keyed by participant name, 2 columns:
+\describe{
+\item{gender}{1 = female, 2 = male}
+\item{role}{1 = participant, 2 = instructor}
+}
+}
+
 \examples{
 xdensity(camp92)
-}
-\seealso{
-\link{camp92_attr}
 }
 \keyword{datasets}

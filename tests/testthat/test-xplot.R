@@ -40,7 +40,7 @@ test_that("mds copes with an isolate: unreachable pairs are max + 1", {
 })
 
 test_that("groups puts each category together", {
-  dept <- hightech_attr$Department
+  dept <- xattributes(hightech)$Department
   xy <- xlayout(hightech, layout = "groups", attribute = dept)
   d <- as.matrix(stats::dist(xy))
   same <- outer(dept, dept, "==")
@@ -50,8 +50,8 @@ test_that("groups puts each category together", {
 })
 
 test_that("an attribute can be named, and looked up in data", {
-  a <- xlayout(hightech, layout = "groups", attribute = "Department", data = hightech_attr)
-  b <- xlayout(hightech, layout = "groups", attribute = hightech_attr$Department)
+  a <- xlayout(hightech, layout = "groups", attribute = "Department", data = xattributes(hightech))
+  b <- xlayout(hightech, layout = "groups", attribute = xattributes(hightech)$Department)
   expect_equal(a, b)
 })
 
@@ -106,9 +106,9 @@ test_that("node attributes come from names, data, vectors or results", {
   deg <- xdegree(campnet)
   v <- node_values(deg, as_xucinet(campnet), NULL, labs, "", "nodesize")
   expect_equal(unname(v), deg$nodes[[1]])
-  lev <- node_values("Level", as_xucinet(hightech), hightech_attr,
+  lev <- node_values("Level", as_xucinet(hightech), xattributes(hightech),
                      rownames(as.matrix(hightech)), "", "nodecolor")
-  expect_equal(unname(lev), hightech_attr$Level)
+  expect_equal(unname(lev), xattributes(hightech)$Level)
   # Named values are put back in node order, whatever order they came in.
   shuffled <- stats::setNames(seq_along(labs), labs)[rev(seq_along(labs))]
   expect_equal(unname(node_values(shuffled, NULL, NULL, labs, "", "x")),
@@ -143,19 +143,19 @@ test_that("categories and sizes follow the documented rules", {
 
 test_that("every argument draws without error", {
   expect_silent(draw(hightech, relation = "Friendship", nodesize = "Tenure",
-                     nodecolor = "Level", nodeshape = "Level", data = hightech_attr,
+                     nodecolor = "Level", nodeshape = "Level", data = xattributes(hightech),
                      main = "friendship"))
   expect_silent(draw(padgett, relation = c("Marriage", "Business"),
                      edgecolor = c("darkgreen", "blue", "black"),
                      edgestyle = c("solid", "dashed")))
   expect_silent(draw(padgett, relation = "Marriage", labelsize = "Wealth",
-                     nodesize = "NoPriors", data = padgett_attr, nodecolor = "white",
+                     nodesize = "NoPriors", data = xattributes(padgett), nodecolor = "white",
                      nodeshape = "square"))
   expect_silent(draw(newfrat, relation = 1, cutoff = NULL, arrowsize = TRUE,
                      label = FALSE))
   expect_silent(draw(davis))
   expect_silent(draw(wolfe_primates, relation = "JointPresence", cutoff = 5,
-                     layout = wolfe_primates_attr[, c("Age", "Rank")]))
+                     layout = xattributes(wolfe_primates)[, c("Age", "Rank")]))
   expect_silent(draw(campnet, nodecolor = xbetweenness(campnet), arrows = FALSE,
                      edgewidth = 2, legend = FALSE))
 })
@@ -227,7 +227,7 @@ test_that("palette = \"grey\" gives grey fills, lightest first", {
   expect_true(all(rgb[1, ] == rgb[2, ] & rgb[2, ] == rgb[3, ]))   # no colour
   expect_true(all(diff(rgb[1, ]) < 0))                              # light to dark
   expect_silent(draw(hightech, relation = "Friendship", nodecolor = "Level",
-                     nodeshape = "Level", data = hightech_attr, palette = "grey"))
+                     nodeshape = "Level", data = xattributes(hightech), palette = "grey"))
 })
 
 test_that("shapes go circle, square, triangle, diamond, down-triangle", {
@@ -306,8 +306,8 @@ test_that("auto label placement moves a label off an edge", {
 test_that("2-mode attributes can come one table per mode (#59)", {
   pdf(NULL); on.exit(grDevices::dev.off())
   net <- supremecourt
-  ca <- supremecourt_cases_attr
-  ja <- supremecourt_judges_attr
+  ca <- sc_cases_attr()
+  ja <- sc_judges_attr()
   g <- plot_graph(as_xucinet(net), NULL)
   labs <- g$labels
   # A case variable from the cases' table: the judges are missing.
@@ -329,20 +329,20 @@ test_that("2-mode attributes can come one table per mode (#59)", {
 test_that("node values are matched by label, never silently by position (#59)", {
   labs <- rownames(as.matrix(zachary))
   # Some nodes missing: a warning that names them.
-  part <- zachary_attr[-(1:2), , drop = FALSE]
+  part <- xattributes(zachary)[-(1:2), , drop = FALSE]
   expect_warning(v <- node_values("Club", zachary, part, labs, "", "nodecolor"),
                  "2 nodes have no value.*A01, A02")
   expect_true(all(is.na(v[1:2])))
   # Labels that match no node: an error, not a positional match.
-  bad <- zachary_attr
+  bad <- xattributes(zachary)
   rownames(bad) <- paste0("x", 1:34)
   expect_error(node_values("Club", zachary, bad, labs, "", "nodecolor"),
                "none of its labels")
   # Automatic row names are positions.
-  pos <- zachary_attr
+  pos <- xattributes(zachary)
   rownames(pos) <- NULL
   expect_equal(unname(node_values("Club", zachary, pos, labs, "", "nodecolor")),
-               zachary_attr$Club)
+               xattributes(zachary)$Club)
 })
 
 test_that("legendtitle replaces the variable name in the legend", {

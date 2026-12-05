@@ -48,8 +48,7 @@ there, it is only cell \verb{(i,i)} that goes. Missing cells take no part in the
 summary.
 }
 \examples{
-gender <- camp92_attr$gender
-names(gender) <- rownames(camp92_attr)
+gender <- campnet$gender      # named by node label
 as.matrix(xcombinenodes(campnet, gender))
 as.matrix(xcombinenodes(campnet, gender, method = "sum"))
 }

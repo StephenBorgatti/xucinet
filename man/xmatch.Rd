@@ -12,7 +12,7 @@ xmatch(
   by = "rownames",
   sort = c("first", "alphabetical", "numerical"),
   fill = 0,
-  attach = FALSE
+  attach = NULL
 )
 }
 \arguments{
@@ -37,10 +37,9 @@ sets do not change (\code{nodes} and \code{sort} are not used).}
 \item{fill}{What to put in a network cell for a node the network did not
 have. \code{0}, as UCINET allocates; \code{NA} gives Time Stack's behaviour.}
 
-\item{attach}{Return the network with the attribute table attached as
-its \verb{$attributes} (see \code{\link[=xattributes]{xattributes()}}), instead of the list. For a call
-of one network and one data frame, or of one 2-mode network with \code{rows}
-and \code{cols}.}
+\item{attach}{No longer used: a network carries its attributes, and
+\code{\link[=xaddattributes]{xaddattributes()}} adds a table to them. Giving it is an error that says
+so.}
 }
 \value{
 A named list, in argument order, of the datasets on the common node
@@ -79,14 +78,14 @@ b <- matrix(2, 3, 3, dimnames = list(c("y","z","w"), c("y","z","w")))
 m <- xmatch(a, b, nodes = "union")
 as.matrix(m[[1]])
 
-# Attach an attribute table to a network, by node label
-net <- xmatch(campnet, camp92_attr, attach = TRUE)
-head(xattributes(net))
+# Line a network and a table of attributes up on the same nodes
+m <- xmatch(campnet, xattributes(camp92))
+head(m[[2]])
 
-# A 2-mode network: one table per mode
-sc <- xmatch(supremecourt, rows = supremecourt_cases_attr,
-             cols = supremecourt_judges_attr, attach = TRUE)
-tail(xattributes(sc)[, 1:4])
+# A 2-mode network: a table for each mode, matched to its own nodes
+w <- data.frame(group = rep(1:2, 9), row.names = rownames(as.matrix(davis)))
+m <- xmatch(davis, rows = w)
+head(m$rows)
 }
 \seealso{
 \code{\link[=xjoin]{xjoin()}} to stack the result into one multi-relation dataset,

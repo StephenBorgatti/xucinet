@@ -68,7 +68,7 @@ blockmodel_methods <- c(average = "Average", count = "Count > 0",
 #'   autocorrelation and the cutoff per relation.
 #' @seealso [xcombinenodes()], [xdensitybygroups()], [xstructuralequivalence()].
 #' @examples
-#' xblockmodel(campnet, camp92_attr$gender)
+#' xblockmodel(campnet, campnet$gender)
 #' @export
 xblockmodel <- function(net, partition, relations = NULL,
                         method = c("average", "count", "maximum", "minimum",

@@ -1,7 +1,7 @@
 # the report prints
 
     Code
-      xegoaltersimilarity(campnet, camp92_attr$Gender, type = "categorical")
+      xegoaltersimilarity(campnet, xattributes(camp92)$Gender, type = "categorical")
     Output
       EGONET ALTER-EGO SIMILARITY (E.G., HOMOPHILY) FOR CATEGORICAL ATTRIBUTES
       --------------------------------------------------------------------------------
@@ -44,7 +44,7 @@
 ---
 
     Code
-      xegoaltersimilarity(hightech, "Age", data = hightech_attr)
+      xegoaltersimilarity(hightech, "Age", data = xattributes(hightech))
     Output
       EGONET ALTER-EGO SIMILARITY (E.G., HOMOPHILY)
       --------------------------------------------------------------------------------

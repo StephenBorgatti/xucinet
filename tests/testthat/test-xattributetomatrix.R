@@ -146,10 +146,10 @@ test_that("data = wins over the network's own attributes (#58)", {
   expect_error(resolve_attribute("Nope", net, d, ""),
                "In data: Club, Extra\n  On the network: Club, Age")
   # A routine that uses the lookup.
-  h <- xhomophily(zachary, attribute = "Club", data = zachary_attr)
+  h <- xhomophily(zachary, attribute = "Club", data = xattributes(zachary))
   z <- zachary
   z$attributes <- data.frame(Club = rep(1, 34), row.names = labs)
-  expect_equal(xhomophily(z, attribute = "Club", data = zachary_attr)$summary,
+  expect_equal(xhomophily(z, attribute = "Club", data = xattributes(zachary))$summary,
                h$summary)
 })
 
@@ -187,8 +187,8 @@ test_that("the result is a 1-mode dataset", {
 test_that("attribute to matrix matches UCINET", {
   skip_if_no_golden("g5_attr_camp92_same", "transform")
   skip_if_no_golden("g5_attr_camp92_absdiff", "transform")
-  g <- camp92_attr$Gender
-  names(g) <- rownames(camp92_attr)
+  g <- xattributes(camp92)$Gender
+  names(g) <- rownames(xattributes(camp92))
   expect_equal(unname(as.matrix(xattributetomatrix(g, method = "same"))),
                unname(golden_matrix("g5_attr_camp92_same", "transform")),
                tolerance = tol)

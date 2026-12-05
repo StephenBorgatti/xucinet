@@ -66,8 +66,7 @@ atm_methods <- list(
 #'   (`camp92-sameGender`).
 #' @seealso [xcombinenodes()] to aggregate a network by an attribute instead.
 #' @examples
-#' gender <- camp92_attr$gender
-#' names(gender) <- rownames(camp92_attr)
+#' gender <- campnet$gender      # named by node label
 #' as.matrix(xattributetomatrix(gender, method = "same"))[1:4, 1:4]
 #'
 #' # a sender effect: every column is the attribute

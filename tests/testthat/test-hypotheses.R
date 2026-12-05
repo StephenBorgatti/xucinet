@@ -538,7 +538,7 @@ test_that("Newcomb's fraternity reproduces Table 14.4 (14.5.2)", {
 # ---- ANOVA density models -----------------------------------------------------------
 
 test_that("the density models' coefficients are differences of densities", {
-  g <- camp92_attr$Gender
+  g <- xattributes(camp92)$Gender
   r <- xmixing(campnet, g)
   dens <- xdensitybygroups(campnet, g)$matrices$Density
   ch <- r$matrices[["Constant Homophily"]]
@@ -558,7 +558,7 @@ test_that("the density models' coefficients are differences of densities", {
 
 test_that("xmixing(test = TRUE) adds the permutation p-values (#33)", {
   expect_differs_from_ucinet(33)
-  r <- xmixing(campnet, camp92_attr$Gender, test = TRUE, nperm = 500, seed = 1)
+  r <- xmixing(campnet, xattributes(camp92)$Gender, test = TRUE, nperm = 500, seed = 1)
   ch <- r$matrices[["Constant Homophily"]]
   expect_lt(ch["In-group", "Significance"], 0.05)
   expect_equal(rownames(r$summary), c("Constant Homophily", "Variable Homophily",
@@ -581,7 +581,7 @@ test_that("the reports print", {
   x <- matrix(0, 5, 5); x[1, 2:5] <- 1; x[2, 3:4] <- 1
   y <- matrix(0, 5, 5); y[1, 2] <- y[2, 3] <- y[4, 5] <- 1
   expect_snapshot(xlrqap(Y ~ X, list(Y = y, X = x), nperm = 300, seed = 2))
-  expect_snapshot(xmixing(campnet, camp92_attr$Gender, test = TRUE,
+  expect_snapshot(xmixing(campnet, xattributes(camp92)$Gender, test = TRUE,
                           nperm = 100, seed = 1))
 })
 

@@ -1,7 +1,7 @@
 # the report prints
 
     Code
-      xblockmodel(campnet, camp92_attr$Gender)
+      xblockmodel(campnet, xattributes(camp92)$Gender)
     Output
       DENSITIES OR AVERAGE TIE STRENGTHS WITHIN/BETWEEN GROUPS
       --------------------------------------------------------------------------------

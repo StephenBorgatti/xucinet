@@ -23,17 +23,25 @@ commanding structural position. The original coding is symmetric, which is
 natural for marriage and more debatable for finance.
 }
 \details{
-It carries \link{padgett_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  3.2, 4.6, 7.3.3, 9.3.4, 9.3.5, 14.5.1 (ASNR).
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{padgett$wealth}
+takes one column): a data frame, 16 rows keyed by family name, 3 columns:
+\describe{
+\item{wealth}{net wealth in 1427, in thousands of lira}
+\item{nopriors}{seats on the civic council held between 1282 and 1344}
+\item{noties}{total business or marriage ties in the full 116-family data}
+}
+}
+
 \examples{
 xdensity(padgett, relation = "Marriage")
-}
-\seealso{
-\link{padgett_attr}
 }
 \keyword{datasets}

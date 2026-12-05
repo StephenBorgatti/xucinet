@@ -26,18 +26,27 @@ the reporting relation comes from company documents, which is why it is the
 standard example of a formal hierarchy sitting under an informal network.
 }
 \details{
-It carries \link{hightech_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  3.7, 5.2.2, 5.5.8, 5.9, 7.2-7.3.2, 8.4.1-8.5.2, 9.9,
 10.2.1-10.5, 14.5.2.
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{hightech$age}
+takes one column): a data frame, 21 rows keyed by manager id, 4 columns:
+\describe{
+\item{age}{age in years}
+\item{tenure}{length of service in years}
+\item{level}{1 = CEO, 2 = vice president, 3 = manager}
+\item{department}{department code 1-4, with the CEO in department 0}
+}
+}
+
 \examples{
 xdensity(hightech, relation = "Advice")
-}
-\seealso{
-\link{hightech_attr}
 }
 \keyword{datasets}

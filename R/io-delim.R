@@ -195,3 +195,47 @@ grid_to_nodelist <- function(g, has_header) {
   body <- if (has_header) g[-1, , drop = FALSE] else g
   as.data.frame(body, stringsAsFactors = FALSE)
 }
+
+# ---- attribute tables (A5f, Steve 5 Dec 2026) --------------------------------
+#
+# A nodes-by-variables table and a 2-mode network have the same shape: labels
+# down the side, labels across the top that are not the same labels, numbers in
+# the body. The structure alone cannot always tell them apart, so the rule leans
+# on what each usually holds. An attribute table when there is a header, the
+# row labels are unique, the column labels share none with the row labels, and
+#   - a column holds text (a categorical variable; a network holds numbers), or
+#   - there is only one column, or
+#   - the values are not all 0/1 and fewer than half of them are zero (a
+#     network's cells are mostly zero, or 0/1; an attribute table's are not).
+# Otherwise a 2-mode network. xread() says which it chose and how to ask for
+# the other (layout = "attributes" or "matrix").
+is_attribute_grid <- function(g, has_header) {
+  if (!has_header || ncol(g) < 2L || nrow(g) < 2L) return(FALSE)
+  body <- g[-1, , drop = FALSE]
+  rlab <- body[, 1]
+  clab <- g[1, -1]
+  if (anyDuplicated(rlab) || !all(nzchar(rlab))) return(FALSE)
+  if (length(intersect(rlab, clab))) return(FALSE)
+  vals <- body[, -1, drop = FALSE]
+  text <- !vapply(seq_len(ncol(vals)), function(j) is_numericish(vals[, j]), logical(1))
+  if (any(text)) return(TRUE)
+  if (ncol(vals) == 1L) return(TRUE)
+  x <- suppressWarnings(as.numeric(vals))
+  x <- x[!is.na(x)]
+  if (!length(x) || all(x %in% c(0, 1))) return(FALSE)
+  mean(x == 0) < 0.5
+}
+
+# The table as a data frame keyed by node label: numbers as numbers, text kept
+# as text (not coded, as a network's categorical column is), blanks NA.
+grid_to_attributes <- function(g, has_header) {
+  body <- if (has_header) g[-1, , drop = FALSE] else g
+  clab <- if (has_header) g[1, -1] else paste0("V", seq_len(ncol(g) - 1L))
+  out <- data.frame(row.names = body[, 1])
+  for (j in seq_len(ncol(body))[-1]) {
+    col <- body[, j]
+    col[!nzchar(col)] <- NA
+    out[[clab[j - 1L]]] <- if (is_numericish(col[!is.na(col)])) suppressWarnings(as.numeric(col)) else col
+  }
+  out
+}

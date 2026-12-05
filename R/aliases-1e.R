@@ -30,7 +30,7 @@ NULL
 # alias -> 2.0 name. Exposed through xucinet_1e_names() so the test suite can
 # walk the whole list rather than a sample of it.
 xucinet_1e_map <- c(
-  xAddAttributesToProject = "xaddtoproject",
+  xAddAttributesToProject = "xaddattributes",
   xAddToProject = "xaddtoproject",
   xAlterCompositionCat = "xaltercomposition",
   xAlterCompositionCon = "xaltercomposition",
@@ -164,9 +164,8 @@ xucinet_1e_args <- list(
 # below rather than the generic "not written yet" message, which would be a
 # lie: nothing is going to land.
 xucinet_1e_withdrawn <- c(
-  xCreateProject = "xucinet 2.0 has no project object. A UCINET project was a folder of datasets; here you read each dataset with xread() and keep them in whatever R structure suits, a list most often. See ?xread and ?xmatch.",
+  xCreateProject = "xucinet 2.0 has no project object. A UCINET project was a folder of datasets; here you read each dataset with xread() and keep them in whatever R structure suits, a list most often. A network carries its own attributes (see ?xattributes and ?xaddattributes).",
   xAddToProject = "xucinet 2.0 has no project object. Read the dataset with xread() and keep it beside the others; xmatch() lines several up on one node set and xjoin() stacks them into one multi-relation dataset.",
-  xAddAttributesToProject = "xucinet 2.0 has no project object. Attributes live in their own data frame; xmatch(net, attributes, attach = TRUE) puts them on the network.",
   xWalkTrap = "Walktrap is not in xucinet 2.0: the book's chapter on subgroups uses Louvain, fast greedy, Girvan-Newman, label propagation and factions instead. xlouvain(), or xcommunities() for all five side by side, is the nearest replacement; igraph::cluster_walktrap() still computes Walktrap itself.",
   xWalktrap = "Walktrap is not in xucinet 2.0: the book's chapter on subgroups uses Louvain, fast greedy, Girvan-Newman, label propagation and factions instead. xlouvain(), or xcommunities() for all five side by side, is the nearest replacement; igraph::cluster_walktrap() still computes Walktrap itself.",
   xNegativeDegreeCentrality = "Negative-tie degree is degree on the negative-tie relation: xdegree(net, relation = \"negative\"), or xdegree() on the negative-tie matrix.",
@@ -214,7 +213,7 @@ alias_1e <- function(old, new, ...) {
 
 #' @rdname xucinet-1e
 #' @export
-xAddAttributesToProject <- function(...) alias_1e("xAddAttributesToProject", "xaddtoproject", ...)
+xAddAttributesToProject <- function(...) alias_1e("xAddAttributesToProject", "xaddattributes", ...)
 #' @rdname xucinet-1e
 #' @export
 xAddToProject <- function(...) alias_1e("xAddToProject", "xaddtoproject", ...)

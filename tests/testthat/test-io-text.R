@@ -247,12 +247,15 @@ test_that("a missing value does not make a matrix look ragged", {
   expect_true(is.na(as.matrix(xread(p))["x", "b"]))
 })
 
-test_that("a categorical attribute column is coded, and says so", {
+test_that("a table with a categorical column is an attribute table, text kept (A5f)", {
   p <- csvfile("ID,GENDER,AGE", "A01,male,15", "A02,female,10")
   expect_equal(detect_layout_grid(read_delim_raw(p)), "matrix")
-  expect_message(xread(p), "categorical")
-  m <- suppressMessages(as.matrix(xread(p)))
-  expect_equal(unname(m[, 1]), c(2, 1))   # female=1, male=2, sorted
+  expect_message(d <- xread(p), "attribute table")
+  expect_s3_class(d, "data.frame")
+  expect_identical(d$GENDER, c("male", "female"))
+  expect_equal(d$AGE, c(15, 10))
+  # forced to a network, the column is coded as UCINET codes it, and says so
+  expect_message(xread(p, layout = "matrix"), "categorical")
 })
 
 test_that("an edge list carrying two relations gives two relations", {

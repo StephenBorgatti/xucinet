@@ -30,17 +30,26 @@ and the messages actually sent. The 32 people here are those who completed
 the study.
 }
 \details{
-It carries \link{eies_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  8.8, 10.7, 15.6.2, 15.8 (practice 15.6).
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{eies$citations}
+takes one column): a data frame, 32 rows keyed by researcher id, 2 columns:
+\describe{
+\item{citations}{citations to the person's work in the Social Science
+Citation Index at the start of the study}
+\item{discipline}{1 = sociology, 2 = anthropology,
+3 = mathematics/statistics, 4 = other}
+}
+}
+
 \examples{
 xrelations(eies)
-}
-\seealso{
-\link{eies_attr}
 }
 \keyword{datasets}

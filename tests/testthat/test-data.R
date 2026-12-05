@@ -9,12 +9,12 @@ networks <- c("baker_journals", "bkham", "camp92", "campnet", "pv504", "pv960",
               "papuan_village", "wolfe_primates", "zachary",
               "lazega", "newguinea", "supremecourt", "friendship_abc", "callcenter",
               "lexnet", "workshop")
-attributes <- c("camp92_attr", "pv504_attr", "eies_attr", "knecht_attr",
-                "hightech_attr", "padgett_attr", "wolfe_primates_attr",
-                "zachary_attr", "lazega_attr",
-                "supremecourt_cases_attr", "supremecourt_judges_attr",
-                "friendship_abc_attr", "classrooms", "teams",
-                "callcenter_attr", "lexnet_attr")
+# The <dataset>_attr tables are not exported since 5 Dec 2026 (A5): each
+# network carries its own. These are the stand-alone tables that remain.
+attributes <- c("classrooms", "teams")
+carrying <- c("camp92", "campnet", "pv504", "eies", "knecht", "hightech", "padgett",
+              "wolfe_primates", "zachary", "lazega", "friendship_abc", "lexnet",
+              "callcenter", "supremecourt")
 
 get_data <- function(name) {
   env <- new.env(parent = emptyenv())
@@ -39,40 +39,31 @@ test_that("every network is an xucinet object with labels on both margins", {
   }
 })
 
-test_that("every attribute table is a data frame keyed by node label", {
-  for (nm in attributes) {
-    df <- get_data(nm)
+test_that("every carried attribute table is a data frame keyed by node label", {
+  for (nm in carrying) {
+    df <- xattributes(get_data(nm))
     expect_s3_class(df, "data.frame")
     expect_false(is.null(rownames(df)), info = nm)
-    expect_true(all(vapply(df, is.numeric, logical(1))), info = nm)
+    num <- vapply(df, is.numeric, logical(1))
+    expect_true(all(num | names(df) == "mode"), info = nm)
   }
 })
 
 test_that("attribute tables line up with their network, node for node", {
-  pairs <- list(c("camp92", "camp92_attr"), c("pv504", "pv504_attr"),
-                c("eies", "eies_attr"), c("knecht", "knecht_attr"),
-                c("hightech", "hightech_attr"), c("padgett", "padgett_attr"),
-                c("wolfe_primates", "wolfe_primates_attr"),
-                c("zachary", "zachary_attr"), c("lazega", "lazega_attr"),
-                c("friendship_abc", "friendship_abc_attr"),
-                c("lexnet", "lexnet_attr"))
-  for (p in pairs) {
-    net <- get_data(p[1]); df <- get_data(p[2])
-    expect_identical(rownames(as.matrix(net)), rownames(df), info = p[1])
+  for (nm in setdiff(carrying, "supremecourt")) {
+    net <- get_data(nm)
+    expect_identical(rownames(as.matrix(net)), rownames(xattributes(net)), info = nm)
   }
 })
 
-test_that("campnet borrows camp92's attribute table", {
-  # There is no campnet_attr: same 18 people, so camp92_attr keys both.
-  expect_identical(rownames(as.matrix(get_data("campnet"))),
-                   rownames(get_data("camp92_attr")))
-  expect_false("campnet_attr" %in% utils::data(package = "xucinet")$results[, "Item"])
+test_that("campnet carries camp92's attribute table", {
+  expect_identical(xattributes(get_data("campnet")), xattributes(get_data("camp92")))
 })
 
-test_that("supremecourt has one attribute table per mode", {
+test_that("supremecourt carries one table for both modes", {
   m <- as.matrix(get_data("supremecourt"))
-  expect_identical(rownames(m), rownames(get_data("supremecourt_cases_attr")))
-  expect_identical(colnames(m), rownames(get_data("supremecourt_judges_attr")))
+  a <- xattributes(get_data("supremecourt"))
+  expect_identical(rownames(a), c(rownames(m), colnames(m)))
 })
 
 # ---- shapes and labels that a transposition would break ---------------------
@@ -168,15 +159,15 @@ test_that("the three newly named datasets carry their structure", {
 
   sc <- get_data("supremecourt")
   expect_equal(dim(sc), c(376, 9))       # cases by judges, not the reverse
-  expect_equal(sc$mode, "2-mode")
+  expect_equal(.subset2(sc, "mode"), "2-mode")   # sc$mode is the attribute column (A5c)
   expect_equal(colnames(as.matrix(sc))[1], "Rehnquist")
   expect_equal(sum(is.na(as.matrix(sc))), 9)
 })
 
 test_that("supremecourt has the 2 Oct 2026 corrections", {
   m <- as.matrix(get_data("supremecourt"))
-  ca <- get_data("supremecourt_cases_attr")
-  ja <- get_data("supremecourt_judges_attr")
+  ca <- sc_cases_attr()
+  ja <- sc_judges_attr()
   expect_equal(sum(m == 0.5, na.rm = TRUE), 34)
   expect_equal(m["E061_Lew96", c("Scalia", "Souter")], c(Scalia = 1, Souter = 0.5))
   expect_equal(m["E116_Bou98", "Stevens"], 0.5)
@@ -190,7 +181,7 @@ test_that("supremecourt has the 2 Oct 2026 corrections", {
 
 test_that("friendship_abc has the counts chapter 15 quotes", {
   net <- get_data("friendship_abc")
-  g <- get_data("friendship_abc_attr")$Gender
+  g <- xattributes(net)$Gender
   expect_equal(xrelations(net), c("NetworkA", "NetworkB", "NetworkC"))
   expect_false(net$directed)
   a <- as.matrix(net, relation = "NetworkA")
@@ -218,7 +209,7 @@ test_that("the chapter 14 practice datasets keep their planted properties", {
 test_that("callcenter keeps the properties Practice 14.2 relies on", {
   # Made up by data-raw/make-ch14-practice.R (xucinet #49, option c).
   cc <- get_data("callcenter")
-  d <- get_data("callcenter_attr")
+  d <- xattributes(cc)
   a <- as.matrix(cc, relation = "Advice")
   expect_equal(rownames(d), rownames(a))
   d$Indeg <- colSums(a)[rownames(d)]
@@ -236,7 +227,7 @@ test_that("callcenter keeps the properties Practice 14.2 relies on", {
 })
 
 test_that("lexnet has its four relations and reproduces Table 8.12 (book 8.6.1)", {
-  lexnet <- get_data("lexnet"); lexnet_attr <- get_data("lexnet_attr")
+  lexnet <- get_data("lexnet"); lexnet_attr <- xattributes(lexnet)
   expect_equal(xrelations(lexnet), c("Required", "Advice", "Conflict", "Feeling"))
   expect_equal(dim(lexnet), c(75, 75, 4))
   expect_false("gendertext" %in% names(lexnet_attr))

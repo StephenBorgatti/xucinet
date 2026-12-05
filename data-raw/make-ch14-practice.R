@@ -1,5 +1,5 @@
 # Build data/classrooms.rda, data/teams.rda, data/callcenter.rda and
-# data/callcenter_attr.rda: made-up data for Practices 14.1 and 14.2 of the book (chapter 14, testing hypotheses). The chapter's examples (63
+# data-raw/attributes/callcenter_attr.rda: made-up data for Practices 14.1 and 14.2 of the book (chapter 14, testing hypotheses). The chapter's examples (63
 # classrooms sampled from 439, the 18 project teams of section 14.3) are
 # hypothetical, so these datasets are invented to reproduce the situations the
 # chapter describes. They describe no real classrooms or teams. Each part has
@@ -102,7 +102,7 @@ save(teams, file = "data/teams.rda", compress = "xz", version = 2)
 save(callcenter, file = "data/callcenter.rda", compress = "xz", version = 2)
 source("data-raw/attr-names.R")
 callcenter_attr <- lowercase_attributes(callcenter_attr, "callcenter_attr")
-save(callcenter_attr, file = "data/callcenter_attr.rda", compress = "xz", version = 2)
+save(callcenter_attr, file = "data-raw/attributes/callcenter_attr.rda", compress = "xz", version = 2)
 
 # Attach the attribute tables to their networks (#62).
 source("data-raw/attach-attributes.R")

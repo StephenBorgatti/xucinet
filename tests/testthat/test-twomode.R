@@ -115,11 +115,11 @@ test_that("the bipartite matrix has the data off the diagonal blocks", {
 
 test_that("it is a 1-mode undirected network with each node's mode", {
   b <- xbipartite(davis)
-  expect_equal(b$mode, "1-mode")
+  expect_equal(.subset2(b, "mode"), "1-mode")   # b$mode is the attribute column (A5c)
   expect_false(b$directed)
   expect_equal(xattributes(b)$mode, rep(c("row", "col"), c(18, 14)))
   # coercing it again does not make it 2-mode
-  expect_equal(as_xucinet(b)$mode, "1-mode")
+  expect_equal(.subset2(as_xucinet(b), "mode"), "1-mode")
   expect_equal(xdegree(b)$nodes[["degree"]][1:18], rowSums(as.matrix(davis)),
                ignore_attr = TRUE)
 })

@@ -184,9 +184,10 @@ used.
 
 Values with labels (a named vector, or a table whose row names are node
 labels) are matched to the nodes by label, and a node without a value is
-drawn as missing: white, the smallest size, the default shape. So the two
-attribute tables of a 2-mode network can be used as they come, one per
-mode: \code{xplot(supremecourt, nodecolor = "year", data = supremecourt_cases_attr)} colours the cases and leaves the judges white.
+drawn as missing: white, the smallest size, the default shape. So an
+attribute that only one mode of a 2-mode network has can be used as it
+comes: \code{xplot(supremecourt, nodecolor = "year")} colours the cases and
+leaves the judges white.
 Nodes left without a value otherwise draw a warning that names them, and
 labels that match no node at all are an error.
 \itemize{
@@ -223,10 +224,10 @@ NetDraw. The drawing is not NetDraw's: its layout is not reproduced.
 \examples{
 xplot(campnet)
 xplot(hightech, relation = "Friendship", nodesize = "tenure",
-      nodecolor = "level", nodeshape = "level", data = hightech_attr)
+      nodecolor = "level", nodeshape = "level")
 xplot(padgett, relation = c("Marriage", "Business"),
       edgecolor = c("darkgreen", "blue", "black"))
-xy <- xplot(zachary, relation = "Strength", nodecolor = "club", data = zachary_attr)
+xy <- xplot(zachary, relation = "Strength", nodecolor = "club")
 xplot(zachary, relation = "Strength", layout = xy, cutoff = 3, isolates = FALSE)
 # Newcomb's fraternity, top three choices in week 1, bigger heads for first choices
 xplot(newfrat, relation = "PreferenceT01", cutoff = 4, op = "<",

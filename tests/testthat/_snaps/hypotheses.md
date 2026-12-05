@@ -234,7 +234,7 @@
 ---
 
     Code
-      xmixing(campnet, camp92_attr$Gender, test = TRUE, nperm = 100, seed = 1)
+      xmixing(campnet, xattributes(camp92)$Gender, test = TRUE, nperm = 100, seed = 1)
     Output
       MIXING TABLES
       --------------------------------------------------------------------------------

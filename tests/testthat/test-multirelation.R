@@ -5,7 +5,7 @@
 # and name the relation used (differences ledger, entry 51).
 
 tol <- 1e-10
-dept <- function() hightech_attr$Department
+dept <- function() xattributes(hightech)$Department
 
 test_that("xhomophily() reports every relation, one row each", {
   s <- xhomophily(hightech, dept())$summary
@@ -23,7 +23,7 @@ test_that("xhomophily() reports every relation, one row each", {
 })
 
 test_that("xhomophily() with one relation is a one-row table", {
-  s <- xhomophily(campnet, camp92_attr$Gender)$summary
+  s <- xhomophily(campnet, xattributes(camp92)$Gender)$summary
   expect_equal(nrow(s), 1L)
   expect_equal(s[["H"]], unlist(s[1, ])[["H"]])
 })
@@ -59,7 +59,7 @@ test_that("xdensity() and xcentralization() report every relation (A3)", {
 })
 
 test_that("an attribute slot given a relation name says to write relation = (A6)", {
-  dept <- setNames(hightech_attr$department, rownames(hightech_attr))
+  dept <- setNames(xattributes(hightech)$department, rownames(xattributes(hightech)))
   expect_error(xhomophily(hightech, "friendship"), 'write relation = "friendship"')
   expect_equal(nrow(xhomophily(hightech, dept, "advice")$summary), 1L)
   expect_equal(nrow(xhomophily(hightech, dept)$summary), 3L)

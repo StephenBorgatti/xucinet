@@ -49,7 +49,7 @@ test_that("every key the writer emits is allowed by the schema", {
   s <- jsonlite::fromJSON(system.file("schema", "uci-1.1.json", package = "xucinet"),
                           simplifyVector = FALSE)
   f <- tmpuci(); on.exit(unlink(f), add = TRUE)
-  xsaveuci(campnet, f, attributes = camp92_attr)
+  xsaveuci(campnet, f, attributes = xattributes(camp92))
   doc <- jsonlite::fromJSON(f, simplifyVector = FALSE)
   expect_true(all(names(doc) %in% names(s$properties)))
   rel <- doc$relations[[1]]
@@ -176,11 +176,11 @@ test_that("sparse is dramatically smaller for a big sparse network", {
 
 test_that("node attributes round trip, keyed by label", {
   skip_if_no_jsonlite()
-  back <- roundtrip(campnet, attributes = camp92_attr)
+  back <- roundtrip(campnet, attributes = xattributes(camp92))
   expect_s3_class(back$attributes, "data.frame")
-  expect_equal(names(back$attributes), names(camp92_attr))
-  expect_identical(rownames(back$attributes), rownames(camp92_attr))
-  expect_equal(back$attributes$gender, camp92_attr$gender)
+  expect_equal(names(back$attributes), names(xattributes(camp92)))
+  expect_identical(rownames(back$attributes), rownames(xattributes(camp92)))
+  expect_equal(back$attributes$gender, xattributes(camp92)$gender)
 })
 
 test_that("a network without attributes reads back with none", {
@@ -191,8 +191,8 @@ test_that("a network without attributes reads back with none", {
 test_that("a network's own attributes are written by default (#62)", {
   skip_if_no_jsonlite()
   back <- roundtrip(campnet)
-  expect_identical(rownames(back$attributes), rownames(camp92_attr))
-  expect_equal(back$attributes$gender, camp92_attr$gender)
+  expect_identical(rownames(back$attributes), rownames(xattributes(camp92)))
+  expect_equal(back$attributes$gender, xattributes(camp92)$gender)
 })
 
 # ---- wiring into xread and xsave --------------------------------------------

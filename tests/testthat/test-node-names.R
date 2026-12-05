@@ -37,39 +37,39 @@ test_that("formulas use the lowercase names", {
   cent <- xcentrality(zachary)
   fit <- stats::lm(betweenness ~ degree, data = cent)
   expect_equal(names(stats::coef(fit)), c("(Intercept)", "degree"))
-  d <- cbind(as.data.frame(cent), club = zachary_attr$club)
+  d <- cbind(as.data.frame(cent), club = xattributes(zachary)$club)
   expect_no_error(stats::lm(eigenvector ~ club, data = d))
 })
 
 test_that("the shipped attribute tables have lowercase names (Steve, 25 Nov)", {
-  expect_equal(names(zachary_attr), c("support", "supportstrength", "club"))
-  expect_equal(names(camp92_attr), c("gender", "role"))
+  expect_equal(names(xattributes(zachary)), c("support", "supportstrength", "club"))
+  expect_equal(names(xattributes(camp92)), c("gender", "role"))
   expect_false(any(c("degree", "closeness", "betweenness", "eigenvector") %in%
-                     names(pv504_attr)))
-  expect_true(all(c("hied", "emplclass", "enterprisepct") %in% names(pv504_attr)))
-  expect_equal(names(supremecourt_cases_attr), c("year", "majoritysize"))
-  expect_equal(names(supremecourt_judges_attr),
+                     names(xattributes(pv504))))
+  expect_true(all(c("hied", "emplclass", "enterprisepct") %in% names(xattributes(pv504))))
+  expect_equal(names(sc_cases_attr()), c("year", "majoritysize"))
+  expect_equal(names(sc_judges_attr()),
                c("timesmajority", paste0("timesmajority", 1995:2004)))
   # Every shipped table: valid lowercase names; the old names still find them.
-  for (nm in grep("_attr$", utils::data(package = "xucinet")$results[, "Item"],
-                  value = TRUE)) {
-    d <- get(nm)
+  for (nm in c("camp92", "pv504", "eies", "knecht", "hightech", "padgett", "wolfe_primates",
+                "zachary", "lazega", "friendship_abc", "lexnet", "callcenter", "supremecourt")) {
+    d <- xattributes(get(nm))
     expect_identical(names(d), tolower(make.names(names(d))), info = nm)
   }
-  expect_identical(zachary_attr$Club, zachary_attr$club)
-  expect_identical(zachary_attr$Strength, zachary_attr$supportstrength)
-  expect_identical(supremecourt_cases_attr[["Majority Size"]],
-                   supremecourt_cases_attr$majoritysize)
+  expect_identical(xattributes(zachary)$Club, xattributes(zachary)$club)
+  expect_identical(xattributes(zachary)$Strength, xattributes(zachary)$supportstrength)
+  expect_identical(sc_cases_attr()[["Majority Size"]],
+                   sc_cases_attr()$majoritysize)
 })
 
 test_that("xucinet's formula routines accept the old spellings", {
-  d <- callcenter_attr
+  d <- xattributes(callcenter)
   d$Indeg <- xdegree(callcenter)$nodes[rownames(d), "Indeg"]
   a <- xregression(Satisfaction ~ Age + Extraversion + Indeg, d, nperm = 0)
   b <- xregression(satisfaction ~ age + extraversion + Indeg, d, nperm = 0)
   expect_equal(unname(a$matrices[[1]]), unname(b$matrices[[1]]))
   expect_true("Age" %in% rownames(a$matrices[[1]]))
-  p <- padgett_attr
+  p <- xattributes(padgett)
   p$Degree <- xdegree(padgett, relation = "Marriage")$nodes[rownames(p), "Degree"]
   skip_if_not_installed("sna")
   skip_if_not_installed("numDeriv")

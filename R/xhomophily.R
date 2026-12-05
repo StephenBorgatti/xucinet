@@ -59,12 +59,11 @@
 #' @seealso [xmixing()] for the mixing matrix, [xdensitybygroups()] for the
 #'   densities by group, and [xattributetomatrix()].
 #' @examples
-#' gender <- camp92_attr$gender
-#' names(gender) <- rownames(camp92_attr)
+#' gender <- campnet$gender      # named by node label
 #' xhomophily(campnet, gender)
 #'
 #' # one row for each of the three relations
-#' xhomophily(hightech, "department", data = hightech_attr)
+#' xhomophily(hightech, "department")
 #' @export
 xhomophily <- function(net, attribute, relation = NULL, directed = NULL, weighted = TRUE,
                        diagonal = FALSE, data = NULL) {

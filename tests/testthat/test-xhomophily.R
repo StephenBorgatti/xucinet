@@ -21,8 +21,8 @@ hetero4 <- function() {
 pair <- function() c(a = 1, b = 1, c = 2, d = 2)
 
 gender <- function() {
-  g <- camp92_attr$Gender
-  names(g) <- rownames(camp92_attr)
+  g <- xattributes(camp92)$Gender
+  names(g) <- rownames(xattributes(camp92))
   g
 }
 

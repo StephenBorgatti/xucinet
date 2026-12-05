@@ -30,8 +30,8 @@ UCINET's headings ("Degree", "2StepReach", "Ln(Constraint)"), and the help
 pages of the routines name the columns by those headings. \code{$}, \code{[[} and
 \code{[} find a column by its name in any case or by its heading, so
 \code{cent$nodes$Degree} and \code{cent$nodes[["2StepReach"]]} work too. The same
-holds for the shipped \verb{<dataset>_attr} tables: \code{zachary_attr$club}, or
-\code{zachary_attr$Club}.
+holds for the attribute tables networks carry: \code{xattributes(zachary)$Club},
+or \code{zachary$Club} (see \code{\link[=xattributes]{xattributes()}}).
 }
 
 \examples{

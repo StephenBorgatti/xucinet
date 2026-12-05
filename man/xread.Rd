@@ -24,8 +24,12 @@ or the name without extension.}
 \item{filetype}{One of \code{"ucinet"} (\code{.##h}/\code{.##d}), \code{"uci"} (JSON), \code{"dl"},
 \code{"csv"}, \code{"xlsx"}, \code{"vna"}; \code{NULL} detects from the extension.}
 
-\item{layout}{One of \code{"matrix"}, \code{"edgelist"}, \code{"nodelist"}; \code{NULL} detects
-from the shape of the data (only relevant for csv/xlsx).}
+\item{layout}{One of \code{"matrix"}, \code{"edgelist"}, \code{"nodelist"}, \code{"attributes"};
+\code{NULL} detects from the shape of the data (only relevant for csv/xlsx). A
+nodes-by-variables table is read as \code{"attributes"} when a column holds
+text, when it has one column, or when its values are not all 0/1 and
+fewer than half are zero; otherwise a table whose column labels are not
+its row labels is a 2-mode network. A message says which was chosen.}
 
 \item{sheet}{Sheet name or number for \code{.xlsx} files.}
 
@@ -39,7 +43,9 @@ more than once. See \code{\link[=xfromedgelist]{xfromedgelist()}}; \code{"sum"} 
 \item{...}{Reserved.}
 }
 \value{
-An \code{xucinet} object.
+An \code{xucinet} object; for an attribute table, a data frame keyed by
+node label (text columns stay text), to give to \code{\link[=xaddattributes]{xaddattributes()}} or as
+\verb{data =}.
 }
 \description{
 One importer for every file type the book uses. The \emph{file type} (the

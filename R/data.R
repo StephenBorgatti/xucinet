@@ -2,8 +2,9 @@
 # from the UCINET ##h/##d files, so labels, relation names, 2-mode shapes and
 # multi-relation stacks are the ones UCINET itself uses.
 #
-# Networks are xucinet objects; node attributes are plain data frames keyed by
-# node label (SPEC D1), named <dataset>_attr.
+# Networks are xucinet objects. A network carries its node attributes, a data
+# frame keyed by node label (SPEC D1); since 5 Dec 2026 (A5) the separate
+# <dataset>_attr tables are sources in data-raw/attributes/, not exported.
 
 #' Baker's social work journals
 #'
@@ -51,8 +52,8 @@
 #' much interaction they had, so 1 is the person interacted with most.
 #' Collected at the end of the second and third weeks.
 #'
-#' It carries [camp92_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 18 x 18, two relations:
 #' \describe{
@@ -62,23 +63,16 @@
 #' @source Borgatti, S. P., Bernard, H. R., Pelto, P., Ryan, G. and DeJordy, R.
 #'   (2012). The Camp '92 dataset. *Connections*, 32(1), 51-53.
 #' @section Book sections: 2.3, 2.4, 5.5.7, 11.10, 12.10, 14.7 (practices 5.7, 7.7).
-#' @seealso [camp92_attr]
-#' @examples
-#' xdensity(camp92)
-"camp92"
-
-#' Camp 92 participant attributes
-#'
-#' @format A data frame, 18 rows keyed by participant name, 2 columns:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `camp92$gender`
+#' takes one column): a data frame, 18 rows keyed by participant name, 2 columns:
 #' \describe{
 #'   \item{gender}{1 = female, 2 = male}
 #'   \item{role}{1 = participant, 2 = instructor}
 #' }
-#' @source As [camp92].
-#' @seealso [camp92]
 #' @examples
-#' head(camp92_attr)
-"camp92_attr"
+#' xdensity(camp92)
+"camp92"
 
 #' Campnet
 #'
@@ -86,18 +80,18 @@
 #' the running example through much of the book. A tie means the respondent
 #' placed that person among those they interacted with most.
 #'
-#' There is no `campnet_attr`. These are the same 18 participants as [camp92],
-#' so their attributes are in [camp92_attr], whose row names line up with this
+#' These are the same 18 participants as [camp92], whose attributes it
+#' carries, and whose row names line up with this
 #' network's node for node.
 #'
-#' It carries [camp92_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries the attributes of [camp92] (see [xattributes()]), so a routine
+#' can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 18 x 18, one binary directed relation.
 #' @source Borgatti, S. P., Bernard, H. R., Pelto, P., Ryan, G. and DeJordy, R.
 #'   (2012). The Camp '92 dataset. *Connections*, 32(1), 51-53.
 #' @section Book sections: 5.2.3.
-#' @seealso [camp92], [camp92_attr]
+#' @seealso [camp92]
 #' @examples
 #' xdensity(campnet)
 "campnet"
@@ -108,32 +102,26 @@
 #' applied research institute worked on projects together. Derived from a
 #' 960-by-3154 person-by-project matrix by the sum-of-minimums method.
 #'
-#' It carries [pv504_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 504 x 504, one valued undirected relation.
 #' @source Borgatti, S. P., Everett, M. G., Johnson, J. C. and Agneessens, F.
 #'   *Analyzing Social Networks*. 3rd edition. Sage.
 #' @section Book sections: 7.2.3, 7.3.2, 7.4.1, 7.5.1-7.5.3, 7.6 (practices 7.3, 7.4, 7.6, 7.7).
-#' @seealso [pv504_attr], [pv960]
-#' @examples
-#' dim(pv504)
-"pv504"
-
-#' Scientist attributes (504 nodes)
-#'
-#' @format A data frame, 504 rows keyed by scientist id, 35 columns of
+#' @seealso [pv960]
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `pv504$column`
+#' takes one column): a data frame, 504 rows keyed by scientist id, 35 columns of
 #'   personnel and project variables, including `years` (years employed), `sex`
 #'   (1 = female, 2 = male), `deptid` (functional department, reflecting
 #'   discipline), the `disc1`-`disc3` discipline codes, and the
 #'   percentage-of-time columns ending `perc`. UCINET's file also holds
 #'   precomputed centralities; they are left out, so compute them with
 #'   [xcentrality()].
-#' @source As [pv504].
-#' @seealso [pv504]
 #' @examples
-#' names(pv504_attr)
-"pv504_attr"
+#' dim(pv504)
+"pv504"
 
 #' Scientists at an applied research institute (960 nodes)
 #'
@@ -192,8 +180,8 @@
 #' and the messages actually sent. The 32 people here are those who completed
 #' the study.
 #'
-#' It carries [eies_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 32 x 32, three relations:
 #' \describe{
@@ -207,25 +195,18 @@
 #'   structure*. Social Science Research Reports No. 46. Irvine, CA: University
 #'   of California.
 #' @section Book sections: 8.8, 10.7, 15.6.2, 15.8 (practice 15.6).
-#' @seealso [eies_attr]
-#' @examples
-#' xrelations(eies)
-"eies"
-
-#' EIES researcher attributes
-#'
-#' @format A data frame, 32 rows keyed by researcher id, 2 columns:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `eies$citations`
+#' takes one column): a data frame, 32 rows keyed by researcher id, 2 columns:
 #' \describe{
 #'   \item{citations}{citations to the person's work in the Social Science
 #'     Citation Index at the start of the study}
 #'   \item{discipline}{1 = sociology, 2 = anthropology,
 #'     3 = mathematics/statistics, 4 = other}
 #' }
-#' @source As [eies].
-#' @seealso [eies]
 #' @examples
-#' table(eies_attr$discipline)
-"eies_attr"
+#' xrelations(eies)
+"eies"
 
 #' Doctorates by field and year
 #'
@@ -248,8 +229,8 @@
 #' is dense with closed triads and some gender homophily, network B is sparse
 #' and star-like, network C has few triangles but many 4-cycles.
 #'
-#' It carries [friendship_abc_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 14 x 14, three binary undirected relations:
 #'   `NetworkA` (29 ties, 96 2-stars, 19 triangles), `NetworkB` (14 ties, 32
@@ -257,23 +238,15 @@
 #' @source Borgatti, S. P., Everett, M. G., Johnson, J. C. and Agneessens, F.
 #'   *Analyzing Social Networks Using R*. Sage. Figure 15.1.
 #' @section Book sections: 15.2-15.4 (practices 15.1-15.4).
-#' @seealso [friendship_abc_attr]
-#' @examples
-#' xdensity(friendship_abc, relation = "NetworkA")
-"friendship_abc"
-
-#' Gender of the people in networks A, B and C
-#'
-#' @format A data frame, 14 rows keyed by node id (a01-a14), one column:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `friendship_abc$gender`
+#' takes one column): a data frame, 14 rows keyed by node id (a01-a14), one column:
 #' \describe{
 #'   \item{gender}{1 = male, 0 = female; seven of each}
 #' }
-#' @source As [friendship_abc].
-#' @section Book sections: 15.2-15.4 (practices 15.1-15.4).
-#' @seealso [friendship_abc]
 #' @examples
-#' table(friendship_abc_attr$gender)
-"friendship_abc_attr"
+#' xdensity(friendship_abc, relation = "NetworkA")
+"friendship_abc"
 
 #' Classrooms: teacher style and core-peripheriness (made up)
 #'
@@ -330,8 +303,8 @@
 #' the satisfaction of the people one asks (a true rho of 0.3), an effect too
 #' small to tell apart from zero with 30 people.
 #'
-#' It carries [callcenter_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 30 nodes (e01-e30), one binary directed
 #'   relation, `Advice`: a 1 in cell (i, j) means i goes to j for advice.
@@ -339,28 +312,17 @@
 #' @source Artificial data, generated by `data-raw/make-ch14-practice.R` for
 #'   the chapter 14 practices. They describe no real organisation.
 #' @section Book sections: 14.4 (practice 14.2).
-#' @seealso [callcenter_attr]
-#' @examples
-#' xdegree(callcenter)
-"callcenter"
-
-#' Age, extraversion and job satisfaction of the call centre employees
-#'
-#' In-degree in the advice network is not included; compute it with
-#' [xdegree()].
-#'
-#' @format A data frame, 30 rows keyed by node id (e01-e30), three columns:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `callcenter$age`
+#' takes one column): a data frame, 30 rows keyed by node id (e01-e30), three columns:
 #' \describe{
 #'   \item{age}{years, 22 to 58}
 #'   \item{extraversion}{a personality score, 1 to 5}
 #'   \item{satisfaction}{job satisfaction, 1 to 7}
 #' }
-#' @source As [callcenter].
-#' @section Book sections: 14.4 (practice 14.2).
-#' @seealso [callcenter]
 #' @examples
-#' summary(callcenter_attr)
-"callcenter_attr"
+#' xdegree(callcenter)
+"callcenter"
 
 #' Hawthorne bank wiring room
 #'
@@ -440,8 +402,8 @@
 #' and peer influence unfold together. The attributes carry the delinquency and
 #' alcohol measures that make it a standard co-evolution example.
 #'
-#' It carries [knecht_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 26 x 26, five relations: `FriendshipT1` to
 #'   `FriendshipT4`, plus `CoattendedPrimary` (whether the pair knew each other
@@ -452,24 +414,17 @@
 #'   dynamics of networks and actor attributes in early adolescence*. PhD
 #'   dissertation, University of Utrecht.
 #' @section Book sections: 15.6.3, 15.8 (practice 15.7).
-#' @seealso [knecht_attr]
-#' @examples
-#' xrelations(knecht)
-"knecht"
-
-#' Knecht pupil attributes
-#'
-#' @format A data frame, 26 rows keyed by pupil id, 14 columns: `sex2m`
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `knecht$column`
+#' takes one column): a data frame, 26 rows keyed by pupil id, 14 columns: `sex2m`
 #'   (2 = male), `age` at wave 1, `ethnicity`, `religion`, `delinquencyt1` to
 #'   `delinquencyt4`, `alcoholt2` to `alcoholt4` (alcohol was not measured at
 #'   wave 1), `capacityt0`, `presencestarts` and `presenceends`. As in the
 #'   original files, 0 marks a missing value in `ethnicity`, `religion` and the
 #'   delinquency scores (1-5); set it to `NA` before use.
-#' @source As [knecht].
-#' @seealso [knecht]
 #' @examples
-#' head(knecht_attr)
-"knecht_attr"
+#' xrelations(knecht)
+"knecht"
 
 #' Krackhardt's high-tech managers
 #'
@@ -478,8 +433,8 @@
 #' the reporting relation comes from company documents, which is why it is the
 #' standard example of a formal hierarchy sitting under an informal network.
 #'
-#' It carries [hightech_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 21 x 21, three relations:
 #' \describe{
@@ -491,25 +446,18 @@
 #'   Networks*, 9, 104-134.
 #' @section Book sections: 3.7, 5.2.2, 5.5.8, 5.9, 7.2-7.3.2, 8.4.1-8.5.2, 9.9,
 #'   10.2.1-10.5, 14.5.2.
-#' @seealso [hightech_attr]
-#' @examples
-#' xdensity(hightech, relation = "Advice")
-"hightech"
-
-#' High-tech manager attributes
-#'
-#' @format A data frame, 21 rows keyed by manager id, 4 columns:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `hightech$age`
+#' takes one column): a data frame, 21 rows keyed by manager id, 4 columns:
 #' \describe{
 #'   \item{age}{age in years}
 #'   \item{tenure}{length of service in years}
 #'   \item{level}{1 = CEO, 2 = vice president, 3 = manager}
 #'   \item{department}{department code 1-4, with the CEO in department 0}
 #' }
-#' @source As [hightech].
-#' @seealso [hightech]
 #' @examples
-#' table(hightech_attr$level)
-"hightech_attr"
+#' xdensity(hightech, relation = "Advice")
+"hightech"
 
 #' Mainas terrorist contact network
 #'
@@ -552,32 +500,25 @@
 #' commanding structural position. The original coding is symmetric, which is
 #' natural for marriage and more debatable for finance.
 #'
-#' It carries [padgett_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 16 x 16, two relations `Marriage` and
 #'   `Business`, both binary and symmetric.
 #' @source Padgett, J. F. and Ansell, C. K. (1993). Robust action and the rise
 #'   of the Medici, 1400-1434. *American Journal of Sociology*, 98, 1259-1319.
 #' @section Book sections: 3.2, 4.6, 7.3.3, 9.3.4, 9.3.5, 14.5.1 (ASNR).
-#' @seealso [padgett_attr]
-#' @examples
-#' xdensity(padgett, relation = "Marriage")
-"padgett"
-
-#' Florentine family attributes
-#'
-#' @format A data frame, 16 rows keyed by family name, 3 columns:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `padgett$wealth`
+#' takes one column): a data frame, 16 rows keyed by family name, 3 columns:
 #' \describe{
 #'   \item{wealth}{net wealth in 1427, in thousands of lira}
 #'   \item{nopriors}{seats on the civic council held between 1282 and 1344}
 #'   \item{noties}{total business or marriage ties in the full 116-family data}
 #' }
-#' @source As [padgett].
-#' @seealso [padgett]
 #' @examples
-#' padgett_attr[order(-padgett_attr$wealth), ][1:5, ]
-"padgett_attr"
+#' xdensity(padgett, relation = "Marriage")
+"padgett"
 
 #' Pane's training squad
 #'
@@ -646,11 +587,11 @@
 #'
 #' 75 employees of a manufacturing firm in Lexington, Kentucky, collected by
 #' Kristin Scott: four networks among the employees, and survey and
-#' supervisor ratings for each employee in [lexnet_attr]. UCINET's sample file
+#' supervisor ratings for each employee among its attributes. UCINET's sample file
 #' `Datafiles\lexnet`.
 #'
-#' It carries [lexnet_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 75 x 75, four directed relations:
 #' \describe{
@@ -673,18 +614,9 @@
 #' @source Kristin Scott; distributed with UCINET (Borgatti, Everett and
 #'   Freeman 2002) as `lexnet`.
 #' @section Book sections: 8.6.1.
-#' @seealso [lexnet_attr]
-#' @examples
-#' xstructuralholes(lexnet, relation = "Advice")
-"lexnet"
-
-#' Lexnet employee attributes
-#'
-#' Survey scales, supervisor ratings and demographics for the 75 employees of
-#' [lexnet], in the same order. Supervisor ratings are missing for 9
-#' employees.
-#'
-#' @format A data frame, 75 rows keyed by employee id, 81 columns: the
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `lexnet$column`
+#' takes one column): a data frame, 75 rows keyed by employee id, 81 columns: the
 #'   employee's division, department, building, race, education, status and
 #'   full-time status, gender, tenure and rank, survey scales (perceived
 #'   organizational support `pos`, affective commitment `affcom...`, job
@@ -692,32 +624,17 @@
 #'   `ocb`, work-family conflict, PANAS affect, and others) with their items,
 #'   and supervisor ratings. The UCINET file's `gendertext` column is text and
 #'   is left out.
-#' @section Columns used in the book:
-#' \describe{
-#'   \item{gender}{1 = male, 0 = female (as Table 8.12 codes it)}
-#'   \item{tenureyrs}{tenure in years}
-#'   \item{supervisor}{1 = supervisor}
-#'   \item{knowledgeproc}{supervisor's rating, 1-5, of item (a): "great overall
-#'     knowledge of company procedures, products and services"}
-#'   \item{knowledgejob}{supervisor's rating, 1-5, of item (b), reverse-scored:
-#'     "poor overall knowledge of his/her job duties, expectations and
-#'     responsibilities"}
-#'   \item{knowledge}{the mean of `knowledgeproc` and `knowledgejob`}
-#' }
-#' @source As [lexnet].
-#' @section Book sections: 8.6.1.
-#' @seealso [lexnet]
 #' @examples
-#' summary(lexnet_attr[, c("gender", "tenureyrs", "supervisor", "knowledge")])
-"lexnet_attr"
+#' xstructuralholes(lexnet, relation = "Advice")
+"lexnet"
 
 #' Wolfe's primates
 #'
 #' Three months of interaction among a troop of monkeys observed in the wild by
 #' Linda Wolfe as they sported by a river in Ocala, Florida.
 #'
-#' It carries [wolfe_primates_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 20 x 20, two relations:
 #' \describe{
@@ -727,24 +644,17 @@
 #' @source Borgatti, S. P., Everett, M. G., Johnson, J. C. and Agneessens, F.
 #'   *Analyzing Social Networks*. 3rd edition. Sage.
 #' @section Book sections: 7.2.1, 7.2.2 (ASNR).
-#' @seealso [wolfe_primates_attr]
-#' @examples
-#' xrelations(wolfe_primates)
-"wolfe_primates"
-
-#' Primate attributes
-#'
-#' @format A data frame, 20 rows keyed by animal id, 3 columns:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `wolfe_primates$age`
+#' takes one column): a data frame, 20 rows keyed by animal id, 3 columns:
 #' \describe{
 #'   \item{age}{age in years}
 #'   \item{sex}{1 = male, 2 = female}
 #'   \item{rank}{rank in the troop, 1 being highest}
 #' }
-#' @source As [wolfe_primates].
-#' @seealso [wolfe_primates]
 #' @examples
-#' head(wolfe_primates_attr)
-"wolfe_primates_attr"
+#' xrelations(wolfe_primates)
+"wolfe_primates"
 
 #' Workshop ratings at the start and the end
 #'
@@ -781,8 +691,8 @@
 #' flow model to predict, from the network alone, which side each member would
 #' take. Probably the most reused dataset in the field.
 #'
-#' It carries [zachary_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 34 x 34, two relations:
 #' \describe{
@@ -794,25 +704,18 @@
 #'   fission in small groups. *Journal of Anthropological Research*, 33,
 #'   452-473.
 #' @section Book sections: 3.7, 8.3, 11.3-11.5 (ASNR).
-#' @seealso [zachary_attr]
-#' @examples
-#' xdensity(zachary)
-"zachary"
-
-#' Karate club member attributes
-#'
-#' @format A data frame, 34 rows keyed by member id, 3 columns:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `zachary$support`
+#' takes one column): a data frame, 34 rows keyed by member id, 3 columns:
 #' \describe{
 #'   \item{support}{faction membership from a max-flow / min-cut partition}
 #'   \item{supportstrength}{strength of support for the chosen faction}
 #'   \item{club}{which club the member ended up in: 1 = Mr Hi's new club,
 #'     34 = the original club}
 #' }
-#' @source As [zachary].
-#' @seealso [zachary]
 #' @examples
-#' table(zachary_attr$club)
-"zachary_attr"
+#' xdensity(zachary)
+"zachary"
 
 #' Lazega's corporate law firm
 #'
@@ -821,8 +724,8 @@
 #' standard testbed for exponential random graph models, because the three
 #' relations and the rich attribute set let you ask what predicts a tie.
 #'
-#' It carries [lazega_attr] as its node attributes (see [xattributes()]), so
-#' a routine can take one by name without `data =`.
+#' It carries its node attributes (see the Attributes section below and
+#' [xattributes()]), so a routine can take one by name without `data =`.
 #'
 #' @format An `xucinet` object, 71 x 71, three relations:
 #' \describe{
@@ -835,14 +738,9 @@
 #'   University Press. See also Snijders, T. A. B., Pattison, P. E., Robins,
 #'   G. L. and Handcock, M. S. (2006). New specifications for exponential random
 #'   graph models. *Sociological Methodology*, 99-153.
-#' @seealso [lazega_attr]
-#' @examples
-#' xrelations(lazega)
-"lazega"
-
-#' Law firm attorney attributes
-#'
-#' @format A data frame, 71 rows keyed by attorney id, 7 columns:
+#' @section Attributes:
+#' The node attributes the network carries (see [xattributes()]; `lazega$status`
+#' takes one column): a data frame, 71 rows keyed by attorney id, 7 columns:
 #' \describe{
 #'   \item{status}{1 = partner, 2 = associate}
 #'   \item{gender}{1 = male, 2 = female}
@@ -852,11 +750,9 @@
 #'   \item{practice}{1 = litigation, 2 = corporate}
 #'   \item{lawschool}{law school attended, as a code}
 #' }
-#' @source As [lazega].
-#' @seealso [lazega]
 #' @examples
-#' table(lazega_attr$office)
-"lazega_attr"
+#' xrelations(lazega)
+"lazega"
 
 #' Read's New Guinea highland tribes
 #'
@@ -904,46 +800,31 @@
 #'   States v. Armstrong, 1996) Breyer is 1, not 0.5; in E336 (Virginia v.
 #'   Black, 2003) Kennedy and Ginsburg are 0.5, not 1. The cells holding 0.5
 #'   went from 32 to 34, "Ginsberg" became "Ginsburg", and the derived
-#'   attributes in [supremecourt_cases_attr] and [supremecourt_judges_attr]
-#'   were recomputed. The dataset carries this as a note; see [xnotes()].
+#'   attributes (see the Attributes section) were recomputed. The dataset carries this as a note; see [xnotes()].
 #'
 #' @format An `xucinet` object, 376 cases x 9 judges, 2-mode.
 #' @source Borgatti, S. P., Everett, M. G., Johnson, J. C. and Agneessens, F.
 #'   *Analyzing Social Networks*. 3rd edition. Sage.
-#' @seealso [supremecourt_cases_attr], [supremecourt_judges_attr]
-#' @examples
-#' dim(supremecourt)
-#' sum(is.na(as.matrix(supremecourt)))
-#' xnotes(supremecourt)
-"supremecourt"
-
-#' Supreme Court case attributes
+#' @section Attributes:
+#' The network carries one attribute table for both modes (see
+#' [xattributes()]): the cases (the rows), then the justices (the columns),
+#' with a `mode` column saying which, and each variable `NA` for the mode
+#' that lacks it.
 #'
-#' The row-mode attributes of [supremecourt]: one row per case.
-#'
-#' @format A data frame, 376 rows keyed by case id, 2 columns:
+#' Cases: A data frame, 376 rows keyed by case id, 2 columns:
 #' \describe{
 #'   \item{year}{year the case was decided}
 #'   \item{majoritysize}{number of justices in the majority: the row sum of
 #'     [supremecourt], so a 0.5 counts as half}
 #' }
-#' @source As [supremecourt].
-#' @seealso [supremecourt], [supremecourt_judges_attr]
-#' @examples
-#' table(supremecourt_cases_attr$year)
-"supremecourt_cases_attr"
-
-#' Supreme Court justice attributes
 #'
-#' The column-mode attributes of [supremecourt]: one row per justice.
-#'
-#' @format A data frame, 9 rows keyed by justice name, 11 columns:
+#' Justices: A data frame, 9 rows keyed by justice name, 11 columns:
 #'   `timesmajority`, the number of cases in which the justice was in the
 #'   majority (the column sum of [supremecourt], so a 0.5 counts as half),
 #'   then `timesmajority1995` to `timesmajority2004` giving the same count
 #'   within each year.
-#' @source As [supremecourt].
-#' @seealso [supremecourt], [supremecourt_cases_attr]
 #' @examples
-#' supremecourt_judges_attr[, "timesmajority", drop = FALSE]
-"supremecourt_judges_attr"
+#' dim(supremecourt)
+#' sum(is.na(as.matrix(supremecourt)))
+#' xnotes(supremecourt)
+"supremecourt"

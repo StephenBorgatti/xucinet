@@ -1,7 +1,7 @@
 # Blockmodel of a given partition (chapter 12, section 12.4).
 
 tol <- 1e-8
-gender <- function() camp92_attr$Gender
+gender <- function() xattributes(camp92)$Gender
 
 test_that("block densities are the means of the blocks, by hand", {
   m <- as.matrix(campnet)
@@ -78,7 +78,7 @@ test_that("the blocked matrix puts each group together", {
 })
 
 test_that("the report prints", {
-  expect_snapshot(xblockmodel(campnet, camp92_attr$Gender))
+  expect_snapshot(xblockmodel(campnet, xattributes(camp92)$Gender))
 })
 
 test_that("campnet by gender matches UCINET", {

@@ -26,17 +26,25 @@ and peer influence unfold together. The attributes carry the delinquency and
 alcohol measures that make it a standard co-evolution example.
 }
 \details{
-It carries \link{knecht_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  15.6.3, 15.8 (practice 15.7).
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{knecht$column}
+takes one column): a data frame, 26 rows keyed by pupil id, 14 columns: \code{sex2m}
+(2 = male), \code{age} at wave 1, \code{ethnicity}, \code{religion}, \code{delinquencyt1} to
+\code{delinquencyt4}, \code{alcoholt2} to \code{alcoholt4} (alcohol was not measured at
+wave 1), \code{capacityt0}, \code{presencestarts} and \code{presenceends}. As in the
+original files, 0 marks a missing value in \code{ethnicity}, \code{religion} and the
+delinquency scores (1-5); set it to \code{NA} before use.
+}
+
 \examples{
 xrelations(knecht)
-}
-\seealso{
-\link{knecht_attr}
 }
 \keyword{datasets}

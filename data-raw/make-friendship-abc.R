@@ -1,4 +1,4 @@
-# Build data/friendship_abc.rda and data/friendship_abc_attr.rda: networks A, B
+# Build data/friendship_abc.rda and data-raw/attributes/friendship_abc_attr.rda: networks A, B
 # and C of Figure 15.1 (chapter 15), 14 made-up nodes, undirected, with gender.
 # There is no UCINET file for them; the matrices were recovered from the 2022
 # rendered 1e practice for chapter 15 (ASNR_Fig15x1) and checked against the
@@ -31,7 +31,7 @@ stopifnot(sum(m_A * same) / 2 == 19, sum(m_A * !same) / 2 == 10)
 save(friendship_abc, file = "data/friendship_abc.rda", compress = "xz", version = 2)
 source("data-raw/attr-names.R")
 friendship_abc_attr <- lowercase_attributes(friendship_abc_attr, "friendship_abc_attr")
-save(friendship_abc_attr, file = "data/friendship_abc_attr.rda", compress = "xz", version = 2)
+save(friendship_abc_attr, file = "data-raw/attributes/friendship_abc_attr.rda", compress = "xz", version = 2)
 
 # Attach the attribute tables to their networks (#62).
 source("data-raw/attach-attributes.R")

@@ -958,3 +958,20 @@ in the 1-mode table; the centred measures of the 1-mode table have no 2-mode
 counterpart here. The measure is the same from either mode. Opsahl's (2013)
 2-mode clustering coefficient is not computed. `xclusteringcoefficient()`
 and `xcohesion()` still refuse 2-mode data.
+
+## 54. Node-level routines on one relation; network-level ones on all
+
+**Status:** deliberate (Steve, 5 December 2026; asnr2e `docs/prompts/xucinet-interface-decisions.md`,
+A3, A4; xucinet #65, #66).
+
+UCINET's node-level routines loop over every relation of a dataset: `uc_DegreeCentrality.pas`
+allocates its output n x 4 x m and runs `rundegree(r)` for each relation, printing a section per
+relation. xucinet's node-, dyad- and group-level routines use one relation, the first or the one
+named with `relation` (their second argument, after any required argument), because a loop would
+make the path to a column depend on the dataset: `xdegree(eies)$indegree` must mean the same thing
+for one relation and for three. Call the routine once per relation for UCINET's full report. The
+network-level routines (`xdensity()`, `xreciprocity()`, `xcentralization()`, `xtransitivity()`,
+`xcyclicality()`, `xclusteringcoefficient()`, `xcohesion()`, `xhomophily()`) report every relation,
+one row each, as UCINET's do (UCINET's Reciprocity, which reads only the first matrix, is the
+exception they no longer follow). This supersedes the relation part of entry 51 for
+`xreciprocity()`.

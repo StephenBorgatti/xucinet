@@ -1,7 +1,7 @@
 # the report prints
 
     Code
-      xmixing(campnet, camp92_attr$Gender)
+      xmixing(campnet, xattributes(camp92)$Gender)
     Output
       MIXING TABLES
       --------------------------------------------------------------------------------

@@ -679,3 +679,54 @@ node-level results is `dev/design/attributes-plan.md` (decided 25 Nov).
   `xbipartite()` carries the table; `xcombinenodes()` drops it (its nodes are groups).
 - `xsaveuci()` writes a network's attributes by default, as before; shipped networks now
   have some.
+
+## Addendum, 5 December 2026 — the interface (Steve; asnr2e `docs/prompts/xucinet-interface-decisions.md`)
+
+### Guiding principle
+
+xucinet should be usable by people who do not understand R.
+
+- A user should not need to know whether a routine returns a matrix, a data frame or a list.
+  The obvious ways of using a result (`$column`, as `data =`, in a merge, in a save) should
+  work whatever it is.
+- Typing is kept to a minimum: the most common argument of a routine can be given by position.
+- The way to reach a part of a result does not depend on the dataset: `deg$indegree` means the
+  same thing for a single-relation and a multi-relation dataset.
+
+### Argument order (A2, A4, A6)
+
+The argument a routine cannot run without comes right after `net`; `relation` comes next. When
+nothing else is required, `relation` is second (`xdegree(eies, "time_2")`, `xplot(eies,
+"time_1")`); when an attribute is required, it is second and `relation` third
+(`xhomophily(net, "gender", "advice")`). Arguments with defaults (`k`, `min`, `layout`) come after
+`relation` and are given by name. A layout method given as `xplot()`'s second argument, or a
+relation name given where the attribute belongs, stops with a message saying what to write.
+
+### Relations (A3, A4)
+
+Network-level routines report every relation, one row per relation (named by the relation, or by
+the dataset for a single relation), and `relation =` restricts them (`relation_ids()`,
+`rows_by_relation()`). Node-, dyad- and group-level routines use the first relation or the one
+named, so the path to a column of their result does not depend on the dataset. Transformations
+(`xgeodesic()`, `xsymmetrize()`, ...) map every relation, and `xrege()`/`xstructuralequivalence()`
+combine them by design.
+
+### Attributes (A5)
+
+A dataset carries its node attributes (`$attributes`, a data frame keyed by node label); the
+`<dataset>_attr` tables are not exported (their sources are in `data-raw/attributes/`). Printing a
+network lists them. `xaddattributes()` and `xremoveattributes()` change them; `data =` still takes
+a separate table. `xread()` of a nodes-by-variables file returns a data frame (text kept as text);
+`xsave()` of a data frame or a result's node table writes an attribute dataset (`.##h` or `.csv`);
+`.uci` and `.vna` save the network with its attributes unless `attributes = FALSE`;
+`as_igraph()`/`as_network()` carry them as vertex attributes.
+
+`$` on a network (A5c). `net$discipline` is an attribute column, matched ignoring case. The
+network's slots (`data`, `mode`, `directed`, `title`, `notes`, `attributes`) share the `$`
+namespace, and the stacked table of a 2-mode network has a `mode` column. Decision: for the user,
+an attribute column takes priority over a slot of the same name; code inside xucinet always gets
+the slot. `$.xucinet` tells them apart by the environment the call comes from
+(`topenv(parent.frame())` is the package namespace or not), so the package's own reads of
+`net$data`, `net$mode` and the rest are unchanged and a user's attribute called `mode` is reachable
+as `net$mode`. Tests run outside the namespace and see the user's `$`; a test that needs a slot
+reads it with `.subset2()`.

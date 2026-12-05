@@ -1,5 +1,30 @@
 # xucinet 2.0.0.9000 (development)
 
+## Interface decisions (5 December 2026, Steve; #64-#69)
+
+* **Argument order.** The argument a routine cannot run without comes right after `net`, then
+  `relation`. `relation` is now second in `xplot()` (`xplot(eies, "time_1")`; `layout` is given
+  by name), `xlayout()`, `xcliques()`, `xgirvannewman()`, `xbicliques()`,
+  `xlabelpropagation()`, `xcomponents()`, `xcoreperiphery()`, `xfactions()`, `xleiden()`,
+  `xlouvain()` and `xblockoptimize()`; it follows the attribute in `xaltercomposition()`,
+  `xegoaltersimilarity()`, `xdensitybygroups()` and (new) `xhomophily()`. Calls that gave `k`,
+  `min` or `layout` by position must now name them. A layout name, coordinates, or a relation
+  name in the wrong place stops with a message saying what to write.
+* `xdraw()` is another name for `xplot()`.
+* `xdensity()`, `xreciprocity()` and `xcentralization()` report every relation, one row each
+  (`$summary` is a data frame); `relation =` restricts them.
+* **Attributes are carried.** The `<dataset>_attr` tables are no longer exported: each dataset
+  carries its attributes (`xattributes(eies)`, `eies$discipline`, or by name in any routine).
+  New `xaddattributes()` and `xremoveattributes()`. `xmatch(attach = TRUE)` is gone. Printing a
+  network lists its attributes. `xread()` of an attribute file returns a data frame;
+  `xsave()` of a data frame or a result writes an attribute table (`.##h` or `.csv`) instead of
+  treating it as an edge list (#68); `xsave(..., attributes = FALSE)` for `.uci`/`.vna`.
+  `as_igraph()`, `as_network()` and `as_tbl_graph()` carry the attributes as vertex attributes.
+* `xplot()`: a long expression as `nodecolor` or `nodeshape` gets the legend title "Color" or
+  "Shape", and the right margin is as wide as the legend needs. New `legendtitle =`.
+* New `xkcores()` (Network | Regions | K-Core) and dataset `workshop`.
+* Printing a large network names its size and which limit it passes.
+
 ## Multirelational data in four more routines (19 November 2026, #53)
 
 * `xhomophily()` read only the first relation of a multirelational dataset. It

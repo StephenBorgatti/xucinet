@@ -49,10 +49,9 @@
 #'   and of the column nodes, either or both. Give the network alone in `...`.
 #'   Each table is matched to its own mode by label, and the network's node
 #'   sets do not change (`nodes` and `sort` are not used).
-#' @param attach Return the network with the attribute table attached as
-#'   its `$attributes` (see [xattributes()]), instead of the list. For a call
-#'   of one network and one data frame, or of one 2-mode network with `rows`
-#'   and `cols`.
+#' @param attach No longer used: a network carries its attributes, and
+#'   [xaddattributes()] adds a table to them. Giving it is an error that says
+#'   so.
 #' @return A named list, in argument order, of the datasets on the common node
 #'   set. Networks keep their class, mode, directedness, relation stack and
 #'   title; data frames stay data frames. With `rows` and `cols`, a list of the
@@ -75,25 +74,31 @@
 #' m <- xmatch(a, b, nodes = "union")
 #' as.matrix(m[[1]])
 #'
-#' # Attach an attribute table to a network, by node label
-#' net <- xmatch(campnet, camp92_attr, attach = TRUE)
-#' head(xattributes(net))
+#' # Line a network and a table of attributes up on the same nodes
+#' m <- xmatch(campnet, xattributes(camp92))
+#' head(m[[2]])
 #'
-#' # A 2-mode network: one table per mode
-#' sc <- xmatch(supremecourt, rows = supremecourt_cases_attr,
-#'              cols = supremecourt_judges_attr, attach = TRUE)
-#' tail(xattributes(sc)[, 1:4])
+#' # A 2-mode network: a table for each mode, matched to its own nodes
+#' w <- data.frame(group = rep(1:2, 9), row.names = rownames(as.matrix(davis)))
+#' m <- xmatch(davis, rows = w)
+#' head(m$rows)
 #' @export
 xmatch <- function(..., rows = NULL, cols = NULL,
                    nodes = c("first", "intersection", "union", "last"),
                    by = "rownames", sort = c("first", "alphabetical", "numerical"),
-                   fill = 0, attach = FALSE) {
+                   fill = 0, attach = NULL) {
+  if (!is.null(attach)) {
+    stop("xmatch(attach =) is gone: a network carries its attributes, and
+",
+         "  xaddattributes(net, table) adds a table to them (rows = and cols = for a ",
+         "2-mode network).", call. = FALSE)
+  }
   nodes <- match.arg(nodes)
   sort <- match.arg(sort)
   sets <- list(...)
   if (!is.null(rows) || !is.null(cols)) {
     nm <- match_names(sets, match.call(expand.dots = FALSE)$...)
-    return(match_modes(sets, nm, rows, cols, by, attach))
+    return(match_modes(sets, nm, rows, cols, by))
   }
   if (length(sets) < 2) {
     stop("xmatch() lines up two or more datasets; it was given ",
@@ -123,7 +128,6 @@ xmatch <- function(..., rows = NULL, cols = NULL,
   }
   names(out) <- nms
 
-  if (attach) return(match_attach(out, nms))
   out
 }
 
@@ -186,24 +190,10 @@ match_matrix <- function(m, keep, fill) {
   out
 }
 
-match_attach <- function(out, nms) {
-  isnet <- vapply(out, function(x) inherits(x, "xucinet"), logical(1))
-  isdf <- vapply(out, is.data.frame, logical(1))
-  if (sum(isnet) != 1 || sum(isdf) != 1 || length(out) != 2) {
-    stop("attach = TRUE wants exactly one network and one attribute table; ",
-         "this call has ", sum(isnet), " network",
-         if (sum(isnet) == 1) "" else "s", " and ", sum(isdf),
-         " data frame", if (sum(isdf) == 1) "" else "s", ".\n",
-         "  Leave it FALSE and take the list apart yourself.", call. = FALSE)
-  }
-  net <- out[[which(isnet)]]
-  net$attributes <- out[[which(isdf)]]
-  net
-}
 
 # ---- 2-mode: one attribute table per mode (#62) ------------------------------
 
-match_modes <- function(sets, nms, rows, cols, by, attach) {
+match_modes <- function(sets, nms, rows, cols, by) {
   if (length(sets) != 1L) {
     stop("with rows = and cols =, give xmatch() one network; it was given ",
          length(sets), " datasets.", call. = FALSE)
@@ -212,8 +202,8 @@ match_modes <- function(sets, nms, rows, cols, by, attach) {
   if (!identical(net$mode, "2-mode")) {
     stop("rows = and cols = are for a 2-mode network; ", nms[1L], " is 1-mode.
 ",
-         "  For a 1-mode network give the table in the call: ",
-         "xmatch(net, table, attach = TRUE).", call. = FALSE)
+         "  For a 1-mode network give the table in the call: xmatch(net, table).",
+         call. = FALSE)
   }
   m <- relation_matrices(net)[[1L]]
   rl <- rownames(m)
@@ -227,9 +217,7 @@ match_modes <- function(sets, nms, rows, cols, by, attach) {
   }
   rt <- match_mode_table(rows, rl, by, "rows")
   ct <- match_mode_table(cols, cl, by, "cols")
-  if (!attach) return(stats::setNames(list(net, rt, ct), c(nms[1L], "rows", "cols")))
-  net$attributes <- stack_modes(rt, ct)
-  net
+  stats::setNames(list(net, rt, ct), c(nms[1L], "rows", "cols"))
 }
 
 # One mode's table on that mode's labels, in the network's order.

@@ -15,8 +15,8 @@ dataset carries none.
 }
 \description{
 A network can carry a table of node attributes, a data frame keyed by node
-label (its row names). The shipped datasets that have an \verb{_attr} table carry
-it (\code{xattributes(zachary)} is \code{zachary_attr}), a \code{.uci} or VNA file brings
+label (its row names). The shipped datasets carry theirs (\code{xattributes(zachary)},
+and \code{zachary$club} takes one column), a \code{.uci} or VNA file brings
 its own, and \code{\link[=xmatch]{xmatch()}} with \code{attach = TRUE} attaches one by label.
 }
 \details{

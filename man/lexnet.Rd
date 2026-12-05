@@ -34,21 +34,31 @@ lexnet
 \description{
 75 employees of a manufacturing firm in Lexington, Kentucky, collected by
 Kristin Scott: four networks among the employees, and survey and
-supervisor ratings for each employee in \link{lexnet_attr}. UCINET's sample file
+supervisor ratings for each employee among its attributes. UCINET's sample file
 \verb{Datafiles\\lexnet}.
 }
 \details{
-It carries \link{lexnet_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  8.6.1.
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{lexnet$column}
+takes one column): a data frame, 75 rows keyed by employee id, 81 columns: the
+employee's division, department, building, race, education, status and
+full-time status, gender, tenure and rank, survey scales (perceived
+organizational support \code{pos}, affective commitment \code{affcom...}, job
+satisfaction \code{jobsat}, justice, organizational citizenship behaviour
+\code{ocb}, work-family conflict, PANAS affect, and others) with their items,
+and supervisor ratings. The UCINET file's \code{gendertext} column is text and
+is left out.
+}
+
 \examples{
 xstructuralholes(lexnet, relation = "Advice")
-}
-\seealso{
-\link{lexnet_attr}
 }
 \keyword{datasets}

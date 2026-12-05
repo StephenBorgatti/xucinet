@@ -31,18 +31,18 @@ test_that("data = takes a report, and names match ignoring case", {
   r <- resolve_attribute("eigenvector", zachary, cent, "")
   expect_equal(r$values, cent$nodes$eigenvector)
   expect_equal(r$labels, rownames(cent$nodes))
-  expect_equal(resolve_attribute("club", zachary, zachary_attr, "")$values,
-               zachary_attr$Club)
+  expect_equal(resolve_attribute("club", zachary, xattributes(zachary), "")$values,
+               xattributes(zachary)$Club)
   pdf(NULL); on.exit(grDevices::dev.off())
   expect_no_error(xplot(zachary, nodesize = "eigenvector", data = cent))
   expect_no_error(xplot(zachary, nodesize = cent$eigenvector))
-  expect_equal(xhomophily(zachary, attribute = "club", data = zachary_attr)$summary,
-               xhomophily(zachary, attribute = "Club", data = zachary_attr)$summary)
+  expect_equal(xhomophily(zachary, attribute = "club", data = xattributes(zachary))$summary,
+               xhomophily(zachary, attribute = "Club", data = xattributes(zachary))$summary)
 })
 
 test_that("data = takes a list of tables, one per mode of a 2-mode network", {
-  ca <- supremecourt_cases_attr
-  ja <- supremecourt_judges_attr
+  ca <- sc_cases_attr()
+  ja <- sc_judges_attr()
   r <- resolve_attribute("Year", supremecourt, list(ca, ja), "")
   expect_equal(r$labels, rownames(ca))
   r <- resolve_attribute("NoTimesMajority", supremecourt, list(ca, ja), "")

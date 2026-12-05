@@ -42,6 +42,9 @@ for (i in seq_len(nrow(sheet))) {
 overrides <- c(
   xCreateProject     = "xcreateproject",   # not xread: it made a project
   xAddToProject      = "xaddtoproject",    # not xread: it added to one
+  # A network carries its attributes (A5, Steve 5 Dec 2026): adding them to
+  # the 1e project is adding them to the network.
+  xAddAttributesToProject = "xaddattributes",
   xQAPCorrelation    = "xqap",             # not xsimilarities
   xCombineNodes      = "xcombinenodes",    # not xblockmodel
   xPermuteRegression = "xregression",      # not xcorrelation
@@ -95,14 +98,12 @@ withdrawn <- c(
   xCreateProject = paste(
     "xucinet 2.0 has no project object. A UCINET project was a folder of",
     "datasets; here you read each dataset with xread() and keep them in",
-    "whatever R structure suits, a list most often. See ?xread and ?xmatch."),
+    "whatever R structure suits, a list most often. A network carries its own",
+    "attributes (see ?xattributes and ?xaddattributes)."),
   xAddToProject = paste(
     "xucinet 2.0 has no project object. Read the dataset with xread() and",
     "keep it beside the others; xmatch() lines several up on one node set",
     "and xjoin() stacks them into one multi-relation dataset."),
-  xAddAttributesToProject = paste(
-    "xucinet 2.0 has no project object. Attributes live in their own data",
-    "frame; xmatch(net, attributes, attach = TRUE) puts them on the network."),
   # Walktrap: design answer 11.5 (as recommended), following D-7, which drops
   # it because the third edition does not use it.
   xWalkTrap = paste(

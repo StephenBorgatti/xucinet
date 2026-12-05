@@ -23,17 +23,23 @@ is dense with closed triads and some gender homophily, network B is sparse
 and star-like, network C has few triangles but many 4-cycles.
 }
 \details{
-It carries \link{friendship_abc_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  15.2-15.4 (practices 15.1-15.4).
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{friendship_abc$gender}
+takes one column): a data frame, 14 rows keyed by node id (a01-a14), one column:
+\describe{
+\item{gender}{1 = male, 0 = female; seven of each}
+}
+}
+
 \examples{
 xdensity(friendship_abc, relation = "NetworkA")
-}
-\seealso{
-\link{friendship_abc_attr}
 }
 \keyword{datasets}

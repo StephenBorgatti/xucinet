@@ -27,17 +27,26 @@ flow model to predict, from the network alone, which side each member would
 take. Probably the most reused dataset in the field.
 }
 \details{
-It carries \link{zachary_attr} as its node attributes (see \code{\link[=xattributes]{xattributes()}}), so
-a routine can take one by name without \verb{data =}.
+It carries its node attributes (see the Attributes section below and
+\code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
  3.7, 8.3, 11.3-11.5 (ASNR).
 }
 
+\section{Attributes}{
+
+The node attributes the network carries (see \code{\link[=xattributes]{xattributes()}}; \code{zachary$support}
+takes one column): a data frame, 34 rows keyed by member id, 3 columns:
+\describe{
+\item{support}{faction membership from a max-flow / min-cut partition}
+\item{supportstrength}{strength of support for the chosen faction}
+\item{club}{which club the member ended up in: 1 = Mr Hi's new club,
+34 = the original club}
+}
+}
+
 \examples{
 xdensity(zachary)
-}
-\seealso{
-\link{zachary_attr}
 }
 \keyword{datasets}

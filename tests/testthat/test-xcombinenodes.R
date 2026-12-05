@@ -80,8 +80,8 @@ test_that("groups are labelled by the attribute's values", {
 })
 
 test_that("the result is one row and column per group", {
-  gender <- camp92_attr$Gender
-  names(gender) <- rownames(camp92_attr)
+  gender <- xattributes(camp92)$Gender
+  names(gender) <- rownames(xattributes(camp92))
   out <- xcombinenodes(campnet, gender)
   expect_equal(dim(as.matrix(out)), c(2, 2))
   expect_s3_class(out, "xucinet")
@@ -111,8 +111,8 @@ test_that("xcombinenodes names the dataset as the dialog does", {
 })
 
 test_that("the history says what it aggregated by", {
-  gender <- camp92_attr$Gender
-  names(gender) <- rownames(camp92_attr)
+  gender <- xattributes(camp92)$Gender
+  names(gender) <- rownames(xattributes(camp92))
   expect_match(attr(xcombinenodes(campnet, gender), "history"), "2 groups")
 })
 
@@ -125,8 +125,8 @@ test_that("2-mode data is refused, since it needs two partitions", {
 test_that("collapsing by an attribute matches UCINET", {
   skip_if_no_golden("g5_coll_campnet_sum", "transform")
   skip_if_no_golden("g5_coll_campnet_den", "transform")
-  gender <- camp92_attr$Gender
-  names(gender) <- rownames(camp92_attr)
+  gender <- xattributes(camp92)$Gender
+  names(gender) <- rownames(xattributes(camp92))
   expect_equal(unname(as.matrix(xcombinenodes(campnet, gender, method = "sum"))),
                unname(golden_matrix("g5_coll_campnet_sum", "transform")),
                tolerance = tol)
