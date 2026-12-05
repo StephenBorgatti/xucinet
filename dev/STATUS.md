@@ -11,6 +11,12 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **5 Dec 2026 (Steve):** new dataset `workshop`, the 3e book's Matrix 7.2 (17 people at a
+  workshop rating their interaction 0-10 at the start and the end; relations RatingT1, RatingT2),
+  built by `data-raw/make-workshop.R` from the transcription `data-raw/workshop-3e.csv`. Jean's
+  end-of-workshop row is NA (the 3e table printed zeros). Who collected the data is not recorded.
+  Used by ch07 7.7 and Practice 7.8.
+
 - **5 Dec 2026 (#63, for asnr2e #27, ch07 revision):** `xkcores()` added (Network | Regions | K-Core,
   a port of the menu routine Xkcore.pas: dichotomize > 0, symmetrize max, diagonal ignored;
   coreness from `kcore_numbers()`; `$nodes$coreness`, `$matrices$Cores` with nodes, ties and

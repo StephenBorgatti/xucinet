@@ -746,6 +746,34 @@
 #' head(wolfe_primates_attr)
 "wolfe_primates_attr"
 
+#' Workshop ratings at the start and the end
+#'
+#' Ratings of how much 17 people attending a workshop interacted with each of
+#' the others, on a scale from 0 to 10, at the beginning and at the end of the
+#' workshop. The book stacks the two matrices into a 34 x 17 matrix (Matrix 7.2)
+#' and analyses it by correspondence analysis to show how each person's
+#' position moved (Figure 7.28).
+#'
+#' Jean gave no ratings at the end: Jean's row of `RatingT2` is missing (`NA`),
+#' not zero (the 3e table printed zeros). Jean's ratings by the others are
+#' there at both times.
+#'
+#' @format An `xucinet` object, 17 x 17, two valued directed relations:
+#' \describe{
+#'   \item{RatingT1}{rating of interaction (0-10) at the start of the workshop}
+#'   \item{RatingT2}{rating of interaction (0-10) at the end}
+#' }
+#' @source Borgatti, S. P., Everett, M. G., Johnson, J. C. and Agneessens, F.
+#'   *Analyzing Social Networks*. 3rd edition. Sage. Matrix 7.2, transcribed
+#'   (data-raw/make-workshop.R). Who collected the data is not recorded.
+#' @section Book sections: 7.7 (practice 7.8).
+#' @examples
+#' xrelations(workshop)
+#' # The stacked matrix of Matrix 7.2
+#' rbind(as.matrix(workshop, relation = "RatingT1"),
+#'       as.matrix(workshop, relation = "RatingT2"))
+"workshop"
+
 #' Zachary's karate club
 #'
 #' The 34 members of a university karate club observed by Zachary between 1970

@@ -8,7 +8,7 @@ networks <- c("baker_journals", "bkham", "camp92", "campnet", "pv504", "pv960",
               "newfrat", "padgett", "pane_training", "sampson", "trade_pre29",
               "papuan_village", "wolfe_primates", "zachary",
               "lazega", "newguinea", "supremecourt", "friendship_abc", "callcenter",
-              "lexnet")
+              "lexnet", "workshop")
 attributes <- c("camp92_attr", "pv504_attr", "eies_attr", "knecht_attr",
                 "hightech_attr", "padgett_attr", "wolfe_primates_attr",
                 "zachary_attr", "lazega_attr",
@@ -249,4 +249,18 @@ test_that("lexnet has its four relations and reproduces Table 8.12 (book 8.6.1)"
   m2 <- stats::lm(knowledge ~ gender + tenureyrs + supervisor + Constraint, d)
   expect_equal(round(stats::coef(m2)[["Constraint"]], 3), -0.785)
   expect_equal(round(summary(m2)$r.squared, 3), 0.243)
+})
+
+test_that("workshop keeps Jean's missing end-of-workshop ratings as NA", {
+  w <- get_data("workshop")
+  expect_equal(xrelations(w), c("RatingT1", "RatingT2"))
+  t1 <- as.matrix(w, relation = "RatingT1")
+  t2 <- as.matrix(w, relation = "RatingT2")
+  expect_equal(dim(t1), c(17L, 17L))
+  expect_true(all(is.na(t2["JEAN", colnames(t2) != "JEAN"])))
+  expect_false(anyNA(t2[rownames(t2) != "JEAN", ]))
+  expect_false(anyNA(t1))
+  # Matrix 7.2's first and last cells
+  expect_equal(unname(t1["SUE", "MARY"]), 5)
+  expect_equal(unname(t2["SASHA", "DELORES"]), 9)
 })
