@@ -1344,8 +1344,13 @@ list reader (spreadsheet import, DL edgelist and nodelist formats, `xread()`):
    the nodelist reading and say so, suggesting `layout =`. Always report the layout used and the
    nodes coded as non-respondents.
 
-**What xucinet does:** `xread()` reads ragged files as nodelists; NA handling in list formats not
-yet as above.
+**What xucinet does:** rules 1-7 since 5 December 2026 (#71): `xread(na = )`, `xfromedgelist()`,
+`xfromnodelist()` and the DL edgelist and nodelist readers (`nodelist_pairs()`,
+`mark_nonrespondents()` in R/io-delim.R). DL has no missing-value keyword of its own (G1Tools
+`udlm.pas` has none), so DL takes `NA`, `.` as a value, and `xreaddl(na = )`. A contradictory line
+is an error naming the line of the file. Directed by default for node lists; with `directed =
+FALSE`, a tie reported by one side stands against a non-respondent's missing cell, and a 0 against
+it stays missing. UCINET side still pending (asnr2e `docs/prompts/missing-in-lists.md` part B).
 
 **Fix:** as above in both programs; ASNR 2e ch05 (5.3.2, 5.3.3, 5.4.2, 5.4.3, Tables 5.2-5.3)
 already describes this convention.

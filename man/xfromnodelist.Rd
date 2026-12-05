@@ -4,7 +4,14 @@
 \alias{xfromnodelist}
 \title{Build a network from a node list}
 \usage{
-xfromnodelist(df, ego = 1, directed = TRUE, mode = NULL, title = NULL)
+xfromnodelist(
+  df,
+  ego = 1,
+  directed = TRUE,
+  mode = NULL,
+  title = NULL,
+  na = "NA"
+)
 }
 \arguments{
 \item{df}{A data frame.}
@@ -20,6 +27,13 @@ evidence rather than proof - a strict hierarchy has disjoint columns and
 is still 1-mode - so pass \code{mode} to settle it either way.}
 
 \item{title}{Dataset name.}
+
+\item{na}{The missing-value codes (\code{"NA"} by default). An ego followed by
+a code alone is a non-respondent: its row of the matrix is missing (the
+diagonal stays 0), and ties to it from other rows are kept. An ego with no
+alters is a node that named no one. A code anywhere else in a row
+(\verb{john,NA,jane}), or a non-respondent who also names alters on another
+row, is an error naming the row; one missing tie is written \code{alter:NA}.}
 }
 \value{
 An \code{xucinet} object.

@@ -364,6 +364,132 @@ test_that("a label containing a colon stays a label", {
   expect_equal(m2["z", "x:y"], 1)
 })
 
+# ---- non-respondents and missing ties in lists (UCINET-ISSUES 46; #71) ------
+
+# ASN 2e 5.3.3: "Bill Jane John / Mary / John NA": Bill names Jane and John,
+# Jane and Mary are isolates, John did not respond.
+bmj_check <- function(m) {
+  expect_setequal(rownames(m), c("bill", "jane", "john", "mary"))
+  expect_equal(unname(m["bill", c("jane", "john", "mary")]), c(1, 1, 0))
+  expect_equal(sum(m["jane", ]), 0)
+  expect_equal(sum(m["mary", ]), 0)
+  expect_true(all(is.na(m["john", c("bill", "jane", "mary")])))
+  expect_equal(m["john", "john"], 0)
+  expect_false(anyNA(m[, "john"][-match("john", rownames(m))]))
+}
+
+test_that("a node list marks a non-respondent and keeps isolates", {
+  p <- csvfile("bill,jane,john", "mary,,", "john,NA,")
+  expect_message(net <- xread(p), "1 node coded as non-respondent: john")
+  bmj_check(as.matrix(net))
+  expect_false("NA" %in% rownames(as.matrix(net)))
+  # The same in DL, and in xlsx-shaped (unpadded) csv.
+  dl <- xreaddl(dlfile("DL N=4 FORMAT=NODELIST1", "LABELS EMBEDDED", "DATA:",
+                       "bill jane john", "mary", "john NA"))
+  bmj_check(as.matrix(dl))
+  expect_message(xread(csvfile("bill,jane,john", "mary", "john,NA")), "non-respondent")
+})
+
+test_that("an edge list marks a non-respondent and keeps a name-only row", {
+  p <- csvfile("bill,jane", "bill,john", "mary,", "john,NA")
+  expect_message(net <- xread(p), "Read as an edgelist")
+  bmj_check(as.matrix(net))
+  dl <- xreaddl(dlfile("DL N=4 FORMAT=EDGELIST1", "LABELS EMBEDDED", "DATA:",
+                       "bill jane", "bill john", "mary", "john NA"))
+  bmj_check(as.matrix(dl))
+})
+
+test_that("a valued edge list with a name-only row is an edge list (rule 7)", {
+  p <- csvfile("bill,jane,2", "bill,john,1", "mary,,", "jane,john,3")
+  expect_message(net <- xread(p), "Read as an edgelist")
+  m <- as.matrix(net)
+  expect_equal(m["bill", "jane"], 2)
+  expect_equal(m["jane", "john"], 3)
+  expect_equal(sum(m["mary", ]), 0)
+  # A non-respondent row in it, and a missing value code in the third column.
+  m2 <- as.matrix(xread(csvfile("bill,jane,2", "bill,john,NA", "mary,,", "john,NA,")))
+  expect_true(is.na(m2["bill", "john"]))
+  expect_true(all(is.na(m2["john", c("bill", "jane", "mary")])))
+})
+
+test_that("a code as a tie value is one missing cell", {
+  m <- as.matrix(xread(csvfile("bill,jane,NA", "bill,john,1", "jane,john,2")))
+  expect_true(is.na(m["bill", "jane"]))
+  expect_equal(sum(is.na(m)), 1)
+  m2 <- as.matrix(xread(csvfile("bill,jane:NA,john", "jane,john", "john,")))
+  expect_true(is.na(m2["bill", "jane"]))
+  expect_equal(m2["bill", "john"], 1)
+  expect_equal(sum(is.na(m2)), 1)
+})
+
+test_that("contradictory lines are errors that name the line", {
+  expect_error(xread(csvfile("bill,jane,1", "jane,bill,2", "john,NA,3")),
+               "line 3 \\(\"john NA 3\"\\).*non-respondent")
+  expect_error(xread(csvfile("bill,jane,john", "john,NA,jane", "jane,,")),
+               "line 2 \\(\"john NA jane\"\\)")
+  expect_error(xread(csvfile("bill,jane", "john,NA", "john,bill")),
+               "john is marked as a non-respondent")
+  expect_error(xreaddl(dlfile("DL N=2 FORMAT=EDGELIST1", "LABELS EMBEDDED", "DATA:",
+                              "a b", "b NA 3")),
+               "data line 2 \\(\"b NA 3\"\\)")
+})
+
+test_that("na = declares other missing-value codes", {
+  p <- csvfile("bill,jane,john", "mary,,", "john,-999,")
+  bmj_check(as.matrix(xread(p, na = c("NA", "-999"))))
+  e <- as.matrix(xread(csvfile("bill,jane,-999", "bill,john,1", "jane,john,2"), na = "-999"))
+  expect_true(is.na(e["bill", "jane"]))
+  v <- as.matrix(xread(csvfile("bill,jane:-999,john:2", "jane,", "john,"), na = "-999"))
+  expect_true(is.na(v["bill", "jane"]))
+  expect_equal(v["bill", "john"], 2)
+  # In a matrix, a code is a missing cell, not a category.
+  mm <- as.matrix(xread(csvfile(",a,b,c", "a,0,1,-999", "b,1,0,NA", "c,0,1,0"),
+                        na = c("NA", "-999")))
+  expect_true(is.na(mm["a", "c"]) && is.na(mm["b", "c"]))
+  expect_equal(mm["c", "b"], 1)
+})
+
+test_that("numeric node names keep the node list reading and say so", {
+  p <- csvfile("1,2,3", "2,1,", "3,,", "4,1,")
+  expect_message(net <- xread(p), "could also be a valued edgelist")
+  expect_equal(dim(net), c(4, 4))
+  expect_message(e <- xread(p, layout = "edgelist"), NA)
+  expect_equal(as.matrix(e)["1", "2"], 3)
+})
+
+test_that("xfromedgelist() and xfromnodelist() take the rules directly", {
+  df <- data.frame(from = c("bill", "bill", "mary", "john"),
+                   to = c("jane", "john", NA, NA))
+  # From read.csv() an NA arrives as NA, and a blank as "".
+  df$to[3] <- ""
+  expect_message(net <- xfromedgelist(df), "non-respondent: john")
+  bmj_check(as.matrix(net))
+  nl <- data.frame(ego = c("bill", "mary", "john"), a1 = c("jane", "", "NA"),
+                   a2 = c("john", "", ""))
+  expect_message(bmj_check(as.matrix(xfromnodelist(nl))), "non-respondent")
+  # Undirected: a tie reported by one side stands, a non-respondent's other
+  # cells stay missing.
+  u <- as.matrix(suppressMessages(xfromnodelist(nl, directed = FALSE)))
+  expect_equal(u["john", "bill"], 1)
+  expect_true(is.na(u["john", "mary"]))
+})
+
+test_that("labels = FALSE reads an unlabelled square grid as a matrix (5.4.1)", {
+  p <- csvfile("0,1,0,1", "1,0,1,0", "0,1,0,0", "1,0,0,0")
+  expect_message(net <- xread(p, labels = FALSE), "no labels")
+  expect_equal(unname(as.matrix(net)),
+               matrix(c(0,1,0,1, 1,0,1,0, 0,1,0,0, 1,0,0,0), 4, byrow = TRUE))
+  expect_equal(rownames(as.matrix(net)), as.character(1:4))
+  # Still overridable.
+  e <- suppressMessages(xread(p, labels = FALSE, layout = "edgelist"))
+  expect_false(identical(dim(e), c(4L, 4L)))
+})
+
+test_that("xsave() names the network, not its value, in the attributes message", {
+  f <- tempfile(fileext = ".csv")
+  expect_message(xsave(eies, f), "xsave\\(xattributes\\(eies\\)")
+})
+
 test_that("a space-separated .txt is refused, naming the formats xread() reads", {
   p <- tempfile(fileext = ".txt")
   writeLines(c("Bill Jane John", "Mary", "John Jane"), p)

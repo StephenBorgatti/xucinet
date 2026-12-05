@@ -14,9 +14,13 @@ batch at the end.** Design questions for all remaining chapters are batched in
 - **5 Dec 2026, valued node lists (#70; asnr2e docs/prompts/valued-nodelist.md):** `xread()` of a
   csv/xlsx node list reads `alter:value` (one parser, `split_alter_values()` in R/io-delim.R,
   shared with `dl_nodelist()`); `:NA` and `:.` are missing; a label with a colon stays a label.
-  A space/tab-separated .txt (not DL) stops with a message. Not done: entry 46 of
-  UCINET-ISSUES (`xread(na =)`, "john NA" as a non-respondent row; today it makes a node "NA"),
-  asnr2e `docs/prompts/missing-in-lists.md` part A, which the ch05 text already describes.
+  A space/tab-separated .txt (not DL) stops with a message.
+- **5 Dec 2026, missing values in lists (#71; UCINET-ISSUES 46, rules 1-7; asnr2e
+  `docs/prompts/missing-in-lists.md` part A):** `na =` in `xread()`, `xfromedgelist()`,
+  `xfromnodelist()`, `xreaddl()`; name-only rows, non-respondents ("john NA"), NA tie values,
+  errors naming the line, rule-7 detection, layout and non-respondent messages. Also
+  `xread(labels = FALSE)` reads an unlabelled matrix (was an edge list) and `xsave()`'s attribute
+  message names the network. DIFFERENCES 55 (UCINET fix pending). Part B (UCINET) not run.
 - **5 Dec 2026, interface decisions (Steve; asnr2e docs/prompts/xucinet-interface-decisions.md;
   #64-#69):** relation second after any required argument (A2, A4, A6), network-level routines
   report every relation (A3), datasets carry their attributes and the `_attr` datasets are gone
@@ -745,8 +749,9 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
 
 ## Next
 
-- Entry 46 of dev/UCINET-ISSUES.md (non-respondents and `na =` in list formats): asnr2e
-  `docs/prompts/missing-in-lists.md` part A, never run; ch05 5.3.3-5.4.3 describe it.
+- Entry 46, UCINET side: asnr2e `docs/prompts/missing-in-lists.md` part B (in C:\Dev\ucinet).
+- `xsave(net, "x.xlsx")` is not implemented, and ch05 5.7.2 and Practice 5.11 say it is
+  (asnr2e T77, STATUS question 25 item 5): an .xlsx writer needs a Suggests package (writexl).
 0. #38 and #39 done; their book side is asnr2e T34-T37, the practice prompt
    `docs/prompts/ch14-table143-practice143.md` and `asnr2e/STATUS.md`.
    UCINET side of the Supreme Court corrections: rebuild both `Datafiles.zip` in the ucinet

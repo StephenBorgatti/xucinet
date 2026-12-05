@@ -94,9 +94,24 @@ detect_layout_grid <- function(g, has_header = detect_header(g)) {
   nc <- ncol(g)
   if (!nrow(body)) return("matrix")
 
-  # A node list is the only one of the three that is ragged: ego names as many
-  # alters as it has, and the rest of the row is blank.
-  if (is_ragged(body)) return("nodelist")
+  # A node list is ragged: ego names as many alters as it has, and the rest of
+  # the row is blank. So is a valued edge list with a name-only row (an isolate
+  # or a non-respondent), which is told apart by its third entries: all numbers
+  # or missing-value codes (UCINET-ISSUES 46, rule 7). Missing-value codes reach
+  # here as "0" (see xread()). When the node names are numbers too, both
+  # readings fit; the node list is kept and the caller says so.
+  if (is_ragged(body)) {
+    third <- if (nc == 3L) body[, 3] else character(0)
+    if (nc == 3L && any(nzchar(third)) && is_numericish(third)) {
+      if (is_numericish(body[, 1:2, drop = FALSE])) {
+        attr_layout <- "nodelist"
+        attr(attr_layout, "ambiguous") <- TRUE
+        return(attr_layout)
+      }
+      return("edgelist")
+    }
+    return("nodelist")
+  }
 
   rest <- seq_len(nc)[-1]
   first_numeric <- is_numericish(body[, 1])
@@ -188,30 +203,119 @@ grid_to_edgelist <- function(g, has_header) {
     nm <- if (has_header && nzchar(g[1, j])) g[1, j] else paste0("value", j - 2L)
     df[[nm]] <- body[, j]
   }
+  # So that an error can name the line of the file, not of the data.
+  attr(df, "first_line") <- if (has_header) 2L else 1L
   df
 }
 
 # A valued node list writes each alter as alter:value ("Chandler Joey:2
-# Monica:3 Phoebe:1", ASN 2e 5.3.3, Figure 5.9). Only a number, ".", or NA
-# after the LAST colon is a value, so a label that contains a colon ("Dr:Who")
-# stays a label; "." and NA give a missing cell; an alter with no value gets 1.
-# One rule for the DL nodelist formats (dl_nodelist()) and for spreadsheet
-# node lists (xfromnodelist()).
-alter_value_pattern <- "^(.+):(\\.|NA|[-+]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)$"
+# Monica:3 Phoebe:1", ASN 2e 5.3.3, Figure 5.9). Only a number, ".", or a
+# missing-value code after the LAST colon is a value, so a label that contains
+# a colon ("Dr:Who") stays a label; "." and the codes give a missing cell; an
+# alter with no value gets 1. One rule for the DL nodelist formats
+# (dl_nodelist()) and for spreadsheet node lists (xfromnodelist()).
+alter_value_pattern <- function(na = "NA") {
+  codes <- gsub("([][{}()+*^$|\\\\?.-])", "\\\\\\1", na[nzchar(na)])
+  paste0("^(.+):(", paste(c("\\.", codes, "[-+]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?"),
+                           collapse = "|"), ")$")
+}
 
-split_alter_values <- function(x) {
+split_alter_values <- function(x, na = "NA") {
   x <- as.character(x)
-  valued <- !is.na(x) & grepl(alter_value_pattern, x)
+  pat <- alter_value_pattern(na)
+  valued <- !is.na(x) & grepl(pat, x)
   vals <- rep(1, length(x))
-  v <- sub(alter_value_pattern, "\\2", x[valued])
-  vals[valued] <- ifelse(v %in% c(".", "NA"), NA_real_, suppressWarnings(as.numeric(v)))
-  x[valued] <- sub(alter_value_pattern, "\\1", x[valued])
+  v <- sub(pat, "\\2", x[valued])
+  vals[valued] <- ifelse(v %in% c(".", na), NA_real_, suppressWarnings(as.numeric(v)))
+  x[valued] <- sub(pat, "\\1", x[valued])
   list(alter = x, value = vals, valued = valued)
+}
+
+# ---- non-respondents and missing ties in lists (UCINET-ISSUES 46) ------------
+#
+# The rules, the same for spreadsheet and DL lists (Steve, 3 Oct 2026):
+#   1. A row with only a name: the node exists and names no one. Not missing.
+#   2. A name followed by the missing-value code: a non-respondent. Its row is
+#      missing (diagonal 0); ties to it from other rows are kept.
+#   3. A code as a tie value (edge list third column, alter:NA): one missing cell.
+#   4. A node that appears only as an alter: its row is 0s, as before.
+#   5. Contradictory lines are errors that name the line.
+#   6. The code is NA unless the caller declares others (xread(na = )).
+
+# One error format for every contradictory line, so the reader can find it.
+list_line_error <- function(i, tokens, why, where = "line") {
+  stop(where, " ", i, " (\"", paste(tokens, collapse = " "), "\"): ", why, call. = FALSE)
+}
+
+# Node-list rows (each a character vector: ego, then the non-blank cells) to
+# ego-alter pairs, values and non-respondents.
+nodelist_pairs <- function(rows, na = "NA", where = "line", line = seq_along(rows)) {
+  egos <- vapply(rows, `[`, character(1), 1)
+  s <- r <- character(0)
+  nonresp <- character(0)
+  for (i in seq_along(rows)) {
+    alt <- rows[[i]][-1]
+    if (!length(alt)) next
+    code <- alt %in% na
+    if (code[1] && length(alt) == 1L) {
+      nonresp <- c(nonresp, egos[i])
+      next
+    }
+    if (any(code)) {
+      list_line_error(line[i], rows[[i]], paste0(
+        "a missing-value code straight after ego marks a non-respondent and must stand ",
+        "alone. To mark one tie as missing, write alter:", na[1], "."), where)
+    }
+    s <- c(s, rep(egos[i], length(alt)))
+    r <- c(r, alt)
+  }
+  clash <- intersect(nonresp, s)
+  if (length(clash)) {
+    i <- which(egos == clash[1] & vapply(rows, length, integer(1)) == 2L)[1]
+    list_line_error(line[i], rows[[i]], paste0(
+      clash[1], " is marked as a non-respondent but also names alters on another line."),
+      where)
+  }
+  av <- split_alter_values(r, na)
+  list(egos = egos, s = s, r = av$alter, v = av$value, nonresp = unique(nonresp))
+}
+
+# A non-respondent's row is missing; its diagonal follows the usual rule (0).
+mark_nonrespondents <- function(m, nonresp, onemode = TRUE) {
+  if (!length(nonresp)) return(m)
+  m[nonresp, ] <- NA
+  if (onemode) m[cbind(nonresp, nonresp)] <- 0
+  m
+}
+
+# Symmetrising by max when a cell may be missing: a tie reported by one side
+# stands (bill names john, john did not answer: the tie is there); a 0 against
+# a missing cell stays missing, since the other side might have named it.
+symmetrize_known <- function(m) {
+  tm <- t(m)
+  out <- pmax(m, tm)
+  known <- ifelse(is.na(m), tm, m)
+  stands <- is.na(out) & xor(is.na(m), is.na(tm)) & !is.na(known) & known > 0
+  out[stands] <- known[stands]
+  dimnames(out) <- dimnames(m)
+  out
+}
+
+report_nonrespondents <- function(net, nonresp) {
+  if (!length(nonresp)) return(net)
+  msg <- paste0(length(nonresp), if (length(nonresp) == 1L) " node" else " nodes",
+                " coded as non-respondent", if (length(nonresp) == 1L) "" else "s", ": ",
+                paste(nonresp, collapse = ", "), ".")
+  message(msg)
+  attr(net, "history") <- c(attr(net, "history"), msg)
+  net
 }
 
 grid_to_nodelist <- function(g, has_header) {
   body <- if (has_header) g[-1, , drop = FALSE] else g
-  as.data.frame(body, stringsAsFactors = FALSE)
+  df <- as.data.frame(body, stringsAsFactors = FALSE)
+  attr(df, "first_line") <- if (has_header) 2L else 1L
+  df
 }
 
 # ---- attribute tables (A5f, Steve 5 Dec 2026) --------------------------------

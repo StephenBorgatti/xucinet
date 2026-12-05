@@ -1,5 +1,25 @@
 # xucinet 2.0.0.9000 (development)
 
+## Non-respondents and missing ties in lists (5 December 2026, #71; UCINET-ISSUES 46)
+
+* New `na =` in `xread()`, `xfromedgelist()`, `xfromnodelist()` and `xreaddl()`: the
+  missing-value codes, `"NA"` by default (`na = c("NA", "-999")`, like `read.csv()`'s
+  `na.strings`). In a matrix or attribute table a code is a missing cell (it used to make the
+  column categorical).
+* Edge lists and node lists, spreadsheet and DL alike (ASN 2e 5.3.2-5.4.3): a row with only a
+  name is a node that named no one; a name followed by a code (`john,NA`) is a non-respondent,
+  whose row is missing (diagonal 0) while ties to it are kept; a code as a tie value
+  (`bill,jane,NA`, `jane:NA`) is one missing tie. Before, `john,NA` made a node called "NA", and
+  a name-only edge-list row a node called "". Contradictory lines (`john,NA,3`, `john,NA,jane`, a
+  non-respondent with ties of their own) are errors naming the line.
+* A ragged file whose third entries are all numbers or codes is a valued edge list, even with
+  name-only rows; with numeric node names it stays a node list, with a message.
+* `xread()` reports the layout it used, and the list readers name the non-respondents.
+* `xread(labels = FALSE)` reads a square grid of numbers as an unlabelled matrix (5.4.1); it was
+  being read as an edge list.
+* `xsave()`'s message about saving a network's attributes names the network, not its deparsed
+  value.
+
 ## Valued node lists in spreadsheets (5 December 2026, #70)
 
 * `xread()` of a `.csv` or `.xlsx` node list now reads `alter:value` cells (ASN 2e 5.3.3,

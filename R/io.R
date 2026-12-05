@@ -20,6 +20,13 @@
 #' @param directed,mode,title Passed to [as_xucinet()].
 #' @param duplicates For an edge list, what to do when the same pair is listed
 #'   more than once. See [xfromedgelist()]; `"sum"` by default.
+#' @param na The codes that mean a missing value, like `read.csv()`'s
+#'   `na.strings`: `"NA"` by default, `na = c("NA", "-999")` to add one. In a
+#'   matrix or attribute table a code is a missing cell. In an edge list or node
+#'   list, a name followed by a code is a non-respondent (its row of the matrix
+#'   is missing), and a code as a tie value (`bill,jane,NA`, `jane:NA`) is one
+#'   missing tie; a row with only a name is a node that named no one. See
+#'   [xfromedgelist()] and [xfromnodelist()].
 #' @param ... Reserved.
 #' @return An `xucinet` object; for an attribute table, a data frame keyed by
 #'   node label (text columns stay text), to give to [xaddattributes()] or as
@@ -32,7 +39,7 @@
 #' @export
 xread <- function(file, filetype = NULL, layout = NULL, sheet = 1, labels = TRUE,
                   directed = NULL, mode = NULL, title = NULL,
-                  duplicates = c("sum", "last", "error"), ...) {
+                  duplicates = c("sum", "last", "error"), na = "NA", ...) {
   duplicates <- match.arg(duplicates)
   if (is.null(filetype)) {
     shipped <- shipped_dataset(file)
@@ -51,7 +58,7 @@ xread <- function(file, filetype = NULL, layout = NULL, sheet = 1, labels = TRUE
     return(xreaduci(file, directed = directed, mode = mode, title = title))
   }
   if (filetype == "dl") {
-    return(xreaddl(file, directed = directed, mode = mode, title = title))
+    return(xreaddl(file, directed = directed, mode = mode, title = title, na = na))
   }
   if (filetype == "vna") {
     return(xreadvna(file, directed = directed, mode = mode, title = title))
@@ -62,10 +69,33 @@ xread <- function(file, filetype = NULL, layout = NULL, sheet = 1, labels = TRUE
     xlsx = read_xlsx_grid(file, sheet)
   )
   check_whitespace_txt(g, file)
-  has_header <- if (is.null(labels) || isTRUE(labels)) detect_header(g) else FALSE
+  # Missing-value codes are text in the grid. For detecting the layout they
+  # stand in as a number, so that "john,NA" does not make a column look like
+  # names; a matrix or attribute table then gets them as blanks (missing); the
+  # list readers get them as they are, because there "john NA" means a
+  # non-respondent rather than a missing alter.
+  na_cell <- matrix(g %in% na, nrow(g), ncol(g))
+  gd <- g
+  gd[na_cell] <- "0"
+  # For the header, a code is a blank: "john,NA" under "bill,jane,john" must
+  # not make column 2 look like a column of numbers with a name on top.
+  gh <- g
+  gh[na_cell] <- ""
+  has_header <- if (is.null(labels) || isTRUE(labels)) detect_header(gh) else FALSE
+  # labels = FALSE is what ASN 2e 5.4.1 tells a reader to add for a matrix with
+  # no labels. A square grid of numbers is then that matrix: detection alone
+  # would see repeated 0s and 1s in its first two columns and call it an edge
+  # list.
+  if (is.null(layout) && isFALSE(labels) && nrow(g) == ncol(g) && is_numericish(gd)) {
+    layout <- "matrix"
+    message("Read as an adjacency matrix with no labels; the nodes are numbered. ",
+            "layout = \"edgelist\" reads it as an edgelist.")
+  }
   if (is.null(layout)) {
-    layout <- detect_layout_grid(g, has_header)
-    if (layout == "matrix" && is_attribute_grid(g, has_header)) {
+    layout <- detect_layout_grid(gd, has_header)
+    ambiguous <- isTRUE(attr(layout, "ambiguous"))
+    layout <- as.vector(layout)
+    if (layout == "matrix" && is_attribute_grid(gd, has_header)) {
       layout <- "attributes"
       message("Read as an attribute table: ", nrow(g) - 1L, " nodes by ", ncol(g) - 1L,
               if (ncol(g) == 2L) " variable" else " variables",
@@ -73,17 +103,27 @@ xread <- function(file, filetype = NULL, layout = NULL, sheet = 1, labels = TRUE
     } else if (layout == "matrix" && has_header &&
                !length(intersect(g[-1, 1], g[1, -1])) && ncol(g) > 2L) {
       message("Read as a 2-mode network. layout = \"attributes\" reads it as an attribute table.")
+    } else if (ambiguous) {
+      message("Read as a nodelist. The node names are numbers, so it could also be a valued ",
+              "edgelist; layout = \"edgelist\" reads it as one.")
+    } else {
+      others <- setdiff(c("matrix", "edgelist", "nodelist"), layout)
+      message("Read as ", switch(layout, matrix = "an adjacency matrix",
+                                 edgelist = "an edgelist", nodelist = "a nodelist"),
+              "; layout = \"", others[1], "\" or \"", others[2],
+              "\" reads it another way.")
     }
   }
   layout <- match.arg(tolower(layout), c("matrix", "edgelist", "nodelist", "attributes"))
+  if (layout %in% c("matrix", "attributes")) g[na_cell] <- ""
   if (layout == "attributes") return(grid_to_attributes(g, has_header))
   switch(layout,
     matrix   = as_xucinet(grid_to_matrix(g, has_header), directed = directed,
                           mode = mode, title = title),
     edgelist = xfromedgelist(grid_to_edgelist(g, has_header), directed = directed,
-                             duplicates = duplicates, mode = mode, title = title),
+                             duplicates = duplicates, mode = mode, title = title, na = na),
     nodelist = xfromnodelist(grid_to_nodelist(g, has_header), directed = directed,
-                             mode = mode, title = title)
+                             mode = mode, title = title, na = na)
   )
 }
 
@@ -196,27 +236,74 @@ read_xlsx_grid <- function(file, sheet = 1) {
 #'   `"error"` refuses. The count is reported and recorded in the result's
 #'   `history` attribute.
 #' @param title Dataset name.
+#' @param na The missing-value codes (`"NA"` by default; an `NA` in the data
+#'   frame counts too). A row with only a name (receiver blank) adds a node
+#'   that named no one. A name followed by a code as receiver is a
+#'   non-respondent: its row of the matrix is missing (the diagonal stays 0),
+#'   and ties to it from other rows are kept. A code as the value is one
+#'   missing tie. A non-respondent row with a value, or a non-respondent who
+#'   also has ties of their own, is an error naming the row.
 #' @return An `xucinet` object.
 #' @export
 xfromedgelist <- function(df, from = 1, to = 2, weight = NULL, directed = NULL,
                           duplicates = c("sum", "last", "error"),
-                          mode = NULL, title = NULL) {
+                          mode = NULL, title = NULL, na = "NA") {
   if (is.null(title)) title <- deparse1(substitute(df))
   s <- as.character(df[[from]]); r <- as.character(df[[to]])
-  twomode <- detect_two_mode(s, r, mode)
+  s[is.na(s)] <- ""
+  extra <- if (is.null(weight)) setdiff(seq_along(df), c(from, to)) else weight
+  # The value columns with codes turned into NA, and which cells hold anything.
+  is_code <- function(x) is.na(x) | as.character(x) %in% na
+  filled <- function(x) !is_code(x) & nzchar(trimws(as.character(x)))
+  has_value <- if (length(extra)) {
+    Reduce(`|`, lapply(extra, function(k) filled(df[[k]])))
+  } else rep(FALSE, nrow(df))
+  r_code <- is_code(r)
+  r[is.na(r)] <- ""
+  r_blank <- !r_code & !nzchar(r)
+  # Rules 1, 2 and 5 of UCINET-ISSUES 46: a name alone is a node that named no
+  # one; a name and a code is a non-respondent; either with a value is a
+  # contradiction.
+  tokens <- function(i) {
+    x <- c(s[i], r[i], vapply(extra, function(k) as.character(df[[k]][i]), ""))
+    x[is.na(x)] <- "NA"
+    x[nzchar(x)]
+  }
+  offset <- (if (is.null(attr(df, "first_line"))) 1L else attr(df, "first_line")) - 1L
+  for (i in which(nzchar(s) & (r_code | r_blank) & has_value)) {
+    list_line_error(i + offset, tokens(i), if (r_code[i])
+      "a non-respondent (a name followed by a missing-value code) cannot have a tie value."
+      else "a value with no receiver.")
+  }
+  tie <- nzchar(s) & !r_code & !r_blank
+  nonresp <- unique(s[nzchar(s) & r_code])
+  clash <- intersect(nonresp, s[tie])
+  if (length(clash)) {
+    i <- which(s == clash[1] & r_code)[1]
+    list_line_error(i + offset, tokens(i), paste0(clash[1], " is marked as a non-respondent but ",
+                                         "also has ties of their own on other rows."))
+  }
+  egos <- s[nzchar(s)]
+  twomode <- detect_two_mode(egos, r[tie], mode)
   if (twomode) {
-    rlab <- unique(s); clab <- unique(r)
+    rlab <- unique(egos); clab <- unique(r[tie])
   } else {
-    rlab <- clab <- unique(c(s, r))
+    rlab <- clab <- unique(c(egos, r[tie]))
+  }
+  as_values <- function(x) {
+    x <- as.character(x)
+    x[x %in% na] <- NA
+    suppressWarnings(as.numeric(x))
   }
   duplicates <- match.arg(duplicates)
   dups <- 0L
-  build <- function(w, rows = rep(TRUE, nrow(df))) {
+  build <- function(w, rows = tie) {
+    rows <- rows & tie
     m <- matrix(0, length(rlab), length(clab), dimnames = list(rlab, clab))
     si <- match(s[rows], rlab); ri <- match(r[rows], clab)
     # One linear index per edge, so that a pair listed twice is visible.
     lin <- si + (ri - 1L) * nrow(m)
-    w <- rep_len(w, length(lin))
+    w <- if (length(w) > 1L) w[rows] else rep_len(w, length(lin))
     repeated <- sum(duplicated(lin))
     if (repeated) {
       dups <<- dups + repeated
@@ -240,11 +327,11 @@ xfromedgelist <- function(df, from = 1, to = 2, weight = NULL, directed = NULL,
     }
     m
   }
-  extra <- if (is.null(weight)) setdiff(seq_along(df), c(from, to)) else weight
 
   if (!length(extra)) {
-    mats <- stats::setNames(list(build(rep(1, nrow(df)))), title)
-  } else if (length(extra) == 1L && !is_numericish(as.character(df[[extra]]))) {
+    mats <- stats::setNames(list(build(1)), title)
+  } else if (length(extra) == 1L &&
+             !is_numericish(as.character(df[[extra]])[!is_code(df[[extra]])])) {
     # from, to, relation-name: each row says which network its tie belongs to,
     # so the column is split into one matrix per name rather than coerced to
     # numbers, which would make every cell NA.
@@ -256,12 +343,14 @@ xfromedgelist <- function(df, from = 1, to = 2, weight = NULL, directed = NULL,
     # FROM, TO, PADGM, PADGB carries two networks, and taking only the first
     # would drop one without saying so.
     mats <- stats::setNames(
-      lapply(extra, function(k) build(suppressWarnings(as.numeric(df[[k]])))),
+      lapply(extra, function(k) build(as_values(df[[k]]))),
       names(df)[extra])
   }
   # The ch05 text says duplicates are summed, so say when it happened rather
   # than let a silently doubled tie value look like data.
+  mats <- lapply(mats, mark_nonrespondents, nonresp = nonresp, onemode = !twomode)
   note <- function(net) {
+    net <- report_nonrespondents(net, nonresp)
     if (dups) {
       message("xfromedgelist(): ", dups, " duplicated pair",
               if (dups == 1) "" else "s",
@@ -283,7 +372,7 @@ xfromedgelist <- function(df, from = 1, to = 2, weight = NULL, directed = NULL,
   if (is.null(directed)) {
     directed <- any(vapply(mats, function(m) !isTRUE(isSymmetric(unname(m))), logical(1)))
   }
-  if (!directed) mats <- lapply(mats, function(m) pmax(m, t(m)))
+  if (!directed) mats <- lapply(mats, symmetrize_known)
   note(new_xucinet(if (length(mats) == 1L) mats[[1L]] else mats,
                    mode = "1-mode", directed = directed, title = title))
 }
@@ -316,37 +405,51 @@ detect_two_mode <- function(s, r, mode = NULL) {
 #'   evidence rather than proof - a strict hierarchy has disjoint columns and
 #'   is still 1-mode - so pass `mode` to settle it either way.
 #' @param title Dataset name.
+#' @param na The missing-value codes (`"NA"` by default). An ego followed by
+#'   a code alone is a non-respondent: its row of the matrix is missing (the
+#'   diagonal stays 0), and ties to it from other rows are kept. An ego with no
+#'   alters is a node that named no one. A code anywhere else in a row
+#'   (`john,NA,jane`), or a non-respondent who also names alters on another
+#'   row, is an error naming the row; one missing tie is written `alter:NA`.
 #' @return An `xucinet` object.
 #' @export
-xfromnodelist <- function(df, ego = 1, directed = TRUE, mode = NULL, title = NULL) {
+xfromnodelist <- function(df, ego = 1, directed = TRUE, mode = NULL, title = NULL,
+                          na = "NA") {
   if (is.null(title)) title <- deparse1(substitute(df))
   # NULL means "not specified", which xread() passes whenever the caller has not
   # said. A node list is directed by default: ego names its alters, and the
   # alters were not asked.
   if (is.null(directed)) directed <- TRUE
-  egos <- as.character(df[[ego]])
-  alters <- df[-ego]
-  s <- rep(egos, ncol(alters)); r <- as.character(unlist(alters, use.names = FALSE))
-  keep <- !is.na(r) & nzchar(r)
-  s <- s[keep]; r <- r[keep]
-  # Valued node lists: alter:value, with "." or NA after the colon for a
-  # missing tie (the rule dl_nodelist() uses).
-  av <- split_alter_values(r)
-  r <- av$alter; v <- av$value
+  ego <- if (is.character(ego)) match(ego, names(df)) else ego
+  cells <- vapply(df, function(x) { x <- as.character(x); x[is.na(x)] <- ""; trimws(x) },
+                  character(nrow(df)))
+  cells <- matrix(cells, nrow(df))
+  rows <- lapply(seq_len(nrow(cells)), function(i) {
+    alt <- cells[i, -ego]
+    c(cells[i, ego], alt[nzchar(alt)])
+  })
+  line <- seq_along(rows) +
+    (if (is.null(attr(df, "first_line"))) 1L else attr(df, "first_line")) - 1L
+  keep <- nzchar(vapply(rows, `[`, character(1), 1))
+  p <- nodelist_pairs(rows[keep], na = na, line = line[keep])
+  egos <- unique(p$egos)
 
   # Egos naming a set nobody in it belongs to - women naming events - is 2-mode.
-  if (detect_two_mode(egos, r, mode)) {
-    m <- matrix(0, length(egos), length(unique(r)),
-                dimnames = list(egos, unique(r)))
-    m[cbind(s, r)] <- v
-    return(new_xucinet(m, mode = "2-mode", directed = NA, title = title))
+  if (detect_two_mode(egos, p$r, mode)) {
+    m <- matrix(0, length(egos), length(unique(p$r)), dimnames = list(egos, unique(p$r)))
+    if (length(p$s)) m[cbind(p$s, p$r)] <- p$v
+    m <- mark_nonrespondents(m, p$nonresp, onemode = FALSE)
+    return(report_nonrespondents(new_xucinet(m, mode = "2-mode", directed = NA,
+                                             title = title), p$nonresp))
   }
   # Egos with no alters stay as isolates.
-  nodes <- unique(c(egos, r))
+  nodes <- unique(c(egos, p$r))
   m <- matrix(0, length(nodes), length(nodes), dimnames = list(nodes, nodes))
-  m[cbind(s, r)] <- v
-  if (!directed) m <- pmax(m, t(m))
-  new_xucinet(m, mode = "1-mode", directed = directed, title = title)
+  if (length(p$s)) m[cbind(p$s, p$r)] <- p$v
+  m <- mark_nonrespondents(m, p$nonresp)
+  if (!directed) m <- symmetrize_known(m)
+  report_nonrespondents(new_xucinet(m, mode = "1-mode", directed = directed, title = title),
+                        p$nonresp)
 }
 
 #' Save a network, or a table of attributes, to a file
@@ -378,6 +481,8 @@ xfromnodelist <- function(df, ego = 1, directed = TRUE, mode = NULL, title = NUL
 #' head(xread(f))
 #' @export
 xsave <- function(net, file, filetype = NULL, attributes = TRUE, ...) {
+  # Taken before net is reassigned below, which would make it the value.
+  net_expr <- deparse1(substitute(net))
   table <- if (inherits(net, "xucinet_output")) {
     tbl <- .subset2(net, "nodes")
     if (!is.data.frame(tbl)) {
@@ -388,7 +493,7 @@ xsave <- function(net, file, filetype = NULL, attributes = TRUE, ...) {
     tbl
   } else if (is.data.frame(net)) net else NULL
   if (!is.null(table)) return(invisible(save_attribute_table(table, file, filetype,
-                                                              deparse1(substitute(net)))))
+                                                              net_expr)))
   net <- as_xucinet(net)
   if (is.null(filetype)) {
     if (is_ucinet_path(file)) {
@@ -406,7 +511,7 @@ xsave <- function(net, file, filetype = NULL, attributes = TRUE, ...) {
     ext <- if (filetype == "ucinet") ".##h" else ".csv"
     message("The network carries attributes, which a ", if (filetype == "ucinet") "##h" else filetype,
             " file of the network has no room for. Save them with xsave(xattributes(",
-            deparse1(substitute(net)), "), \"", basename(stem), "_attr", ext, "\").")
+            net_expr, "), \"", basename(stem), "_attr", ext, "\").")
   }
   switch(filetype,
     csv    = utils::write.csv(as.matrix(net), file),

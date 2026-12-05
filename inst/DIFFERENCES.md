@@ -975,3 +975,16 @@ network-level routines (`xdensity()`, `xreciprocity()`, `xcentralization()`, `xt
 one row each, as UCINET's do (UCINET's Reciprocity, which reads only the first matrix, is the
 exception they no longer follow). This supersedes the relation part of entry 51 for
 `xreciprocity()`.
+
+## 55. Non-respondents and missing ties in edge lists and node lists
+
+**Status:** UCINET fix pending (Steve, 3 October 2026; `dev/UCINET-ISSUES.md` entry 46; xucinet #71,
+implemented 5 December 2026).
+
+In a list (spreadsheet or DL edgelist and nodelist formats), a row with only a name is a node that
+named no one; a name followed by the missing-value code (`NA`, or those given to `xread(na = )`) is a
+non-respondent whose row is missing (diagonal 0) while ties to it are kept; a code as a tie value
+(`bill jane NA`, `jane:NA`) is one missing cell; contradictory lines are errors naming the line.
+Ragged files whose third entries are all numbers or codes are valued edge lists. UCINET 6.849 has
+no such rule: a code is read as a node name or a zero. Remove this entry when UCINET's importer and
+DL reader follow entry 46.

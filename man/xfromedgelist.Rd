@@ -12,7 +12,8 @@ xfromedgelist(
   directed = NULL,
   duplicates = c("sum", "last", "error"),
   mode = NULL,
-  title = NULL
+  title = NULL,
+  na = "NA"
 )
 }
 \arguments{
@@ -37,6 +38,14 @@ evidence rather than proof - a strict hierarchy has disjoint columns and
 is still 1-mode - so pass \code{mode} to settle it either way.}
 
 \item{title}{Dataset name.}
+
+\item{na}{The missing-value codes (\code{"NA"} by default; an \code{NA} in the data
+frame counts too). A row with only a name (receiver blank) adds a node
+that named no one. A name followed by a code as receiver is a
+non-respondent: its row of the matrix is missing (the diagonal stays 0),
+and ties to it from other rows are kept. A code as the value is one
+missing tie. A non-respondent row with a value, or a non-respondent who
+also has ties of their own, is an error naming the row.}
 }
 \value{
 An \code{xucinet} object.

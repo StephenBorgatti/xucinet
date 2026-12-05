@@ -59,7 +59,10 @@ dl_clean_params <- function(lines) {
 # two and leaves the matrix empty.
 dl_split <- function(x) {
   toks <- unlist(lapply(x, function(line) {
-    tryCatch(scan(text = line, what = "", quiet = TRUE, quote = "\"'"),
+    # na.strings: a token "NA" is data here (a missing-value code that the
+    # list readers interpret), not R's NA.
+    tryCatch(scan(text = line, what = "", quiet = TRUE, quote = "\"'",
+                  na.strings = character(0)),
              error = function(e) character(0))
   }))
   toks <- unlist(strsplit(toks, ",", fixed = TRUE))
@@ -93,6 +96,9 @@ dl_param <- function(txt, aliases) {
 #'
 #' @param file Path to the `.dl` file.
 #' @param directed,mode,title Passed to [as_xucinet()].
+#' @param na Missing-value codes for the edgelist and nodelist formats (`"NA"` by
+#'   default; DL has no keyword of its own). `john NA` is a non-respondent, `bill
+#'   jane NA` or `jane:NA` one missing tie; see [xread()].
 #' @param ... Reserved.
 #' @return An `xucinet` object.
 #' @seealso [xsavedl()]
@@ -101,7 +107,7 @@ dl_param <- function(txt, aliases) {
 #' xsavedl(matrix(c(0,1,1, 1,0,0, 1,0,0), 3, 3), f)
 #' xreaddl(f)
 #' @export
-xreaddl <- function(file, directed = NULL, mode = NULL, title = NULL, ...) {
+xreaddl <- function(file, directed = NULL, mode = NULL, title = NULL, na = "NA", ...) {
   if (!file.exists(file)) stop("No DL file at '", file, "'.", call. = FALSE)
   lines <- readLines(file, warn = FALSE)
   lines <- lines[nzchar(trimws(lines))]
@@ -179,10 +185,10 @@ xreaddl <- function(file, directed = NULL, mode = NULL, title = NULL, ...) {
     fullmatrix = dl_fullmatrix(data_tokens, nr, nc, nm, diag_absent, file),
     lowerhalf  = dl_halfmatrix(data_tokens, nr, nm, diag_absent, "lower", file),
     upperhalf  = dl_halfmatrix(data_tokens, nr, nm, diag_absent, "upper", file),
-    edgelist1  = dl_edgelist(lines, marks$data[1], nr, nc, nm, rowlab, collab, FALSE),
-    edgelist2  = dl_edgelist(lines, marks$data[1], nr, nc, nm, rowlab, collab, TRUE),
-    nodelist1  = dl_nodelist(lines, marks$data[1], nr, nc, rowlab, collab, FALSE),
-    nodelist2  = dl_nodelist(lines, marks$data[1], nr, nc, rowlab, collab, TRUE)
+    edgelist1  = dl_edgelist(lines, marks$data[1], nr, nc, nm, rowlab, collab, FALSE, na),
+    edgelist2  = dl_edgelist(lines, marks$data[1], nr, nc, nm, rowlab, collab, TRUE, na),
+    nodelist1  = dl_nodelist(lines, marks$data[1], nr, nc, rowlab, collab, FALSE, na),
+    nodelist2  = dl_nodelist(lines, marks$data[1], nr, nc, rowlab, collab, TRUE, na)
   )
 
   mats <- lapply(mats, function(m) {
@@ -195,8 +201,11 @@ xreaddl <- function(file, directed = NULL, mode = NULL, title = NULL, ...) {
 
   if (is.null(title)) title <- sub("\\.dl$", "", basename(file), ignore.case = TRUE)
   if (is.null(mode) && fmt %in% c("edgelist2", "nodelist2")) mode <- "2-mode"
-  as_xucinet(if (length(mats) == 1L) mats[[1L]] else mats,
-             directed = directed, mode = mode, title = title)
+  nonresp <- attr(mats[[1L]], "nonresp")
+  mats <- lapply(mats, function(m) { attr(m, "nonresp") <- NULL; m })
+  report_nonrespondents(as_xucinet(if (length(mats) == 1L) mats[[1L]] else mats,
+                                   directed = directed, mode = mode, title = title),
+                        nonresp)
 }
 
 dl_numbers <- function(tokens, file) {
@@ -259,39 +268,69 @@ dl_halfmatrix <- function(tokens, n, nm, diag_absent, half, file) {
 }
 
 # Rows of "i j value", by number or by label. edgelist2 means the two columns
-# index different node sets, which is what makes the result 2-mode.
-dl_edgelist <- function(lines, data_at, nr, nc, nm, rowlab, collab, twomode) {
+# index different node sets, which is what makes the result 2-mode. A line with
+# one name is a node that named no one; "john NA" is a non-respondent; "bill
+# jane NA" one missing tie (UCINET-ISSUES 46). DL has no missing-value keyword
+# of its own (G1Tools udlm.pas), so the codes are xreaddl()'s na.
+dl_edgelist <- function(lines, data_at, nr, nc, nm, rowlab, collab, twomode, na = "NA") {
   rows <- lapply(lines[(data_at + 1L):length(lines)], dl_split)
-  rows <- rows[lengths(rows) >= 2L]
-  from <- vapply(rows, `[`, character(1), 1)
-  to <- vapply(rows, `[`, character(1), 2)
-  val <- vapply(rows, function(r) if (length(r) >= 3L) r[3] else "1", character(1))
-  ax <- dl_axes(from, to, rowlab, collab, nr, nc, twomode)
+  line <- seq_along(rows)
+  keep <- lengths(rows) >= 1L
+  rows <- rows[keep]; line <- line[keep]
+  egos <- vapply(rows, `[`, character(1), 1)
+  len <- lengths(rows)
+  code2 <- len >= 2L & vapply(rows, function(r) length(r) >= 2L && r[2] %in% na, logical(1))
+  for (i in which(code2 & len >= 3L & !vapply(rows, function(r) all(r[-(1:2)] %in% na), TRUE))) {
+    list_line_error(line[i], rows[[i]], paste0("a non-respondent (a name followed by a ",
+                    "missing-value code) cannot have a tie value."), "data line")
+  }
+  tie <- len >= 2L & !code2
+  nonresp <- unique(egos[code2])
+  clash <- intersect(nonresp, egos[tie])
+  if (length(clash)) {
+    i <- which(egos == clash[1] & code2)[1]
+    list_line_error(line[i], rows[[i]], paste0(clash[1], " is marked as a non-respondent ",
+                    "but also has ties of their own on other lines."), "data line")
+  }
+  from <- egos[tie]
+  to <- vapply(rows[tie], `[`, character(1), 2)
+  val <- vapply(rows[tie], function(r) if (length(r) >= 3L) r[3] else "1", character(1))
+  val[val %in% c(na, ".")] <- NA
+  ax <- dl_axes(from, to, rowlab, collab, nr, nc, twomode, all_rows = c(from, egos))
   m <- matrix(0, length(ax$rlab), length(ax$clab), dimnames = list(ax$rlab, ax$clab))
-  m[cbind(ax$ridx, ax$cidx)] <- suppressWarnings(as.numeric(val))
-  list(m)
+  if (length(from)) m[cbind(ax$ridx, ax$cidx)] <- suppressWarnings(as.numeric(val))
+  list(dl_mark_nonresp(m, nonresp, twomode))
 }
 
 # Rows of "ego alter alter ...".
 # A valued nodelist writes each alter as alter:value ("Chandler Joey:2
-# Monica:3", book 5.3.3), and "." as the value marks a missing tie. Only a
-# number or "." after the last colon counts as a value, so a label that
-# contains a colon is still a label. UCINET's DL readers do not take this form
-# yet (Steve, 26 Sep 2026: xucinet reads it, and UCINET's importer is to
-# follow; dev/UCINET-ISSUES.md).
-dl_nodelist <- function(lines, data_at, nr, nc, rowlab, collab, twomode) {
+# Monica:3", book 5.3.3), and "." or a missing-value code as the value marks a
+# missing tie; "john NA" alone is a non-respondent (nodelist_pairs()). UCINET's
+# DL readers do not take this form yet (Steve, 26 Sep 2026: xucinet reads it,
+# and UCINET's importer is to follow; dev/UCINET-ISSUES.md).
+dl_nodelist <- function(lines, data_at, nr, nc, rowlab, collab, twomode, na = "NA") {
   rows <- lapply(lines[(data_at + 1L):length(lines)], dl_split)
-  rows <- rows[lengths(rows) >= 1L]
-  egos <- vapply(rows, `[`, character(1), 1)
-  av <- split_alter_values(unlist(lapply(rows, function(r) r[-1])))
-  alters <- av$alter
-  vals <- av$value
-  reps <- vapply(rows, function(r) length(r) - 1L, integer(1))
-  ax <- dl_axes(rep(egos, reps), alters, rowlab, collab, nr, nc, twomode,
-                all_rows = egos)
+  line <- seq_along(rows)
+  keep <- lengths(rows) >= 1L
+  p <- nodelist_pairs(rows[keep], na = na, where = "data line", line = line[keep])
+  ax <- dl_axes(p$s, p$r, rowlab, collab, nr, nc, twomode, all_rows = p$egos)
   m <- matrix(0, length(ax$rlab), length(ax$clab), dimnames = list(ax$rlab, ax$clab))
-  if (length(alters)) m[cbind(ax$ridx, ax$cidx)] <- vals
-  list(m)
+  if (length(p$s)) m[cbind(ax$ridx, ax$cidx)] <- p$v
+  list(dl_mark_nonresp(m, p$nonresp, twomode))
+}
+
+# Non-respondents are named by label or by number, whichever the file uses.
+# The names ride on the matrix as an attribute so that xreaddl() can report
+# them once.
+dl_mark_nonresp <- function(m, nonresp, twomode) {
+  if (!length(nonresp)) return(m)
+  idx <- match(nonresp, rownames(m))
+  num <- suppressWarnings(as.integer(nonresp))
+  idx[is.na(idx)] <- num[is.na(idx)]
+  m[idx, ] <- NA
+  if (!twomode) m[cbind(idx, idx)] <- 0
+  attr(m, "nonresp") <- rownames(m)[idx]
+  m
 }
 
 # Both margins at once, because for 1-mode they have to share one vocabulary.
@@ -299,14 +338,15 @@ dl_nodelist <- function(lines, data_at, nr, nc, rowlab, collab, twomode) {
 # of the two columns: games.txt names W5 and S1 only as alters, and they are
 # still nodes.
 dl_axes <- function(from, to, rowlab, collab, nr, nc, twomode, all_rows = from) {
-  numeric_ids <- !anyNA(suppressWarnings(as.numeric(c(from, to))))
+  numeric_ids <- !anyNA(suppressWarnings(as.numeric(c(from, to, all_rows))))
   if (twomode) {
     r <- dl_axis(from, rowlab, nr, all_rows)
     cc <- dl_axis(to, collab, nc, to)
     return(list(rlab = r$labels, clab = cc$labels, ridx = r$idx, cidx = cc$idx))
   }
   if (numeric_ids) {
-    size <- if (!is.na(nr)) nr else max(as.integer(as.numeric(c(from, to))))
+    ids <- suppressWarnings(as.integer(as.numeric(c(from, to, all_rows))))
+    size <- if (!is.na(nr)) nr else max(ids, na.rm = TRUE)
     lab <- if (length(rowlab) == size) rowlab else as.character(seq_len(size))
     return(list(rlab = lab, clab = lab,
                 ridx = as.integer(as.numeric(from)), cidx = as.integer(as.numeric(to))))
@@ -321,7 +361,8 @@ dl_axis <- function(x, labels, n, vocabulary = x) {
   numeric_ids <- !anyNA(suppressWarnings(as.numeric(x)))
   if (numeric_ids) {
     idx <- as.integer(as.numeric(x))
-    size <- if (!is.na(n)) n else max(idx)
+    size <- if (!is.na(n)) n else
+      max(c(idx, suppressWarnings(as.integer(as.numeric(vocabulary)))), na.rm = TRUE)
     lab <- if (length(labels) == size) labels else as.character(seq_len(size))
     return(list(idx = idx, labels = lab))
   }

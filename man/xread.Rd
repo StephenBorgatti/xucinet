@@ -14,6 +14,7 @@ xread(
   mode = NULL,
   title = NULL,
   duplicates = c("sum", "last", "error"),
+  na = "NA",
   ...
 )
 }
@@ -39,6 +40,14 @@ its row labels is a 2-mode network. A message says which was chosen.}
 
 \item{duplicates}{For an edge list, what to do when the same pair is listed
 more than once. See \code{\link[=xfromedgelist]{xfromedgelist()}}; \code{"sum"} by default.}
+
+\item{na}{The codes that mean a missing value, like \code{read.csv()}'s
+\code{na.strings}: \code{"NA"} by default, \code{na = c("NA", "-999")} to add one. In a
+matrix or attribute table a code is a missing cell. In an edge list or node
+list, a name followed by a code is a non-respondent (its row of the matrix
+is missing), and a code as a tie value (\verb{bill,jane,NA}, \code{jane:NA}) is one
+missing tie; a row with only a name is a node that named no one. See
+\code{\link[=xfromedgelist]{xfromedgelist()}} and \code{\link[=xfromnodelist]{xfromnodelist()}}.}
 
 \item{...}{Reserved.}
 }

@@ -4,12 +4,15 @@
 \alias{xreaddl}
 \title{Read a DL file}
 \usage{
-xreaddl(file, directed = NULL, mode = NULL, title = NULL, ...)
+xreaddl(file, directed = NULL, mode = NULL, title = NULL, na = "NA", ...)
 }
 \arguments{
 \item{file}{Path to the \code{.dl} file.}
 
 \item{directed, mode, title}{Passed to \code{\link[=as_xucinet]{as_xucinet()}}.}
+
+\item{na}{Missing-value codes for the edgelist and nodelist formats (\code{"NA"} by
+default; DL has no keyword of its own). \verb{john NA} is a non-respondent, \verb{bill jane NA} or \code{jane:NA} one missing tie; see \code{\link[=xread]{xread()}}.}
 
 \item{...}{Reserved.}
 }
