@@ -91,8 +91,8 @@
 #' xlouvain(zachary, order = "random", seed = 2)
 #' xlouvain(davis, seed = 1)
 #' @export
-xlouvain <- function(net, symmetrize = c("max", "min", "average", "sum", "none"),
-                     maxlevels = NULL, relation = NULL, seed = NULL,
+xlouvain <- function(net, relation = NULL, symmetrize = c("max", "min", "average", "sum", "none"),
+                     maxlevels = NULL, seed = NULL,
                      order = c("fixed", "random")) {
   net <- xnet(net, substitute(net))
   symmetrize <- match.arg(symmetrize)

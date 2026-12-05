@@ -129,8 +129,7 @@
 #' xcoreperiphery(campnet, type = "continuous")
 #' xcoreperiphery(davis, seed = 1)
 #' @export
-xcoreperiphery <- function(net, type = c("categorical", "continuous"),
-                           relation = NULL, diagonal = FALSE, starts = NULL,
+xcoreperiphery <- function(net, relation = NULL, type = c("categorical", "continuous"), diagonal = FALSE, starts = NULL,
                            maxit = 500, c2p = NULL, p2c = NULL, seed = NULL,
                            positive = TRUE, popsize = 250, stopafter = 2,
                            auxit = 6) {

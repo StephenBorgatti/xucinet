@@ -6,16 +6,19 @@
 \usage{
 xlayout(
   net,
+  relation = NULL,
   layout = "spring",
   attribute = NULL,
   data = NULL,
-  relation = NULL,
   seed = 1
 )
 }
 \arguments{
 \item{net}{A network (any accepted form). 2-mode data are laid out as the
 bipartite graph, row nodes first.}
+
+\item{relation}{Which relations the layout is computed on, by name (in any
+case) or position; all of them by default.}
 
 \item{layout}{One of the methods above.}
 
@@ -25,9 +28,6 @@ attribute (looked up in \code{data}, then \code{net}).}
 \item{data}{A data frame, a node-level result (its node table is used), or a
 list of them, in which to look \code{attribute} up first. Names match ignoring
 case.}
-
-\item{relation}{Which relations the layout is computed on, by name (in any
-case) or position; all of them by default.}
 
 \item{seed}{Random seed for \code{"spring"}, \code{"kk"} and \code{"random"}. The default
 is fixed, so the same call always gives the same picture; \code{NULL} draws a

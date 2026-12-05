@@ -6,15 +6,20 @@
 \usage{
 xcomponents(
   net,
+  relation = NULL,
   type = c("weak", "strong"),
   min = 1,
-  sortby = c("size", "id"),
-  relation = NULL
+  sortby = c("size", "id")
 )
 }
 \arguments{
 \item{net}{A network (any accepted form). For 2-mode data the bipartite
 graph is used, so a component may contain nodes of both modes.}
+
+\item{relation}{Which relation of a multi-relation dataset, by name (in any
+case) or position. Defaults to the first; the output names the relation
+used when the dataset has more than one. UCINET's Components loops over
+every matrix (differences ledger, entry 51).}
 
 \item{type}{\code{"weak"} (the dialog's default) or \code{"strong"}.}
 
@@ -24,11 +29,6 @@ addition, and \code{min = 1} is the behaviour it has.}
 
 \item{sortby}{Order the size table by \code{"size"} (the dialog's default) or by
 \code{"id"}.}
-
-\item{relation}{Which relation of a multi-relation dataset, by name (in any
-case) or position. Defaults to the first; the output names the relation
-used when the dataset has more than one. UCINET's Components loops over
-every matrix (differences ledger, entry 51).}
 }
 \value{
 An object of class \code{c("xcomponents", "xucinet_output")}. \verb{$nodes}

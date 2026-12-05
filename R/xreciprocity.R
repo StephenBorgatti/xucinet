@@ -64,28 +64,29 @@ xreciprocity <- function(net, method = c("dyad", "arc", "hybrid"), relation = NU
   require_1mode(net, "xreciprocity()")
 
   # uc_reciprocitydlg.pas (runoverall) loads the dataset once and reports its
-  # first matrix only; `relation` chooses another (xucinet #53).
-  m <- pick_relation(net, relation)
+  # first matrix only; xucinet reports every relation, one row each (A3,
+  # Steve 5 Dec 2026), and `relation` restricts it.
+  ids <- relation_ids(net, relation)
+  valued <- character(0)
+  one <- function(i) {
+    m <- as.matrix(net, relation = i)
+    if (is_valued(m)) valued <<- c(valued, xrelations(net)[i])
+    a <- m
+    a[is.na(a)] <- 0
+    diag(a) <- 0
+    rec <- reciprocity_pair((a > 0) * 1)
+    list("Dyad Reciprocity" = rec[["dyad"]], "Arc Reciprocity" = rec[["arc"]])
+  }
+  summ <- rows_by_relation(net, ids, one)
   assumptions <- character(0)
-  if (is_valued(m)) {
-    assumptions <- c(
-      assumptions,
-      paste0("Data are valued and have not been dichotomized. The dyad and ",
-             "arc ratios count a tie as any positive value."))
+  if (length(valued)) {
+    assumptions <- paste0(
+      if (xnrelations(net) == 1L) "Data are" else paste0("Relation ", paste(valued, collapse = ", "), " is"),
+      " valued and has not been dichotomized. The dyad and arc ratios count a tie as any positive value.")
+    if (xnrelations(net) == 1L) assumptions <- sub("has not", "have not", assumptions)
   }
-  if (xnrelations(net) > 1) {
-    assumptions <- c(sprintf("Relation: %s (of %d).", relation_label(net, relation),
-                             xnrelations(net)), assumptions)
-  }
-
-  a <- m
-  a[is.na(a)] <- 0
-  diag(a) <- 0
-
-  rec <- reciprocity_pair((a > 0) * 1)
   # Both ratios always; `method` chooses which is printed first (SPEC addendum,
   # 23 Sep 2026, item 5).
-  summ <- list("Dyad Reciprocity" = rec[["dyad"]], "Arc Reciprocity" = rec[["arc"]])
   shown <- if (identical(method, "arc")) c("Arc Reciprocity", "Dyad Reciprocity")
            else c("Dyad Reciprocity", "Arc Reciprocity")
 

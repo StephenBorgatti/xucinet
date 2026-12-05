@@ -47,7 +47,7 @@
 #' @examples
 #' xbicliques(davis)
 #' @export
-xbicliques <- function(net, min_rows = 3, min_cols = 3, relation = NULL) {
+xbicliques <- function(net, relation = NULL, min_rows = 3, min_cols = 3) {
   net <- xnet(net, substitute(net))
   m <- as.matrix(net, relation = relation)
   nr <- nrow(m); nc <- ncol(m)

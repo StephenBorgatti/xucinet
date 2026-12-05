@@ -4,18 +4,18 @@
 \alias{xcliques}
 \title{Cliques}
 \usage{
-xcliques(net, min = 3, type = c("weak", "strong"), relation = NULL)
+xcliques(net, relation = NULL, min = 3, type = c("weak", "strong"))
 }
 \arguments{
 \item{net}{A network (any accepted form). 1-mode.}
+
+\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
+position. Defaults to the first.}
 
 \item{min}{The smallest clique to report. UCINET's default is 3.}
 
 \item{type}{\code{"weak"} (the default: a tie in either direction) or
 \code{"strong"} (ties both ways).}
-
-\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
-position. Defaults to the first.}
 }
 \value{
 An object of class \code{c("xcliques", "xucinet_output")} with

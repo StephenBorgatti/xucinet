@@ -88,7 +88,7 @@
 #'                     data = hightech_attr)
 #' xegoaltersimilarity(hightech, "age", data = hightech_attr)
 #' @export
-xegoaltersimilarity <- function(net, attribute, type = NULL, relation = NULL,
+xegoaltersimilarity <- function(net, attribute, relation = NULL, type = NULL,
                                 ties = c("out", "any", "in",
                                               "reciprocated"),
                                 method = "negabsdiff", correction = 0,

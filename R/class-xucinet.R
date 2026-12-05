@@ -665,3 +665,48 @@ dim.xucinet <- function(x) {
   d <- dim(as.matrix(x))
   if (xnrelations(x) > 1L) c(d, xnrelations(x)) else d
 }
+
+# ---- one row per relation (A3, 5 Dec 2026) -----------------------------------
+#
+# Network-level routines report every relation of a dataset, one row each, as
+# xtransitivity() and xcohesion() have done since 19 Nov 2026; `relation`
+# restricts the report to the ones named. Node- and dyad-level routines use one
+# relation (pick_relation()), so that the path to a column of the result does
+# not depend on how many relations the dataset has (SPEC, argument-order rule).
+
+# Positions of the relations to report: all of them, or those named / given.
+relation_ids <- function(net, relation = NULL) {
+  n <- xnrelations(net)
+  if (is.null(relation)) return(seq_len(n))
+  if (is.numeric(relation)) {
+    if (any(relation < 1 | relation > n)) {
+      stop("relation ", paste(relation, collapse = ", "), " is out of range: the dataset has ",
+           n, if (n == 1) " relation." else " relations.", call. = FALSE)
+    }
+    return(as.integer(relation))
+  }
+  if (n == 1L) {
+    pick_relation(net, relation)            # its error message, if the name is wrong
+    return(1L)
+  }
+  i <- match_relation(relation, xrelations(net))
+  if (anyNA(i)) {
+    stop("'", relation[is.na(i)][1], "' is not a relation in this dataset.\n",
+         "  Its relations are: ", paste(xrelations(net), collapse = ", "), call. = FALSE)
+  }
+  i
+}
+
+# The summary table: f(id) returns a named list (or vector) of figures for
+# relation `id`; the rows are named by relation, or by the dataset's title when
+# it has a single relation, which is how the report has always labelled them.
+rows_by_relation <- function(net, ids, f) {
+  rows <- lapply(ids, function(i) {
+    r <- f(i)
+    as.data.frame(lapply(r, function(v) if (is.null(v)) NA_real_ else v),
+                  check.names = FALSE, optional = TRUE)
+  })
+  out <- do.call(rbind, rows)
+  rownames(out) <- if (xnrelations(net) == 1L) net$title else xrelations(net)[ids]
+  out
+}

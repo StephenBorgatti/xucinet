@@ -59,7 +59,7 @@
 #' @examples
 #' xcliques(campnet)
 #' @export
-xcliques <- function(net, min = 3, type = c("weak", "strong"), relation = NULL) {
+xcliques <- function(net, relation = NULL, min = 3, type = c("weak", "strong")) {
   net <- xnet(net, substitute(net))
   type <- match.arg(type)
   rel <- ego_relation(net, relation, "xcliques()")

@@ -4,7 +4,7 @@
 \alias{xdensitybygroups}
 \title{Density by groups}
 \usage{
-xdensitybygroups(net, attribute, directed = NULL, data = NULL, relation = NULL)
+xdensitybygroups(net, attribute, relation = NULL, directed = NULL, data = NULL)
 }
 \arguments{
 \item{net}{A network (any accepted form). 1-mode only.}
@@ -12,17 +12,17 @@ xdensitybygroups(net, attribute, directed = NULL, data = NULL, relation = NULL)
 \item{attribute}{The grouping: a vector, or the name of a column looked up
 first in \code{data} and then in \code{net}'s attribute table (G3).}
 
+\item{relation}{Which relation of a multi-relation dataset, by name (in any
+case) or position. Defaults to the first, as in \code{\link[=xmixing]{xmixing()}}; the output
+names the relation used when the dataset has more than one. UCINET's
+Mixing Tables loops over every matrix (differences ledger, entry 51).}
+
 \item{directed}{\code{NULL} (use the data as they are), \code{TRUE}, or \code{FALSE} to
 symmetrize by the maximum first.}
 
 \item{data}{A data frame, a node-level result (its node table is used), or a
 list of them, in which to look \code{attribute} up first. Names match ignoring
 case.}
-
-\item{relation}{Which relation of a multi-relation dataset, by name (in any
-case) or position. Defaults to the first, as in \code{\link[=xmixing]{xmixing()}}; the output
-names the relation used when the dataset has more than one. UCINET's
-Mixing Tables loops over every matrix (differences ledger, entry 51).}
 }
 \value{
 An object of class \code{c("xdensitybygroups", "xucinet_output")} whose

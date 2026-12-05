@@ -130,6 +130,16 @@ resolve_attribute <- function(attribute, net, data, expr) {
   # Neither table is looked at unless the attribute arrived as a name.
   from_net <- if (is.null(net)) NULL else xattributes(net)
   tabs <- attribute_tables(data)
+  # A6 (Steve, 5 Dec 2026): the attribute comes before the relation, and both
+  # are usually strings, so a relation name here is the likely slip.
+  if (is.character(attribute) && length(attribute) == 1 && !is.null(net) &&
+      xnrelations(net) > 1 && !is.na(match_relation(attribute, xrelations(net))[1])) {
+    known <- unique(c(unlist(lapply(tabs, names)), names(from_net)))
+    if (!tolower(attribute) %in% tolower(known)) {
+      stop('"', attribute, '" is a relation of this dataset, not an attribute: ',
+           'the attribute comes first; write relation = "', attribute, '".', call. = FALSE)
+    }
+  }
   if (is.character(attribute) && length(attribute) == 1 &&
       !(is.null(from_net) && !length(tabs))) {
     name <- attribute

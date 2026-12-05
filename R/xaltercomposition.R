@@ -81,7 +81,7 @@
 #' xaltercomposition(campnet, camp92_attr$gender, type = "categorical")
 #' xaltercomposition(hightech, "age", data = hightech_attr)
 #' @export
-xaltercomposition <- function(net, attribute, type = NULL, relation = NULL,
+xaltercomposition <- function(net, attribute, relation = NULL, type = NULL,
                               ties = c("any", "out", "in",
                                             "reciprocated"),
                               ignoreown = FALSE,

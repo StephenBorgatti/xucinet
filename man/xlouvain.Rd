@@ -6,9 +6,9 @@
 \usage{
 xlouvain(
   net,
+  relation = NULL,
   symmetrize = c("max", "min", "average", "sum", "none"),
   maxlevels = NULL,
-  relation = NULL,
   seed = NULL,
   order = c("fixed", "random")
 )
@@ -16,14 +16,14 @@ xlouvain(
 \arguments{
 \item{net}{A network (any accepted form), 1-mode or 2-mode.}
 
+\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
+position. Defaults to the first.}
+
 \item{symmetrize}{What to do with directed data: \code{"max"} (the default),
 \code{"min"}, \code{"average"}, \code{"sum"}, or \code{"none"}.}
 
 \item{maxlevels}{The most levels to run. \code{NULL}, the default, runs until
 nothing merges.}
-
-\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
-position. Defaults to the first.}
 
 \item{seed}{For 2-mode data, and for \code{order = "random"}: the random seed, a
 whole number. \code{NULL} picks one between 1 and 1000 and reports it, so the

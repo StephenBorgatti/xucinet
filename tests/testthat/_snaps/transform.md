@@ -5,6 +5,7 @@
     Output
       campnet-maxsym
       18 rows, 18 columns, 1 relation; 1-mode ; undirected 
+      Attributes: gender, role (see xattributes(x))
               HOLLY BRAZEY CAROL PAM PAT JENNIE PAULINE ANN MICHAEL BILL LEE DON JOHN
       HOLLY       0      0     0   1   1      0       0   0       1    0   0   1    0
       BRAZEY      0      0     0   0   0      0       0   0       0    0   1   0    0

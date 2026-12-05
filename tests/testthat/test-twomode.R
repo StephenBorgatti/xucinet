@@ -164,7 +164,7 @@ test_that("the bicliques are exactly the maximal complete bipartite sets", {
   for (trial in 1:5) {
     m <- matrix(rbinom(7 * 6, 1, 0.55), 7, 6,
                 dimnames = list(paste0("r", 1:7), paste0("c", 1:6)))
-    got <- xbicliques(m, 2, 2)$bicliques
+    got <- xbicliques(m, min_rows = 2, min_cols = 2)$bicliques
     got <- sort(vapply(got, function(b) paste(
       paste(match(b$rows, rownames(m)), collapse = ","), "|",
       paste(match(b$cols, colnames(m)), collapse = ",")), character(1)))
@@ -180,8 +180,8 @@ test_that("davis has 22 bicliques of at least 3 by 3, each complete", {
 })
 
 test_that("the minimum sizes filter the bicliques", {
-  a <- xbicliques(davis, 2, 2)$bicliques
-  b <- xbicliques(davis, 4, 4)$bicliques
+  a <- xbicliques(davis, min_rows = 2, min_cols = 2)$bicliques
+  b <- xbicliques(davis, min_rows = 4, min_cols = 4)$bicliques
   expect_gt(length(a), 22)
   expect_true(all(vapply(b, function(x) length(x$rows) >= 4 && length(x$cols) >= 4,
                          logical(1))))
@@ -201,7 +201,7 @@ test_that("participation and co-membership are per mode", {
 })
 
 test_that("valued data are dichotomized with a note", {
-  r <- xbicliques(small() * 2, 2, 2)
+  r <- xbicliques(small() * 2, min_rows = 2, min_cols = 2)
   expect_true(any(grepl("Valued", r$assumptions)))
 })
 

@@ -2,12 +2,46 @@
 % Please edit documentation in R/xplot.R
 \name{xplot}
 \alias{xplot}
+\alias{xdraw}
 \title{Draw a network}
 \usage{
 xplot(
   net,
-  layout = "spring",
   relation = NULL,
+  layout = "spring",
+  nodecolor = NULL,
+  nodesize = NULL,
+  nodeshape = NULL,
+  label = TRUE,
+  labelsize = NULL,
+  edgewidth = NULL,
+  edgecolor = NULL,
+  edgestyle = NULL,
+  arrows = NULL,
+  arrowsize = NULL,
+  cutoff = NULL,
+  op = ">",
+  keep = NULL,
+  ego = NULL,
+  isolates = TRUE,
+  legend = TRUE,
+  legendtitle = NULL,
+  labelpos = c("auto", "right"),
+  palette = c("color", "grey"),
+  data = NULL,
+  seed = 1,
+  main = NULL,
+  file = NULL,
+  width = 7,
+  height = 7,
+  dpi = 300,
+  ...
+)
+
+xdraw(
+  net,
+  relation = NULL,
+  layout = "spring",
   nodecolor = NULL,
   nodesize = NULL,
   nodeshape = NULL,
@@ -41,14 +75,14 @@ xplot(
 \item{net}{A network (any accepted form). 2-mode data are drawn as the
 bipartite graph, row nodes as circles and column nodes as squares.}
 
+\item{relation}{Which relations to draw (the second argument): the first by default, or several
+by name (in any case) or position.}
+
 \item{layout}{A method name for \code{\link[=xlayout]{xlayout()}}, or coordinates: the result of
 \code{\link[=xlayout]{xlayout()}} or of an earlier \code{xplot()}, or any two-column matrix or data
 frame (for instance two attribute columns, Figure 7.5) with the node
 labels as row names or in node order. Coordinates are matched by label, so
 a layout of a larger network serves a subset of its nodes.}
-
-\item{relation}{Which relations to draw: the first by default, or several
-by name (in any case) or position.}
 
 \item{nodecolor, nodesize, nodeshape, labelsize}{Node attributes to draw; see
 "How attributes are drawn".}
@@ -90,7 +124,8 @@ relations?}
 
 \item{legendtitle}{Titles for the node legends: one string for both, or two,
 the first for colour and the second for shape. \code{NULL} (the default) titles
-each legend with the attribute's name or the expression passed, so
+each legend with the attribute's name or the variable passed (a longer
+expression gets "Color" or "Shape"), so
 \code{legendtitle = "Gender"} replaces a variable name such as \code{sexp} (Figure
 7.15).}
 
@@ -131,6 +166,13 @@ symbols whose colour, size and shape can show attributes (7.3), ties as
 lines whose width, darkness and style can show tie values and relations
 (7.4), and any subset of nodes or ties can be left out while the rest keep
 their places (7.5).
+}
+\details{
+\code{xdraw()} is the same function under another name.
+
+The relation comes second, so \code{xplot(eies, "time_2")} draws that relation;
+the layout is then given by name, \code{xplot(campnet, layout = "circle")}.
+Giving a layout method as the second argument is an error that says so.
 }
 \section{How attributes are drawn}{
 

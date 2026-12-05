@@ -6,18 +6,21 @@
 \usage{
 xfactions(
   net,
+  relation = NULL,
   k = 2,
   method = c("hamming", "phi", "modularity", "entailment"),
   restarts = 3,
   maxit = 20,
   penalty = 15,
-  seed = NULL,
-  relation = NULL
+  seed = NULL
 )
 }
 \arguments{
 \item{net}{A network (any accepted form). 1-mode. Valued data are
 dichotomized.}
+
+\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
+position. Defaults to the first.}
 
 \item{k}{The number of factions. UCINET's default is 2.}
 
@@ -33,9 +36,6 @@ default 15.}
 
 \item{seed}{The random seed, a whole number. \code{NULL} picks one between 1 and
 1000, as the dialog does, and the report says which.}
-
-\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
-position. Defaults to the first.}
 }
 \value{
 An object of class \code{c("xfactions", "xucinet_output")}. \verb{$nodes}

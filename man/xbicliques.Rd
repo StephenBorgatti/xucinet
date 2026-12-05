@@ -4,15 +4,15 @@
 \alias{xbicliques}
 \title{Bicliques}
 \usage{
-xbicliques(net, min_rows = 3, min_cols = 3, relation = NULL)
+xbicliques(net, relation = NULL, min_rows = 3, min_cols = 3)
 }
 \arguments{
 \item{net}{A 2-mode network (any accepted form). Values above 0 are ties.}
 
+\item{relation}{Which relation, by name (in any case) or position. Defaults to the first.}
+
 \item{min_rows, min_cols}{The fewest rows and columns a biclique may have.
 UCINET's defaults are 3 and 3.}
-
-\item{relation}{Which relation, by name (in any case) or position. Defaults to the first.}
 }
 \value{
 An object of class \code{c("xbicliques", "xucinet_output")}.

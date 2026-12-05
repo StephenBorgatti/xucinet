@@ -4,18 +4,18 @@
 \alias{xgirvannewman}
 \title{Girvan-Newman clustering}
 \usage{
-xgirvannewman(net, k = 10, relation = NULL)
+xgirvannewman(net, relation = NULL, k = 10)
 }
 \arguments{
 \item{net}{A network (any accepted form). 1-mode. Directed data are
 symmetrized by maximum; values are ignored.}
 
+\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
+position. Defaults to the first.}
+
 \item{k}{Print the partitions up to the first with at least this many
 clusters, where UCINET stops. UCINET's default is 10. Every partition is
 in the result whatever \code{k} is.}
-
-\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
-position. Defaults to the first.}
 }
 \value{
 An object of class \code{c("xgirvannewman", "xucinet_output")}.

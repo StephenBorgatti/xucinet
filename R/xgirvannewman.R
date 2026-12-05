@@ -60,7 +60,7 @@
 #' @examples
 #' xgirvannewman(campnet)
 #' @export
-xgirvannewman <- function(net, k = 10, relation = NULL) {
+xgirvannewman <- function(net, relation = NULL, k = 10) {
   net <- xnet(net, substitute(net))
   rel <- ego_relation(net, relation, "xgirvannewman()")
   m <- rel$m

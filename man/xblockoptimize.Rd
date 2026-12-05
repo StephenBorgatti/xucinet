@@ -6,10 +6,10 @@
 \usage{
 xblockoptimize(
   net,
+  relation = NULL,
   k = 2,
   type = c("structural", "regular"),
   weighted = NULL,
-  relation = NULL,
   starts = NULL,
   maxit = NULL,
   penalty = 25,
@@ -20,15 +20,15 @@ xblockoptimize(
 \arguments{
 \item{net}{A network (any accepted form). 1-mode.}
 
+\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
+position. Defaults to the first.}
+
 \item{k}{Number of blocks.}
 
 \item{type}{\code{"structural"} (the default) or \code{"regular"}.}
 
 \item{weighted}{Structural only: use the Valued routine? \code{NULL} decides from
 the data (valued if any tie value other than 0 or 1).}
-
-\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
-position. Defaults to the first.}
 
 \item{starts}{Random starts. \code{NULL} uses UCINET's defaults: 5 for
 structural (the start counts as the first), 30 for regular (after the

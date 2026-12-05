@@ -6,8 +6,8 @@
 \usage{
 xcoreperiphery(
   net,
-  type = c("categorical", "continuous"),
   relation = NULL,
+  type = c("categorical", "continuous"),
   diagonal = FALSE,
   starts = NULL,
   maxit = 500,
@@ -23,11 +23,11 @@ xcoreperiphery(
 \arguments{
 \item{net}{A network (any accepted form), 1-mode or 2-mode.}
 
-\item{type}{Which model to print: \code{"categorical"} (the default) or
-\code{"continuous"}.}
-
 \item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
 position. Defaults to the first.}
+
+\item{type}{Which model to print: \code{"categorical"} (the default) or
+\code{"continuous"}.}
 
 \item{diagonal}{Count the diagonal (self-ties)? \code{FALSE} by default, as in
 both dialogs.}

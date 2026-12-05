@@ -72,10 +72,9 @@
 #' @examples
 #' xfactions(campnet, k = 2, seed = 1)
 #' @export
-xfactions <- function(net, k = 2,
+xfactions <- function(net, relation = NULL, k = 2,
                       method = c("hamming", "phi", "modularity", "entailment"),
-                      restarts = 3, maxit = 20, penalty = 15, seed = NULL,
-                      relation = NULL) {
+                      restarts = 3, maxit = 20, penalty = 15, seed = NULL) {
   net <- xnet(net, substitute(net))
   method <- match.arg(method)
   rel <- ego_relation(net, relation, "xfactions()")

@@ -7,6 +7,7 @@
 xhomophily(
   net,
   attribute,
+  relation = NULL,
   directed = NULL,
   weighted = TRUE,
   diagonal = FALSE,
@@ -18,6 +19,9 @@ xhomophily(
 
 \item{attribute}{The grouping: a vector, or the name of a column looked up
 first in \code{data} and then in \code{net}'s attribute table (G3).}
+
+\item{relation}{The relations to report, by name (in any case) or position.
+\code{NULL} (the default) reports every relation, one row each.}
 
 \item{directed}{\code{NULL} (detect), \code{TRUE}, or \code{FALSE} to ignore the direction
 of ties, which is the dialog's checkbox.}

@@ -50,8 +50,7 @@
 #' names(gender) <- rownames(camp92_attr)
 #' xdensitybygroups(campnet, gender)
 #' @export
-xdensitybygroups <- function(net, attribute, directed = NULL, data = NULL,
-                             relation = NULL) {
+xdensitybygroups <- function(net, attribute, relation = NULL, directed = NULL, data = NULL) {
   net <- xnet(net, substitute(net))
   require_1mode(net, "xdensitybygroups()")
 

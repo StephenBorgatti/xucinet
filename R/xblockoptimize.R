@@ -98,8 +98,8 @@
 #' xblockoptimize(campnet, k = 3, seed = 1)
 #' xblockoptimize(campnet, k = 2, type = "regular", seed = 1)
 #' @export
-xblockoptimize <- function(net, k = 2, type = c("structural", "regular"),
-                           weighted = NULL, relation = NULL, starts = NULL,
+xblockoptimize <- function(net, relation = NULL, k = 2, type = c("structural", "regular"),
+                           weighted = NULL, starts = NULL,
                            maxit = NULL, penalty = 25, seed = NULL,
                            diagonal = FALSE) {
   net <- xnet(net, substitute(net))

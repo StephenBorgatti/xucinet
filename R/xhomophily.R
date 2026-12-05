@@ -36,6 +36,8 @@
 #' @param net A network (any accepted form). 1-mode only.
 #' @param attribute The grouping: a vector, or the name of a column looked up
 #'   first in `data` and then in `net`'s attribute table (G3).
+#' @param relation The relations to report, by name (in any case) or position.
+#'   `NULL` (the default) reports every relation, one row each.
 #' @param directed `NULL` (detect), `TRUE`, or `FALSE` to ignore the direction
 #'   of ties, which is the dialog's checkbox.
 #' @param weighted Treat the data as valued? `TRUE`, as the dialog does
@@ -64,7 +66,7 @@
 #' # one row for each of the three relations
 #' xhomophily(hightech, "department", data = hightech_attr)
 #' @export
-xhomophily <- function(net, attribute, directed = NULL, weighted = TRUE,
+xhomophily <- function(net, attribute, relation = NULL, directed = NULL, weighted = TRUE,
                        diagonal = FALSE, data = NULL) {
   net <- xnet(net, substitute(net))
   require_1mode(net, "xhomophily()")
@@ -75,8 +77,9 @@ xhomophily <- function(net, attribute, directed = NULL, weighted = TRUE,
   # uc_NetworkHomophily.pas loops over every matrix of the dataset (m.nm),
   # one row of its output each. Until 19 Nov 2026 this function read only the
   # first relation (xucinet #53).
-  mats <- relation_matrices(net)
-  rels <- if (length(mats) == 1L) net$title else xrelations(net)
+  ids <- relation_ids(net, relation)
+  mats <- relation_matrices(net)[ids]
+  rels <- if (xnrelations(net) == 1L) net$title else xrelations(net)[ids]
   if (length(groups) != nrow(mats[[1L]])) {
     stop("the partition has ", length(groups), " values but the network has ",
          nrow(mats[[1L]]), " nodes.", call. = FALSE)

@@ -28,16 +28,41 @@ test_that("xhomophily() with one relation is a one-row table", {
   expect_equal(s[["H"]], unlist(s[1, ])[["H"]])
 })
 
-test_that("xreciprocity() reads the relation asked for and says which", {
+test_that("xreciprocity() reports every relation, one row each, and relation= restricts it", {
+  all <- xreciprocity(hightech)$summary
+  expect_equal(rownames(all), xrelations(hightech))
   for (r in xrelations(hightech)) {
     got <- xreciprocity(hightech, relation = r)
     one <- xreciprocity(as.matrix(hightech, relation = r))
-    expect_equal(got$summary, one$summary, tolerance = tol)
-    expect_true(sprintf("Relation: %s (of 3).", r) %in% got$assumptions)
+    expect_equal(unname(as.matrix(got$summary)), unname(as.matrix(one$summary)), tolerance = tol)
+    expect_equal(rownames(got$summary), r)
+    expect_equal(unlist(all[r, ]), unlist(got$summary[1, ]), tolerance = tol)
   }
-  expect_true("Relation: Advice (of 3)." %in% xreciprocity(hightech)$assumptions)
-  expect_false(any(grepl("^Relation:", xreciprocity(campnet)$assumptions)))
+  expect_false(any(grepl("^Relation:", xreciprocity(hightech)$assumptions)))
   expect_error(xreciprocity(hightech, relation = "Nope"), "not a relation")
+})
+
+test_that("xdensity() and xcentralization() report every relation (A3)", {
+  d <- xdensity(hightech)$summary
+  expect_equal(rownames(d), xrelations(hightech))
+  for (r in xrelations(hightech)) {
+    expect_equal(d[r, "Density"], xdensity(as.matrix(hightech, relation = r))$summary$Density,
+                 tolerance = tol)
+  }
+  cz <- xcentralization(hightech)$summary
+  expect_equal(rownames(cz), xrelations(hightech))
+  expect_equal(cz["Friendship", "Out-Centralization"],
+               xcentralization(as.matrix(hightech, relation = "Friendship"))$summary[["Out-Centralization"]],
+               tolerance = tol)
+  # one relation: one row, named by the dataset, so $summary$Density is one number
+  expect_length(xdensity(campnet)$summary$Density, 1)
+})
+
+test_that("an attribute slot given a relation name says to write relation = (A6)", {
+  dept <- setNames(hightech_attr$department, rownames(hightech_attr))
+  expect_error(xhomophily(hightech, "friendship"), 'write relation = "friendship"')
+  expect_equal(nrow(xhomophily(hightech, dept, "advice")$summary), 1L)
+  expect_equal(nrow(xhomophily(hightech, dept)$summary), 3L)
 })
 
 test_that("xcomponents() reads the relation asked for and says which", {

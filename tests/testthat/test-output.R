@@ -194,9 +194,10 @@ test_that("xdensity reports UCINET's population standard deviation", {
   expect_false(isTRUE(all.equal(res$summary$`Std Dev`, stats::sd(cells))))
 })
 
-test_that("relation= picks a relation and says so in the report", {
+test_that("relation= picks a relation and the report names it", {
   out <- capture.output(print(xdensity(hightech, relation = "Friendship")))
-  expect_true(any(grepl("Relation: Friendship \\(of 3\\)", out)))
+  expect_true(any(grepl("Friendship", out)))
+  expect_false(any(grepl("Advice", out)))
   expect_equal(xdensity(hightech, relation = 2)$summary$Density,
                xdensity(hightech, relation = "Friendship")$summary$Density)
 })

@@ -63,6 +63,8 @@ centralization_sources <- list(
 #' @param net A network (any accepted form).
 #' @param measure Which centralization to print: `"degree"` (the default),
 #'   `"betweenness"`, `"closeness"` or `"eigenvector"`.
+#' @param relation The relations to report, by name (in any case) or position.
+#'   `NULL` (the default) reports every relation, one row each.
 #' @param ... Passed to the centrality routines that take them, so `directed`,
 #'   `normalize` and the rest still work.
 #' @return An object of class `c("xcentralization", "xucinet_output")` whose
@@ -80,30 +82,40 @@ centralization_sources <- list(
 #' @export
 xcentralization <- function(net, measure = c("degree", "betweenness",
                                              "closeness", "eigenvector"),
-                            ...) {
+                            relation = NULL, ...) {
   net <- xnet(net, substitute(net))
   measure <- match.arg(measure)
   dots <- list(...)
 
-  summary <- list()
+  # Every relation, one row each (A3, Steve 5 Dec 2026): each node-level routine
+  # is run on one relation at a time.
+  ids <- relation_ids(net, relation)
   shown <- character(0)
   assumptions <- character(0)
-  for (ms in names(centralization_sources)) {
-    spec <- centralization_sources[[ms]]
-    fn <- get(spec$fn, envir = asNamespace("xucinet"), mode = "function")
-    args <- dots[names(dots) %in% names(formals(fn))]
-    res <- tryCatch(do.call(fn, c(list(net), args)), error = function(e) NULL)
-    got <- if (is.null(res)) list() else res$summary[intersect(spec$fields,
-                                                              names(res$summary))]
-    if (!length(got)) {
-      got <- stats::setNames(list(NA_real_), spec$fields[1])
+  one <- function(i) {
+    summary <- list()
+    for (ms in names(centralization_sources)) {
+      spec <- centralization_sources[[ms]]
+      fn <- get(spec$fn, envir = asNamespace("xucinet"), mode = "function")
+      args <- dots[names(dots) %in% names(formals(fn))]
+      if ("relation" %in% names(formals(fn))) args$relation <- i
+      res <- tryCatch(do.call(fn, c(list(net), args)), error = function(e) NULL)
+      got <- if (is.null(res)) list() else as.list(res$summary)[intersect(spec$fields,
+                                                                          names(res$summary))]
+      got <- lapply(got, function(v) as.numeric(v)[1])
+      if (!length(got)) {
+        got <- stats::setNames(list(NA_real_), spec$fields[1])
+      }
+      summary <- c(summary, got)
+      if (ms == measure) {
+        shown <<- names(got)
+        if (!is.null(res)) assumptions <<- setdiff(res$assumptions,
+                                                    grep("^Relation: ", res$assumptions, value = TRUE))
+      }
     }
-    summary <- c(summary, got)
-    if (ms == measure) {
-      shown <- names(got)
-      if (!is.null(res)) assumptions <- res$assumptions
-    }
+    summary
   }
+  summary <- rows_by_relation(net, ids, one)
 
   new_xucinet_output(
     "Centralization", net,

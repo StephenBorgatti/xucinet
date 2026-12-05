@@ -11,7 +11,7 @@ draw <- function(...) {
 
 test_that("xlayout returns one labelled row per node", {
   for (m in c("spring", "kk", "mds", "nmds", "circle", "random")) {
-    xy <- xlayout(campnet, m)
+    xy <- xlayout(campnet, layout = m)
     expect_equal(dim(xy), c(18L, 2L), info = m)
     expect_equal(rownames(xy), rownames(as.matrix(campnet)), info = m)
     expect_true(all(is.finite(xy)), info = m)
@@ -31,7 +31,7 @@ test_that("the layout leaves the caller's random stream alone", {
 })
 
 test_that("mds copes with an isolate: unreachable pairs are max + 1", {
-  xy <- xlayout(padgett, "mds", relation = "Marriage")
+  xy <- xlayout(padgett, layout = "mds", relation = "Marriage")
   expect_true(all(is.finite(xy)))
   # PUCCI, the isolate, is the node farthest from the centre.
   ctr <- colMeans(xy)
@@ -41,26 +41,26 @@ test_that("mds copes with an isolate: unreachable pairs are max + 1", {
 
 test_that("groups puts each category together", {
   dept <- hightech_attr$Department
-  xy <- xlayout(hightech, "groups", attribute = dept)
+  xy <- xlayout(hightech, layout = "groups", attribute = dept)
   d <- as.matrix(stats::dist(xy))
   same <- outer(dept, dept, "==")
   off <- row(d) != col(d)
   expect_lt(max(d[same & off]), min(d[!same]))
-  expect_error(xlayout(hightech, "groups"), "attribute")
+  expect_error(xlayout(hightech, layout = "groups"), "attribute")
 })
 
 test_that("an attribute can be named, and looked up in data", {
-  a <- xlayout(hightech, "groups", attribute = "Department", data = hightech_attr)
-  b <- xlayout(hightech, "groups", attribute = hightech_attr$Department)
+  a <- xlayout(hightech, layout = "groups", attribute = "Department", data = hightech_attr)
+  b <- xlayout(hightech, layout = "groups", attribute = hightech_attr$Department)
   expect_equal(a, b)
 })
 
 test_that("bipartite lays the two modes out in two lines", {
-  xy <- xlayout(davis, "bipartite")
+  xy <- xlayout(davis, layout = "bipartite")
   expect_equal(nrow(xy), 18L + 14L)
   expect_equal(unname(xy[1:18, 2]), rep(1, 18))
   expect_equal(unname(xy[19:32, 2]), rep(0, 14))
-  expect_error(xlayout(campnet, "bipartite"), "2-mode")
+  expect_error(xlayout(campnet, layout = "bipartite"), "2-mode")
 })
 
 test_that("xplot returns the coordinates it drew, reusable as a layout", {
@@ -361,4 +361,34 @@ test_that("legendtitle replaces the variable name in the legend", {
   expect_equal(seen, c("Gender", "Gender"))
   xplot(m, nodecolor = sexp, nodeshape = sexp, legendtitle = c("Sex", "Gender"))
   expect_equal(seen, c("Sex", "Gender"))
+})
+
+test_that("xdraw() is xplot()", {
+  expect_identical(xdraw, xplot)
+})
+
+test_that("relation is the second argument, and a layout there is caught", {
+  pdf(NULL); on.exit(dev.off(), add = TRUE)
+  xy <- xplot(padgett, "business")
+  expect_equal(nrow(xy), 16)
+  expect_error(xplot(campnet, "circle"), 'write layout = "circle"')
+  expect_error(xplot(campnet, matrix(0, 18, 2)), "layout =")
+  expect_silent(xplot(campnet, layout = "circle"))
+})
+
+test_that("a long expression gets a short legend title", {
+  seen <- NULL
+  local_mocked_bindings(draw_legends = function(leg, col_v, shape_v, cat_col, cat_shape,
+                                                relnames, edgecolor, edgestyle, mode,
+                                                palette, col_title, shape_title) {
+    seen <<- c(col_title, shape_title)
+  })
+  m <- matrix(1, 4, 4, dimnames = list(letters[1:4], letters[1:4])); diag(m) <- 0
+  g <- c(1, 2, 1, 2)
+  pdf(NULL); on.exit(dev.off(), add = TRUE)
+  xplot(m, nodecolor = factor(g, levels = 1:2, labels = c("one", "two")))
+  expect_equal(seen[1], "Color")
+  att <- data.frame(grp = c("x", "y", "x", "y"), row.names = letters[1:4])
+  xplot(m, nodecolor = att$grp)
+  expect_equal(seen[1], "grp")
 })

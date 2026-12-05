@@ -4,17 +4,17 @@
 \alias{xlabelpropagation}
 \title{Label propagation}
 \usage{
-xlabelpropagation(net, seed = NULL, relation = NULL)
+xlabelpropagation(net, relation = NULL, seed = NULL)
 }
 \arguments{
 \item{net}{A network (any accepted form). 1-mode. Directed data are
 symmetrized by maximum; tie values are used as weights.}
 
-\item{seed}{A random seed, for a repeatable result. \code{NULL} uses R's current
-random state. R's global random state is left as it was either way.}
-
 \item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
 position. Defaults to the first.}
+
+\item{seed}{A random seed, for a repeatable result. \code{NULL} uses R's current
+random state. R's global random state is left as it was either way.}
 }
 \value{
 An object of class \code{c("xlabelpropagation", "xucinet_output")} with

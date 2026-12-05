@@ -15,9 +15,8 @@ xdensity(
 \arguments{
 \item{net}{A network (any accepted form).}
 
-\item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
-position (SPEC D4). Defaults to the first. Reporting every relation as its
-own section is still to come.}
+\item{relation}{The relations to report, by name (in any case) or position.
+\code{NULL} (the default) reports every relation, one row each.}
 
 \item{directed}{\code{NULL} (detect), \code{TRUE} or \code{FALSE}. Detection is reported as
 an assumption in the printed output.}
@@ -29,8 +28,9 @@ an assumption in the printed output.}
 }
 \value{
 An object of class \code{c("xdensity", "xucinet_output")} with \verb{$summary}
-holding density, number of ties, standard deviation and average degree;
-one section per relation for multi-relation data.
+a table of density, number of ties, standard deviation and average degree,
+one row per relation (named by the dataset for a single relation), so
+\code{xdensity(net)$summary$Density} is the density of each.
 
 For 2-mode data average degree is reported twice, as
 \verb{Avg Degree (rows)} and \verb{Avg Degree (cols)}, because neither margin is
@@ -48,5 +48,6 @@ xdensity(m)
 
 # a dataset name works too, as it does on UCINET's command line
 xdensity("campnet")
+xdensity(hightech)                         # every relation
 xdensity(hightech, relation = "Friendship")
 }

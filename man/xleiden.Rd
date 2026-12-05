@@ -6,23 +6,23 @@
 \usage{
 xleiden(
   net,
+  relation = NULL,
   resolution = 1,
   symmetrize = c("max", "min", "average", "sum"),
-  relation = NULL,
   seed = NULL
 )
 }
 \arguments{
 \item{net}{A network (any accepted form). 1-mode.}
 
+\item{relation}{Which relation of a multi-relation dataset, by name (in any
+case) or position. Defaults to the first.}
+
 \item{resolution}{The resolution parameter \eqn{\gamma}, a positive number.
 1, the default, is ordinary modularity.}
 
 \item{symmetrize}{What to do with directed data: \code{"max"} (the default),
 \code{"min"}, \code{"average"} or \code{"sum"}.}
-
-\item{relation}{Which relation of a multi-relation dataset, by name (in any
-case) or position. Defaults to the first.}
 
 \item{seed}{The random seed, a whole number. \code{NULL} picks one between 1 and
 1000 and reports it, so the run can be repeated.}

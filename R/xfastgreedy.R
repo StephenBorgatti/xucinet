@@ -79,7 +79,7 @@ xfastgreedy <- function(net, relation = NULL) {
 #' @examples
 #' xlabelpropagation(campnet, seed = 1)
 #' @export
-xlabelpropagation <- function(net, seed = NULL, relation = NULL) {
+xlabelpropagation <- function(net, relation = NULL, seed = NULL) {
   net <- xnet(net, substitute(net))
   rel <- ego_relation(net, relation, "xlabelpropagation()")
   m <- rel$m

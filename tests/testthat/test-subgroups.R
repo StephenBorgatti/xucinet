@@ -174,14 +174,14 @@ test_that("the cliques report prints", {
 
 test_that("an obvious two-faction structure is found from every seed", {
   for (s in 1:10) {
-    expect_same_partition(xfactions(barbell8(), 2, seed = s)$nodes$cluster,
+    expect_same_partition(xfactions(barbell8(), k = 2, seed = s)$nodes$cluster,
                           two_groups(), info = paste("seed", s))
   }
 })
 
 test_that("each measure finds the two groups", {
   for (meth in c("hamming", "phi", "modularity", "entailment")) {
-    p <- xfactions(barbell8(), 2, method = meth, seed = 3)$nodes$cluster
+    p <- xfactions(barbell8(), k = 2, method = meth, seed = 3)$nodes$cluster
     if (meth != "entailment") {
       expect_same_partition(p, two_groups(), info = meth)
     }
@@ -190,34 +190,34 @@ test_that("each measure finds the two groups", {
 
 test_that("the Hamming search reaches the global optimum on campnet", {
   # Checked once by brute force over all 2^17 splits: the best cost is 102.
-  r <- xfactions(campnet, 2, seed = 1)
+  r <- xfactions(campnet, k = 2, seed = 1)
   expect_equal(r$summary[[1]], 1 - 102 / (18 * 17), tolerance = tol)
 })
 
 test_that("the same seed gives the same partition", {
-  expect_identical(xfactions(campnet, 3, seed = 42)$nodes,
-                   xfactions(campnet, 3, seed = 42)$nodes)
+  expect_identical(xfactions(campnet, k = 3, seed = 42)$nodes,
+                   xfactions(campnet, k = 3, seed = 42)$nodes)
 })
 
 test_that("the block densities follow the partition", {
-  d <- xfactions(barbell8(), 2, seed = 1)$matrices$`Block densities`
+  d <- xfactions(barbell8(), k = 2, seed = 1)$matrices$`Block densities`
   expect_equal(unname(sort(diag(d))), c(1, 1))
   expect_equal(d[1, 2], 1 / 16)
 })
 
 test_that("k = 1 puts everyone together", {
-  expect_true(all(xfactions(campnet, 1, seed = 1)$nodes$cluster == 1))
+  expect_true(all(xfactions(campnet, k = 1, seed = 1)$nodes$cluster == 1))
 })
 
 test_that("missing cells are no tie (UCINET issue 27)", {
   expect_differs_from_ucinet(27)
   m <- barbell8()
   m["a", "h"] <- NA
-  expect_same_partition(xfactions(m, 2, seed = 1)$nodes$cluster, two_groups())
+  expect_same_partition(xfactions(m, k = 2, seed = 1)$nodes$cluster, two_groups())
 })
 
 test_that("the factions report prints", {
-  expect_snapshot(xfactions(campnet, 2, seed = 1))
+  expect_snapshot(xfactions(campnet, k = 2, seed = 1))
 })
 
 # ---- xgirvannewman ------------------------------------------------------------------
@@ -480,11 +480,11 @@ test_that("factions match UCINET for the seed UCINET used", {
   for (f in c("g11_fact_campnet_2", "g11_fact_campnet_3", "g11_fact_zachary_2")) {
     skip_if_no_golden(f, "subgroups")
   }
-  expect_same_partition(xfactions(campnet, 2, seed = 1)$nodes$cluster,
+  expect_same_partition(xfactions(campnet, k = 2, seed = 1)$nodes$cluster,
                         gold_part("g11_fact_campnet_2"))
-  expect_same_partition(xfactions(campnet, 3, seed = 1)$nodes$cluster,
+  expect_same_partition(xfactions(campnet, k = 3, seed = 1)$nodes$cluster,
                         gold_part("g11_fact_campnet_3"))
-  expect_same_partition(xfactions(zachary, 2, seed = 1)$nodes$cluster,
+  expect_same_partition(xfactions(zachary, k = 2, seed = 1)$nodes$cluster,
                         gold_part("g11_fact_zachary_2"))
 })
 

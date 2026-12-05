@@ -325,3 +325,15 @@ test_that("printing reports shape and lists relations", {
   expect_true(any(grepl("Relations: liking, advice", out)))
   expect_true(any(grepl("^liking$", out)))
 })
+
+test_that("print says why a large matrix is not shown", {
+  m <- matrix(0, 32, 2, dimnames = list(paste0("r", 1:32), c("a", "b")))
+  out <- capture.output(print(as_xucinet(m)))
+  expect_true(any(grepl("32 x 2 matrix not shown: more than 30 rows;", out, fixed = TRUE)))
+  expect_false(any(grepl("columns;", out)))
+})
+
+test_that("print lists the attributes a network carries", {
+  out <- capture.output(print(zachary))
+  expect_true(any(grepl("^Attributes: ", out)))
+})

@@ -7,6 +7,7 @@
 xcentralization(
   net,
   measure = c("degree", "betweenness", "closeness", "eigenvector"),
+  relation = NULL,
   ...
 )
 }
@@ -15,6 +16,9 @@ xcentralization(
 
 \item{measure}{Which centralization to print: \code{"degree"} (the default),
 \code{"betweenness"}, \code{"closeness"} or \code{"eigenvector"}.}
+
+\item{relation}{The relations to report, by name (in any case) or position.
+\code{NULL} (the default) reports every relation, one row each.}
 
 \item{...}{Passed to the centrality routines that take them, so \code{directed},
 \code{normalize} and the rest still work.}

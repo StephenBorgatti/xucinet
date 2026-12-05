@@ -64,9 +64,8 @@
 #' xleiden(zachary, seed = 1)
 #' xleiden(campnet, resolution = 1.5, seed = 1)
 #' @export
-xleiden <- function(net, resolution = 1,
-                    symmetrize = c("max", "min", "average", "sum"),
-                    relation = NULL, seed = NULL) {
+xleiden <- function(net, relation = NULL, resolution = 1,
+                    symmetrize = c("max", "min", "average", "sum"), seed = NULL) {
   net <- xnet(net, substitute(net))
   symmetrize <- match.arg(symmetrize)
   if (identical(net$mode, "2-mode")) {

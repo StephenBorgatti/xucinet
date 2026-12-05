@@ -7,8 +7,8 @@
 xegoaltersimilarity(
   net,
   attribute,
-  type = NULL,
   relation = NULL,
+  type = NULL,
   ties = c("out", "any", "in", "reciprocated"),
   method = "negabsdiff",
   correction = 0,
@@ -22,11 +22,11 @@ xegoaltersimilarity(
 \item{attribute}{The attribute: a vector, or the name of a column looked up
 first in \code{data} and then in \code{net}'s attribute table.}
 
-\item{type}{\code{"categorical"}, \code{"continuous"}, or \code{NULL} (the default) to
-decide from the attribute.}
-
 \item{relation}{Which relation of a multi-relation dataset, by name (in any case) or
 position. Defaults to the first.}
+
+\item{type}{\code{"categorical"}, \code{"continuous"}, or \code{NULL} (the default) to
+decide from the attribute.}
 
 \item{ties}{Which ties are ego's: \code{"out"} (the default, as in UCINET),
 \code{"any"} (a tie in either direction), \code{"in"} or \code{"reciprocated"}.}

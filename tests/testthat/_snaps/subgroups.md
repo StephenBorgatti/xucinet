@@ -76,7 +76,7 @@
 # the factions report prints
 
     Code
-      xfactions(campnet, 2, seed = 1)
+      xfactions(campnet, k = 2, seed = 1)
     Output
       FACTIONS
       --------------------------------------------------------------------------------

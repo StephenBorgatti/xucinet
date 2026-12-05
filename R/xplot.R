@@ -63,9 +63,9 @@ layout_methods <- c("spring", "kk", "mds", "nmds", "circle", "random", "groups",
 #' head(xy)
 #' xplot(campnet, layout = xy)
 #' @export
-xlayout <- function(net, layout = "spring", attribute = NULL, data = NULL,
-                    relation = NULL, seed = 1) {
+xlayout <- function(net, relation = NULL, layout = "spring", attribute = NULL, data = NULL, seed = 1) {
   net <- xnet(net, substitute(net))
+  check_plot_relation(net, relation, "xlayout()")
   layout <- match.arg(tolower(layout), layout_methods)
   g <- plot_graph(net, relation)
   adj <- g$any
@@ -290,6 +290,12 @@ is_colour <- function(x) {
 #' (7.4), and any subset of nodes or ties can be left out while the rest keep
 #' their places (7.5).
 #'
+#' `xdraw()` is the same function under another name.
+#'
+#' The relation comes second, so `xplot(eies, "time_2")` draws that relation;
+#' the layout is then given by name, `xplot(campnet, layout = "circle")`.
+#' Giving a layout method as the second argument is an error that says so.
+#'
 #' @section How attributes are drawn:
 #' `nodecolor`, `nodesize`, `nodeshape` and `labelsize` each take the name of
 #' an attribute (looked up in `data`, then in `net`), a vector with one value
@@ -339,7 +345,7 @@ is_colour <- function(x) {
 #'   frame (for instance two attribute columns, Figure 7.5) with the node
 #'   labels as row names or in node order. Coordinates are matched by label, so
 #'   a layout of a larger network serves a subset of its nodes.
-#' @param relation Which relations to draw: the first by default, or several
+#' @param relation Which relations to draw (the second argument): the first by default, or several
 #'   by name (in any case) or position.
 #' @param nodecolor,nodesize,nodeshape,labelsize Node attributes to draw; see
 #'   "How attributes are drawn".
@@ -377,7 +383,8 @@ is_colour <- function(x) {
 #'   relations?
 #' @param legendtitle Titles for the node legends: one string for both, or two,
 #'   the first for colour and the second for shape. `NULL` (the default) titles
-#'   each legend with the attribute's name or the expression passed, so
+#'   each legend with the attribute's name or the variable passed (a longer
+#'   expression gets "Color" or "Shape"), so
 #'   `legendtitle = "Gender"` replaces a variable name such as `sexp` (Figure
 #'   7.15).
 #' @param data A data frame, a node-level result (its node table is used), or a
@@ -406,7 +413,7 @@ is_colour <- function(x) {
 #' xplot(newfrat, relation = "PreferenceT01", cutoff = 4, op = "<",
 #'       arrowsize = 4 - as.matrix(newfrat, relation = "PreferenceT01"))
 #' @export
-xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
+xplot <- function(net, relation = NULL, layout = "spring", nodecolor = NULL,
                   nodesize = NULL, nodeshape = NULL, label = TRUE,
                   labelsize = NULL, edgewidth = NULL, edgecolor = NULL,
                   edgestyle = NULL, arrows = NULL, arrowsize = NULL,
@@ -415,6 +422,7 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
                   palette = c("color", "grey"), data = NULL, seed = 1, main = NULL,
                   file = NULL, width = 7, height = 7, dpi = 300, ...) {
   net <- xnet(net, substitute(net))
+  check_plot_relation(net, relation, "xplot()")
   labelpos <- match.arg(labelpos)
   palette <- match.arg(palette)
   g <- plot_graph(net, relation, all = FALSE)
@@ -436,7 +444,7 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
   col_v <- if (is_colour(nodecolor) && !(length(nodecolor) == 1 &&
                has_attribute(nodecolor, net, data))) NULL else val(nodecolor, "nodecolor")
   # A Cluster column is a partition: categories however many there are.
-  if (!is.null(col_v) && identical(tolower(arg_title(nodecolor, substitute(nodecolor))), "cluster")) {
+  if (!is.null(col_v) && identical(tolower(arg_title(nodecolor, substitute(nodecolor), "")), "cluster")) {
     col_v <- factor(col_v)
   }
   shape_v <- if (is.character(nodeshape) && all(nodeshape %in% names(shape_pch)))
@@ -538,8 +546,14 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
       leg$modes <- TRUE
     }
   }
+  titles <- if (is.null(legendtitle)) {
+    c(arg_title(nodecolor, substitute(nodecolor), "Color"),
+      arg_title(nodeshape, substitute(nodeshape), "Shape"))
+  } else rep_len(as.character(legendtitle), 2)
   op <- graphics::par(mar = c(if (is.null(axes)) 1 else 4, if (is.null(axes)) 1 else 4,
-                              if (is.null(main)) 1 else 3, if (length(leg)) 9 else 1))
+                              if (is.null(main)) 1 else 3,
+                              if (length(leg)) legend_lines(leg, col_v, shape_v, cat_col, cat_shape,
+                                                            names(g$mats), titles) else 1))
   on.exit(graphics::par(op), add = TRUE, after = FALSE)
 
   shown <- which(show)
@@ -594,9 +608,6 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
                    labels = lab[shown], cex = lcex[shown], adj = c(0.5, 0.5))
   }
   if (length(leg)) {
-    titles <- if (is.null(legendtitle)) {
-      c(arg_title(nodecolor, substitute(nodecolor)), arg_title(nodeshape, substitute(nodeshape)))
-    } else rep_len(as.character(legendtitle), 2)
     draw_legends(leg, col_v, shape_v, cat_col, cat_shape, names(g$mats), edgecolor,
                  edgestyle, g$mode, palette, titles[1], titles[2])
   }
@@ -607,13 +618,49 @@ xplot <- function(net, layout = "spring", relation = NULL, nodecolor = NULL,
   invisible(out)
 }
 
-# The legend title for an attribute argument: its name, or the expression.
-arg_title <- function(x, expr) {
+# The legend title for an attribute argument: the attribute's name, the
+# variable passed, or the column after `$`. Anything longer - a call such as
+# factor(xattributes(acq)$discipline, levels = 1:4, labels = ...) - would run
+# off the image, so it gets the short `default` instead.
+arg_title <- function(x, expr, default) {
   if (is.character(x) && length(x) == 1) return(x)
   if (inherits(x, "xucinet_output")) x <- x$nodes
   if (is.data.frame(x)) return(names(x)[vapply(x, is.numeric, logical(1))][1])
   e <- deparse1(expr)
-  if (grepl("[$]", e)) sub("^.*[$]", "", e) else e
+  if (grepl("^[[:alnum:]._]+([$][[:alnum:]._]+)?$", e)) return(sub("^.*[$]", "", e))
+  default
+}
+
+# Right margin, in lines, wide enough for the legends' widest line (title or
+# category label) at the size draw_legends() uses, so nothing is cut off.
+legend_lines <- function(leg, col_v, shape_v, cat_col, cat_shape, relnames, titles) {
+  txt <- character(0)
+  if (isTRUE(leg$nodes)) {
+    if (cat_col) txt <- c(txt, titles[1], levels(as.factor(col_v)))
+    if (cat_shape) txt <- c(txt, titles[2], levels(as.factor(shape_v)))
+  }
+  if (isTRUE(leg$modes)) txt <- c(txt, "Columns")
+  if (isTRUE(leg$ties)) txt <- c(txt, relnames, "Several")
+  if (!length(txt)) return(9)
+  w <- max(graphics::strwidth(txt, units = "inches", cex = 0.75)) + 0.45
+  max(9, ceiling(w / graphics::par("csi")) + 1)
+}
+
+# A2: relation is the second argument, so xplot(campnet, "circle") would take
+# a layout for a relation. Say so instead of failing on the relation name.
+check_plot_relation <- function(net, relation, fn = "xplot()") {
+  if (is.null(relation)) return(invisible())
+  if (is.matrix(relation) || is.data.frame(relation)) {
+    stop("the second argument of ", fn, " is the relation; give coordinates as layout = .",
+         call. = FALSE)
+  }
+  if (is.character(relation) && length(relation) == 1 &&
+      is.na(match_relation(relation, xrelations(net))[1]) &&
+      tolower(relation) %in% layout_methods) {
+    stop('"', relation, '" is a layout, not a relation of this dataset: write layout = "',
+         relation, '".', call. = FALSE)
+  }
+  invisible()
 }
 
 has_attribute <- function(name, net, data) {
@@ -877,3 +924,6 @@ segs_cross_box <- function(segs, b) {
   ok & t0 <= t1
 }
 
+#' @rdname xplot
+#' @export
+xdraw <- xplot

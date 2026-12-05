@@ -56,8 +56,8 @@
 #' xcomponents(campnet)
 #' xcomponents(campnet, type = "strong")
 #' @export
-xcomponents <- function(net, type = c("weak", "strong"), min = 1,
-                        sortby = c("size", "id"), relation = NULL) {
+xcomponents <- function(net, relation = NULL, type = c("weak", "strong"), min = 1,
+                        sortby = c("size", "id")) {
   net <- xnet(net, substitute(net))
   type <- match.arg(type)
   sortby <- match.arg(sortby)
