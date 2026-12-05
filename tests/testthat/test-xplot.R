@@ -392,3 +392,10 @@ test_that("a long expression gets a short legend title", {
   xplot(m, nodecolor = att$grp)
   expect_equal(seen[1], "grp")
 })
+
+test_that("the nmds layout is the same on every call (seeded jitter)", {
+  a <- as.matrix(hightech, relation = "Advice"); ad <- pmin(a, t(a)); diag(ad) <- 0
+  set.seed(1); x <- xlayout(ad, layout = "nmds")
+  set.seed(2); y <- xlayout(ad, layout = "nmds")
+  expect_identical(x, y)
+})

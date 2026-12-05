@@ -11,6 +11,16 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **5 Dec 2026, interface decisions (Steve; asnr2e docs/prompts/xucinet-interface-decisions.md;
+  #64-#69):** relation second after any required argument (A2, A4, A6), network-level routines
+  report every relation (A3), datasets carry their attributes and the `_attr` datasets are gone
+  (A5; sources in data-raw/attributes/), `xaddattributes()`/`xremoveattributes()`, `$` on a
+  network (attribute for the user, slot for package code), `xread()`/`xsave()` of attribute
+  tables (B fixed), `as_igraph()`/`as_network()` carry attributes, `xdraw()`, legend titles (D).
+  SPEC addendum 5 Dec; DIFFERENCES 54; NEWS. Also: the `"nmds"` layout's jitter is now drawn under
+  the seed (it varied from run to run). Not done: A6's "xmixing reports every relation" (its
+  result is group-by-group tables; asnr2e STATUS question 24).
+
 - **5 Dec 2026 (Steve):** new dataset `workshop`, the 3e book's Matrix 7.2 (17 people at a
   workshop rating their interaction 0-10 at the start and the end; relations RatingT1, RatingT2),
   built by `data-raw/make-workshop.R` from the transcription `data-raw/workshop-3e.csv`. Jean's

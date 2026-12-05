@@ -146,7 +146,10 @@ layout_coords <- function(adj, layout, seed, groups = NULL, mode = NULL) {
       xy <- stats::cmdscale(d, k = 2)
       if (ncol(xy) < 2) xy <- cbind(xy, 0)
       if (layout == "nmds" && n > 2) {
-        xy <- MASS::isoMDS(d, y = xy + stats::rnorm(length(xy), sd = 1e-6),
+        # The jitter keeps isoMDS off a degenerate start; drawn under the layout's
+        # seed so that the same call gives the same picture (it did not until
+        # 5 Dec 2026: Figure 7.10 moved slightly from run to run).
+        xy <- MASS::isoMDS(d, y = xy + with_seed(seed, stats::rnorm(length(xy), sd = 1e-6)),
                            k = 2, trace = FALSE)$points
       }
       xy
