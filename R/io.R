@@ -61,6 +61,7 @@ xread <- function(file, filetype = NULL, layout = NULL, sheet = 1, labels = TRUE
     csv  = read_delim_raw(file),
     xlsx = read_xlsx_grid(file, sheet)
   )
+  check_whitespace_txt(g, file)
   has_header <- if (is.null(labels) || isTRUE(labels)) detect_header(g) else FALSE
   if (is.null(layout)) {
     layout <- detect_layout_grid(g, has_header)
@@ -84,6 +85,21 @@ xread <- function(file, filetype = NULL, layout = NULL, sheet = 1, labels = TRUE
     nodelist = xfromnodelist(grid_to_nodelist(g, has_header), directed = directed,
                              mode = mode, title = title)
   )
+}
+
+# A .txt that is not DL is read as comma-separated. One separated by spaces or
+# tabs comes back as a single column of whole lines, which is no network: say
+# so rather than return it. ASN 2e 5.4 lists the formats xread() reads, and
+# whitespace-separated text is not one of them (valued-nodelist prompt, 5 Dec
+# 2026); DL is the text format for a node list typed by hand.
+check_whitespace_txt <- function(g, file) {
+  if (tolower(tools::file_ext(file)) != "txt" || ncol(g) != 1L) return(invisible())
+  if (!any(grepl("\\S\\s+\\S", g[, 1]))) return(invisible())
+  stop("'", basename(file), "' is separated by spaces or tabs, which xread() does not read.\n",
+       "  xread() reads .csv and .xlsx spreadsheets, UCINET datasets (.##h), DL files\n",
+       "  (.dl, or .txt starting with DL), VNA (.vna) and .uci files. Save it as .csv,\n",
+       "  or make it a DL file by adding a header such as\n",
+       "    DL N=6 FORMAT=NODELIST1\n    LABELS EMBEDDED\n    DATA:", call. = FALSE)
 }
 
 detect_filetype <- function(file) {
@@ -286,6 +302,10 @@ detect_two_mode <- function(s, r, mode = NULL) {
 #'
 #' A node list has one row per ego: the first column is ego, the remaining
 #' columns are the alters ego names (blank or `NA` where unused).
+#' In a valued node list each alter is written `alter:value` (`Joey:2`);
+#' `alter:NA` or `alter:.` marks that one tie as missing, and an alter with
+#' no value has value 1. Only a number, `.` or `NA` after the last colon is
+#' read as a value, so a label that itself contains a colon stays a label.
 #'
 #' @param df A data frame.
 #' @param ego Column name or position of the ego column.
@@ -309,18 +329,22 @@ xfromnodelist <- function(df, ego = 1, directed = TRUE, mode = NULL, title = NUL
   s <- rep(egos, ncol(alters)); r <- as.character(unlist(alters, use.names = FALSE))
   keep <- !is.na(r) & nzchar(r)
   s <- s[keep]; r <- r[keep]
+  # Valued node lists: alter:value, with "." or NA after the colon for a
+  # missing tie (the rule dl_nodelist() uses).
+  av <- split_alter_values(r)
+  r <- av$alter; v <- av$value
 
   # Egos naming a set nobody in it belongs to - women naming events - is 2-mode.
   if (detect_two_mode(egos, r, mode)) {
     m <- matrix(0, length(egos), length(unique(r)),
                 dimnames = list(egos, unique(r)))
-    m[cbind(s, r)] <- 1
+    m[cbind(s, r)] <- v
     return(new_xucinet(m, mode = "2-mode", directed = NA, title = title))
   }
   # Egos with no alters stay as isolates.
   nodes <- unique(c(egos, r))
   m <- matrix(0, length(nodes), length(nodes), dimnames = list(nodes, nodes))
-  m[cbind(s, r)] <- 1
+  m[cbind(s, r)] <- v
   if (!directed) m <- pmax(m, t(m))
   new_xucinet(m, mode = "1-mode", directed = directed, title = title)
 }

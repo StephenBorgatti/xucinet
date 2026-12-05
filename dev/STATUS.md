@@ -11,6 +11,12 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **5 Dec 2026, valued node lists (#70; asnr2e docs/prompts/valued-nodelist.md):** `xread()` of a
+  csv/xlsx node list reads `alter:value` (one parser, `split_alter_values()` in R/io-delim.R,
+  shared with `dl_nodelist()`); `:NA` and `:.` are missing; a label with a colon stays a label.
+  A space/tab-separated .txt (not DL) stops with a message. Not done: entry 46 of
+  UCINET-ISSUES (`xread(na =)`, "john NA" as a non-respondent row; today it makes a node "NA"),
+  asnr2e `docs/prompts/missing-in-lists.md` part A, which the ch05 text already describes.
 - **5 Dec 2026, interface decisions (Steve; asnr2e docs/prompts/xucinet-interface-decisions.md;
   #64-#69):** relation second after any required argument (A2, A4, A6), network-level routines
   report every relation (A3), datasets carry their attributes and the `_attr` datasets are gone
@@ -739,6 +745,8 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
 
 ## Next
 
+- Entry 46 of dev/UCINET-ISSUES.md (non-respondents and `na =` in list formats): asnr2e
+  `docs/prompts/missing-in-lists.md` part A, never run; ch05 5.3.3-5.4.3 describe it.
 0. #38 and #39 done; their book side is asnr2e T34-T37, the practice prompt
    `docs/prompts/ch14-table143-practice143.md` and `asnr2e/STATUS.md`.
    UCINET side of the Supreme Court corrections: rebuild both `Datafiles.zip` in the ucinet

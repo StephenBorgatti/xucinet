@@ -27,4 +27,8 @@ An \code{xucinet} object.
 \description{
 A node list has one row per ego: the first column is ego, the remaining
 columns are the alters ego names (blank or \code{NA} where unused).
+In a valued node list each alter is written \code{alter:value} (\code{Joey:2});
+\code{alter:NA} or \code{alter:.} marks that one tie as missing, and an alter with
+no value has value 1. Only a number, \code{.} or \code{NA} after the last colon is
+read as a value, so a label that itself contains a colon stays a label.
 }

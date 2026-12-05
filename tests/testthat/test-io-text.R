@@ -313,6 +313,70 @@ test_that("a node list over disjoint sets is 2-mode", {
   expect_equal(dim(net), c(3, 2))
 })
 
+# ---- valued node lists in spreadsheets (ASN 2e 5.3.3, Figure 5.9; #70) -----
+
+liking_rows <- c("Chandler Joey:2 Monica:3 Phoebe:1",
+                 "Joey Chandler:1 Monica:1 Phoebe:1 Rachel:2",
+                 "Monica Chandler:3 Rachel:1 Ross:NA",
+                 "Phoebe Chandler:1",
+                 "Rachel Chandler:1 Joey:2 Monica:1 Phoebe:1 Ross:3",
+                 "Ross Chandler:1 Monica:2 Rachel:3")
+liking_dl <- function() {
+  as.matrix(xreaddl(dlfile("DL N=6", "FORMAT=NODELIST1", "LABELS EMBEDDED", "DATA:",
+                           liking_rows)))
+}
+
+test_that("a valued node list in csv reads alter:value, matching DL", {
+  dl <- liking_dl()
+  expect_equal(unname(dl["Chandler", c("Joey", "Monica", "Phoebe")]), c(2, 3, 1))
+  expect_true(is.na(dl["Monica", "Ross"]))
+  p <- do.call(csvfile, as.list(gsub(" ", ",", liking_rows)))
+  net <- xread(p)
+  expect_equal(net$mode, "1-mode")
+  expect_equal(as.matrix(net), dl)
+  # The same file padded out to a rectangle, as a spreadsheet saves it.
+  w <- max(lengths(strsplit(liking_rows, " ")))
+  padded <- vapply(strsplit(liking_rows, " "),
+                   function(r) paste(c(r, rep("", w - length(r))), collapse = ","), "")
+  expect_equal(as.matrix(xread(do.call(csvfile, as.list(padded)))), dl)
+  # "." is missing too, as in DL.
+  dot <- as.matrix(xread(csvfile("a,b:.,c:2", "b,a", "c")))
+  expect_true(is.na(dot["a", "b"]))
+  expect_equal(dot["a", "c"], 2)
+})
+
+test_that("a valued node list in xlsx reads the same as DL", {
+  skip_if_not_installed("readxl")
+  net <- xread(test_path("fixtures", "liking-nodelist.xlsx"))
+  expect_equal(as.matrix(net), liking_dl())
+})
+
+test_that("a label containing a colon stays a label", {
+  m <- as.matrix(xread(csvfile("Dr:Who,Rose:2,Amy", "Rose,Dr:Who:3", "Amy,")))
+  expect_equal(rownames(m), c("Dr:Who", "Rose", "Amy"))
+  expect_equal(m["Dr:Who", "Rose"], 2)
+  expect_equal(m["Dr:Who", "Amy"], 1)
+  expect_equal(m["Rose", "Dr:Who"], 3)
+  # Through xfromnodelist() directly as well.
+  df <- data.frame(ego = c("x:y", "z"), a1 = c("z:4", "x:y"))
+  m2 <- as.matrix(xfromnodelist(df))
+  expect_equal(m2["x:y", "z"], 4)
+  expect_equal(m2["z", "x:y"], 1)
+})
+
+test_that("a space-separated .txt is refused, naming the formats xread() reads", {
+  p <- tempfile(fileext = ".txt")
+  writeLines(c("Bill Jane John", "Mary", "John Jane"), p)
+  expect_error(xread(p), "spaces or tabs.*csv.*xlsx.*DL", class = "error")
+  # A comma-separated .txt still reads, and so does a DL file under .txt.
+  p2 <- tempfile(fileext = ".txt")
+  writeLines(c("a,b,c", "b,a,", "c,,"), p2)
+  expect_s3_class(xread(p2), "xucinet")
+  p3 <- tempfile(fileext = ".txt")
+  writeLines(c("DL N=3 FORMAT=NODELIST1", "LABELS EMBEDDED", "DATA:", "a b c", "b a", "c"), p3)
+  expect_equal(dim(xread(p3)), c(3, 3))
+})
+
 test_that("mode= overrides the guess in both directions", {
   # Disjointness is evidence, not proof: a strict hierarchy has disjoint
   # columns and is still 1-mode, because nobody supervises themselves.

@@ -283,11 +283,9 @@ dl_nodelist <- function(lines, data_at, nr, nc, rowlab, collab, twomode) {
   rows <- lapply(lines[(data_at + 1L):length(lines)], dl_split)
   rows <- rows[lengths(rows) >= 1L]
   egos <- vapply(rows, `[`, character(1), 1)
-  alters <- unlist(lapply(rows, function(r) r[-1]))
-  valued <- grepl(":(\\.|[-+]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)$", alters)
-  vals <- rep(1, length(alters))
-  vals[valued] <- suppressWarnings(as.numeric(sub("^.*:", "", alters[valued])))
-  alters[valued] <- sub(":[^:]*$", "", alters[valued])
+  av <- split_alter_values(unlist(lapply(rows, function(r) r[-1])))
+  alters <- av$alter
+  vals <- av$value
   reps <- vapply(rows, function(r) length(r) - 1L, integer(1))
   ax <- dl_axes(rep(egos, reps), alters, rowlab, collab, nr, nc, twomode,
                 all_rows = egos)

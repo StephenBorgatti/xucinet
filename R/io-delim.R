@@ -191,6 +191,24 @@ grid_to_edgelist <- function(g, has_header) {
   df
 }
 
+# A valued node list writes each alter as alter:value ("Chandler Joey:2
+# Monica:3 Phoebe:1", ASN 2e 5.3.3, Figure 5.9). Only a number, ".", or NA
+# after the LAST colon is a value, so a label that contains a colon ("Dr:Who")
+# stays a label; "." and NA give a missing cell; an alter with no value gets 1.
+# One rule for the DL nodelist formats (dl_nodelist()) and for spreadsheet
+# node lists (xfromnodelist()).
+alter_value_pattern <- "^(.+):(\\.|NA|[-+]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)$"
+
+split_alter_values <- function(x) {
+  x <- as.character(x)
+  valued <- !is.na(x) & grepl(alter_value_pattern, x)
+  vals <- rep(1, length(x))
+  v <- sub(alter_value_pattern, "\\2", x[valued])
+  vals[valued] <- ifelse(v %in% c(".", "NA"), NA_real_, suppressWarnings(as.numeric(v)))
+  x[valued] <- sub(alter_value_pattern, "\\1", x[valued])
+  list(alter = x, value = vals, valued = valued)
+}
+
 grid_to_nodelist <- function(g, has_header) {
   body <- if (has_header) g[-1, , drop = FALSE] else g
   as.data.frame(body, stringsAsFactors = FALSE)

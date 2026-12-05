@@ -1,5 +1,16 @@
 # xucinet 2.0.0.9000 (development)
 
+## Valued node lists in spreadsheets (5 December 2026, #70)
+
+* `xread()` of a `.csv` or `.xlsx` node list now reads `alter:value` cells (ASN 2e 5.3.3,
+  Figure 5.9: `Chandler,Joey:2,Monica:3,Phoebe:1`) as tie values. It used to take `Joey:2` as
+  a node name and return a 2-mode network of 0/1s. `alter:NA` or `alter:.` marks one tie as
+  missing; an alter with no value has value 1; only a number, `.` or `NA` after the last colon
+  is a value, so a label with a colon in it stays a label. `xfromnodelist()` and the DL
+  nodelist formats use the same rule (DL now also takes `:NA`).
+* A `.txt` file separated by spaces or tabs (not DL) stops with a message naming the formats
+  `xread()` reads, instead of returning a one-column table.
+
 ## Interface decisions (5 December 2026, Steve; #64-#69)
 
 * **Argument order.** The argument a routine cannot run without comes right after `net`, then
