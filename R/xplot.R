@@ -410,7 +410,10 @@ is_colour <- function(x) {
 #'   [xlayout()] returns, so that the next drawing can reuse them. Its
 #'   attribute `"edges"` is the table of the lines drawn: `from`, `to`, `width`,
 #'   `color`, `style`, `arrowsize` (`NA` without arrowheads) and `curved`, one
-#'   row per line (a reciprocated pair drawn straight is one row).
+#'   row per line (a reciprocated pair drawn straight is one row). Its
+#'   attribute `"labels"` gives, for each drawn node with a label, the label's
+#'   offset from the node and its width and height, in inches (`dx`, `dy`,
+#'   `width`, `height`), and the node's radius (`radius`).
 #' @seealso [xlayout()].
 #' @examples
 #' xplot(campnet)
@@ -589,8 +592,14 @@ xplot <- function(net, relation = NULL, layout = "spring", nodecolor = NULL,
   rad <- node_radius(cex[shown]) + 0.03
   off <- matrix(0, length(shown), 2)
   if (has_lab) {
-    w <- graphics::strwidth(lab[shown], units = "inches", cex = lcex[shown])
-    h <- graphics::strheight(rep("Mg", length(shown)), units = "inches", cex = lcex[shown])
+    # One call per label: strwidth() and strheight() take only the first value
+    # of a vector cex, so labels of different sizes (labelsize = degree, Figure
+    # 7.16) were all measured at the first node's size and the larger ones
+    # placed on top of their own symbols.
+    w <- mapply(function(s, k) graphics::strwidth(s, units = "inches", cex = k),
+                lab[shown], lcex[shown], USE.NAMES = FALSE)
+    h <- vapply(lcex[shown], function(k) graphics::strheight("Mg", units = "inches", cex = k),
+                numeric(1), USE.NAMES = FALSE)
     for (pass in 1:4) {
       ux <- graphics::xinch(1); uy <- graphics::yinch(1)
       off <- if (labelpos == "right") cbind(rad + w / 2, 0)
@@ -631,6 +640,12 @@ xplot <- function(net, relation = NULL, layout = "spring", nodecolor = NULL,
   dimnames(out) <- list(labels[shown], c("x", "y"))
   attr(out, "xlayout") <- method
   attr(out, "edges") <- drawn_edges
+  attr(out, "labels") <- if (has_lab) {
+    keep <- nzchar(lab[shown])
+    data.frame(node = labels[shown][keep], label = lab[shown][keep], dx = off[keep, 1],
+               dy = off[keep, 2], width = w[keep], height = h[keep],
+               radius = rad[keep] - 0.03, stringsAsFactors = FALSE)
+  } else NULL
   invisible(out)
 }
 

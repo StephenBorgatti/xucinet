@@ -169,7 +169,10 @@ The coordinates of the drawn nodes, invisibly, in the form
 \code{\link[=xlayout]{xlayout()}} returns, so that the next drawing can reuse them. Its
 attribute \code{"edges"} is the table of the lines drawn: \code{from}, \code{to}, \code{width},
 \code{color}, \code{style}, \code{arrowsize} (\code{NA} without arrowheads) and \code{curved}, one
-row per line (a reciprocated pair drawn straight is one row).
+row per line (a reciprocated pair drawn straight is one row). Its
+attribute \code{"labels"} gives, for each drawn node with a label, the label's
+offset from the node and its width and height, in inches (\code{dx}, \code{dy},
+\code{width}, \code{height}), and the node's radius (\code{radius}).
 }
 \description{
 The network drawing of book chapter 7, in base graphics. Nodes are drawn as

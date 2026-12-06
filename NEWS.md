@@ -2,6 +2,11 @@
 
 ## `xplot(curved = TRUE)` (6 December 2026, ASN 2e 7.4.2)
 
+* Bug fix: labels of different sizes (`labelsize` given per node, as in ASN 2e Figure 7.16)
+  were all measured at the first node's size, because `strwidth()` uses only the first value
+  of a vector `cex`; the larger labels were placed on top of their own symbols. Each label is
+  now measured at its own size. The result's new `"labels"` attribute gives each label's
+  offset and size.
 * New `curved` argument: each directed tie is drawn as a shallow arc, bent to the left of its
   direction, so the two ties of a reciprocated pair are two lines with their own width, colour
   and arrowhead. `edgewidth`, `edgecolor` and `arrowsize` (numbers, matrices, `arrowsize =

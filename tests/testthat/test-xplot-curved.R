@@ -63,3 +63,16 @@ test_that("the edge table of a curved drawing", {
   rownames(e) <- NULL
   expect_snapshot(print(e))
 })
+
+test_that("labels of different sizes are measured at their own size and clear their nodes", {
+  f <- tempfile(fileext = ".png"); on.exit(unlink(f))
+  pm <- as.matrix(padgett, relation = "Marriage")
+  xy <- xplot(padgett, relation = "Marriage", labelsize = rowSums(pm), file = f)
+  lb <- attr(xy, "labels")
+  expect_equal(nrow(lb), 16)
+  # MEDICI (degree 6) is drawn larger than PUCCI (degree 0), and measured so
+  expect_gt(lb$height[lb$node == "MEDICI"], 1.5 * lb$height[lb$node == "PUCCI"])
+  clear <- abs(lb$dx) >= lb$radius + lb$width / 2 - 1e-9 |
+           abs(lb$dy) >= lb$radius + lb$height / 2 - 1e-9
+  expect_true(all(clear), info = paste(lb$node[!clear], collapse = ", "))
+})
