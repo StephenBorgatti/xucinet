@@ -978,13 +978,15 @@ exception they no longer follow). This supersedes the relation part of entry 51 
 
 ## 55. Non-respondents and missing ties in edge lists and node lists
 
-**Status:** UCINET fix pending (Steve, 3 October 2026; `dev/UCINET-ISSUES.md` entry 46; xucinet #71,
-implemented 5 December 2026).
+**Status:** fixed in UCINET 6.854 except as below (Steve, 3 October 2026; `dev/UCINET-ISSUES.md`
+entry 46; xucinet #71, 5 December 2026; ucinet #48, 6 December 2026).
 
 In a list (spreadsheet or DL edgelist and nodelist formats), a row with only a name is a node that
 named no one; a name followed by the missing-value code (`NA`, or those given to `xread(na = )`) is a
 non-respondent whose row is missing (diagonal 0) while ties to it are kept; a code as a tie value
 (`bill jane NA`, `jane:NA`) is one missing cell; contradictory lines are errors naming the line.
-Ragged files whose third entries are all numbers or codes are valued edge lists. UCINET 6.849 has
-no such rule: a code is read as a node name or a zero. Remove this entry when UCINET's importer and
-DL reader follow entry 46.
+Ragged files whose third entries are all numbers or codes are valued edge lists. UCINET 6.849 had
+no such rule: a code was read as a node name or a zero. UCINET 6.854 follows the rules in the Data
+Importer and in Data > Import > DL, with the same matrices as `xread()`. Still different: UCINET
+does not read valued node lists (`jane:NA`, UCINET-ISSUES 36); its Data Importer asks for the format
+rather than detecting it; and its errors say "Row n" (Data Importer) where xucinet says "line n".

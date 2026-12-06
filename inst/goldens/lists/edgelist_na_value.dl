@@ -1,0 +1,6 @@
+dl n=3 format=edgelist1
+labels embedded
+data:
+bill jane NA
+bill john 2
+jane john 1

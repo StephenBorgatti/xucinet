@@ -1,0 +1,7 @@
+dl n=4 format=edgelist1
+labels embedded
+data:
+bill jane
+bill john
+mary
+john NA

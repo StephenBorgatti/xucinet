@@ -1316,7 +1316,7 @@ The log keeps the counts of original and retained ties and the percentage retain
 
 ## 46. Non-respondents, isolates and missing ties in edgelists and nodelists
 
-**design** · **open — fix pending** · decided 3 October 2026 (Steve), for UCINET 6.850 and xucinet
+**design** · **fixed in UCINET 6.854** (ucinet #48, 6 December 2026) · decided 3 October 2026 (Steve), for UCINET 6.850 and xucinet
 
 Neither program has a stated rule for marking a node that did not respond in a list format, and
 the ASN3e text (Table 5.3) said the program "will automatically create a row of missing values"
@@ -1350,7 +1350,18 @@ list reader (spreadsheet import, DL edgelist and nodelist formats, `xread()`):
 `udlm.pas` has none), so DL takes `NA`, `.` as a value, and `xreaddl(na = )`. A contradictory line
 is an error naming the line of the file. Directed by default for node lists; with `directed =
 FALSE`, a tie reported by one side stands against a non-respondent's missing cell, and a 0 against
-it stays missing. UCINET side still pending (asnr2e `docs/prompts/missing-in-lists.md` part B).
+it stays missing.
+
+**What UCINET does (6.854, ucinet #48):** rules 1-6 in the Data Importer's Edgelist and Nodelist
+formats (1- and 2-mode; a "Missing-value code" box under the options, default `NA`, several codes
+separated by commas or spaces), in Data > Import > DL (edgelist1, edgelist2, nodelist1, nodelist2;
+`NA` only, since DL has no keyword) and in the Data Importer's own DL route. One shared unit, tools
+`G2Tools\ulistmissing.pas`. "Absent ties --> zero" now applies to absent pairs only; a code stays
+missing. A contradictory row is refused with "Row n (...)" (Data Importer) or "Data line n (...)"
+(DL), and nothing is saved; the log lists the non-respondents. Rule 7 does not apply: the Data
+Importer asks for the format. Not in UCINET: valued nodelists (`jane:NA`), which wait for entry 36.
+Tests: `C:\Dev\ucinet\Planning\tests\lists\` on `inst/goldens/lists/`, identical to `xread()`
+in all 18 cases.
 
 **Fix:** as above in both programs; ASNR 2e ch05 (5.3.2, 5.3.3, 5.4.2, 5.4.3, Tables 5.2-5.3)
 already describes this convention.
