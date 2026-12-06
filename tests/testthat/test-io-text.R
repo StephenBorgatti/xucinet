@@ -648,3 +648,29 @@ test_that("the shipped crosswalk table has what the vignette needs", {
   # status is not stored: it would start lying the day a routine landed
   expect_false("status" %in% names(tbl))
 })
+
+test_that("a code among alters gets one message, wherever it stands", {
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("bill,jane", "mary,jane,NA"), f)
+  expect_error(xread(f, layout = "nodelist"),
+               "line 2 (\"mary jane NA\"): a missing-value code cannot stand among alters",
+               fixed = TRUE)
+  writeLines(c("bill,jane", "john,NA,jane"), f)
+  expect_error(xread(f, layout = "nodelist"), "use an edgelist row")
+})
+
+test_that("a node named like a code in another case is kept, with a note", {
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("bill,jane", "john,na", "mary,Na,bill"), f)
+  expect_message(net <- xread(f, layout = "nodelist"),
+                 "A node is named \"na\"; if it was meant as a missing value, type NA.")
+  expect_true(all(c("na", "Na") %in% rownames(as.matrix(net))))
+  expect_false(anyNA(as.matrix(net)))
+  writeLines(c("bill,jane,1", "john,na"), f)
+  expect_message(xread(f, layout = "edgelist"), "A node is named \"na\"")
+  d <- tempfile(fileext = ".dl")
+  writeLines(c("dl n=3 format=nodelist1", "labels embedded", "data:", "bill jane", "john Na"), d)
+  expect_message(xread(d), "A node is named \"Na\"")
+  writeLines(c("bill,jane", "john,NA"), f)
+  expect_no_message(suppressMessages(xread(f, layout = "nodelist")), message = "A node is named")
+})

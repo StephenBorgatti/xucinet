@@ -750,7 +750,9 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
 ## Next
 
 - Entry 46, UCINET side: done 6 Dec (ucinet #48, UCINET 6.854; entry 46 and DIFFERENCES 55
-  updated). Test lists in `inst/goldens/lists/` (not built into the package tests; ucinet
+  updated). Then, from Steve's testing: codes match exactly and a node named like a code in
+  another case ("na", "Na") gets a note (`code_lookalikes()`); one error for a code among a node
+  list's alters. Test lists in `inst/goldens/lists/` (not built into the package tests; ucinet
   `Planning\tests\lists\compare_lists.R` uses them).
 - `xsave(net, "x.xlsx")` is not implemented, and ch05 5.7.2 and Practice 5.11 say it is
   (asnr2e T77, STATUS question 25 item 5): an .xlsx writer needs a Suggests package (writexl).

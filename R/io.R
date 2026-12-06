@@ -350,7 +350,7 @@ xfromedgelist <- function(df, from = 1, to = 2, weight = NULL, directed = NULL,
   # than let a silently doubled tie value look like data.
   mats <- lapply(mats, mark_nonrespondents, nonresp = nonresp, onemode = !twomode)
   note <- function(net) {
-    net <- report_nonrespondents(net, nonresp)
+    net <- report_nonrespondents(net, nonresp, na, c(rlab, clab))
     if (dups) {
       message("xfromedgelist(): ", dups, " duplicated pair",
               if (dups == 1) "" else "s",
@@ -440,7 +440,7 @@ xfromnodelist <- function(df, ego = 1, directed = TRUE, mode = NULL, title = NUL
     if (length(p$s)) m[cbind(p$s, p$r)] <- p$v
     m <- mark_nonrespondents(m, p$nonresp, onemode = FALSE)
     return(report_nonrespondents(new_xucinet(m, mode = "2-mode", directed = NA,
-                                             title = title), p$nonresp))
+                                             title = title), p$nonresp, na, dimnames(m)))
   }
   # Egos with no alters stay as isolates.
   nodes <- unique(c(egos, p$r))
@@ -449,7 +449,7 @@ xfromnodelist <- function(df, ego = 1, directed = TRUE, mode = NULL, title = NUL
   m <- mark_nonrespondents(m, p$nonresp)
   if (!directed) m <- symmetrize_known(m)
   report_nonrespondents(new_xucinet(m, mode = "1-mode", directed = directed, title = title),
-                        p$nonresp)
+                        p$nonresp, na, rownames(m))
 }
 
 #' Save a network, or a table of attributes, to a file

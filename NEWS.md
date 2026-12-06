@@ -2,6 +2,13 @@
 
 ## Non-respondents and missing ties in lists (5 December 2026, #71; UCINET-ISSUES 46)
 
+* (6 December, Steve, testing UCINET's side) Codes still match exactly, as in `read.csv()`:
+  `na` and `Na` are names, since Na is also a surname. A node named like a code in another case
+  now gets a note ("A node is named "Na"; if it was meant as a missing value, type NA."), so a
+  mistyped code is noticed. A code anywhere among a node list's alters (`mary,jane,NA` as well
+  as `john,NA,jane`) gives one error: "a missing-value code cannot stand among alters. Alone
+  after a name ("john NA") it marks a non-respondent; to mark one tie as missing, use an
+  edgelist row ("mary jane NA")." UCINET 6.854 says the same.
 * New `na =` in `xread()`, `xfromedgelist()`, `xfromnodelist()` and `xreaddl()`: the
   missing-value codes, `"NA"` by default (`na = c("NA", "-999")`, like `read.csv()`'s
   `na.strings`). In a matrix or attribute table a code is a missing cell (it used to make the

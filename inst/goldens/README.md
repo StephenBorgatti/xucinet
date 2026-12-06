@@ -8,6 +8,7 @@ numbers. Three families live here.
 | `ucinet/` | `##h`/`##d` files in every header version, for the format reader (issue #3). Inputs, not results. |
 | `density/` | the Density goldens (issue #7): the four input datasets, the UCINET batch that measures them, and the results it writes. |
 | `centrality/` | the chapter 9 goldens: seven input datasets, `make_inputs.R` that writes them, the batch that measures them, and the 42 fixtures plus two logs it produced on 7 September 2026. |
+| `lists/` | edgelists and nodelists (csv and DL) with non-respondents, missing ties and contradictory rows (UCINET-ISSUES 46). Inputs, not results: ucinet `Planning/tests/lists/compare_lists.R` imports them with UCINET and checks that `xread()` agrees. |
 
 ## Regenerating
 

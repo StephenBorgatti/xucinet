@@ -205,7 +205,7 @@ xreaddl <- function(file, directed = NULL, mode = NULL, title = NULL, na = "NA",
   mats <- lapply(mats, function(m) { attr(m, "nonresp") <- NULL; m })
   report_nonrespondents(as_xucinet(if (length(mats) == 1L) mats[[1L]] else mats,
                                    directed = directed, mode = mode, title = title),
-                        nonresp)
+                        nonresp, na, dimnames(mats[[1L]]))
 }
 
 dl_numbers <- function(tokens, file) {

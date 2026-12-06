@@ -263,8 +263,9 @@ nodelist_pairs <- function(rows, na = "NA", where = "line", line = seq_along(row
     }
     if (any(code)) {
       list_line_error(line[i], rows[[i]], paste0(
-        "a missing-value code straight after ego marks a non-respondent and must stand ",
-        "alone. To mark one tie as missing, write alter:", na[1], "."), where)
+        "a missing-value code cannot stand among alters. Alone after a name (\"john ",
+        na[1], "\") it marks a non-respondent; to mark one tie as missing, use an edgelist ",
+        "row (\"mary jane ", na[1], "\")."), where)
     }
     s <- c(s, rep(egos[i], length(alt)))
     r <- c(r, alt)
@@ -301,7 +302,22 @@ symmetrize_known <- function(m) {
   out
 }
 
-report_nonrespondents <- function(net, nonresp) {
+# Codes match exactly, as in read.csv(): "na" and "Na" are names (Na is a
+# surname). A node with such a name gets a note, so that a code typed in the
+# wrong case is noticed rather than read silently as a person (Steve, 6 Dec 2026).
+code_lookalikes <- function(labels, na = "NA") {
+  labels <- unique(as.character(unlist(labels)))
+  hit <- labels[!labels %in% na & tolower(labels) %in% tolower(na)]
+  vapply(hit, function(h) paste0(
+    "A node is named \"", h, "\"; if it was meant as a missing value, type ",
+    na[tolower(na) == tolower(h)][1], "."), character(1), USE.NAMES = FALSE)
+}
+
+report_nonrespondents <- function(net, nonresp, na = "NA", labels = NULL) {
+  for (msg in code_lookalikes(labels, na)) {
+    message(msg)
+    attr(net, "history") <- c(attr(net, "history"), msg)
+  }
   if (!length(nonresp)) return(net)
   msg <- paste0(length(nonresp), if (length(nonresp) == 1L) " node" else " nodes",
                 " coded as non-respondent", if (length(nonresp) == 1L) "" else "s", ": ",

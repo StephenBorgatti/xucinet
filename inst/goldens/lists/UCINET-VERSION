@@ -1,0 +1,8 @@
+UCINET: n/a
+Generated: 2026-12-06
+Script: ucinet Planning/tests/lists (run_lists.sh, import_dl.txt, compare_lists.R)
+Notes: Exempt from the reference-version check, as inst/goldens/dl is. These are
+    input files, written by hand for UCINET-ISSUES 46 (non-respondents and
+    missing ties in lists); no UCINET run produced them. compare_lists.R in the
+    ucinet repo imports them with UCINET and reads them with xread() and checks
+    that the two agree.
