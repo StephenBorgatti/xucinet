@@ -289,8 +289,10 @@ dl_edgelist <- function(lines, data_at, nr, nc, nm, rowlab, collab, twomode, na 
   clash <- intersect(nonresp, egos[tie])
   if (length(clash)) {
     i <- which(egos == clash[1] & code2)[1]
-    list_line_error(line[i], rows[[i]], paste0(clash[1], " is marked as a non-respondent ",
-                    "but also has ties of their own on other lines."), "data line")
+    j <- which(egos == clash[1] & tie)[1]
+    list_line_error(line[i], rows[[i]], paste0(
+      clash[1], " is marked as a non-respondent here but has ties of their own on data line ",
+      line[j], " (\"", paste(rows[[j]], collapse = " "), "\")."), "data line")
   }
   from <- egos[tie]
   to <- vapply(rows[tie], `[`, character(1), 2)

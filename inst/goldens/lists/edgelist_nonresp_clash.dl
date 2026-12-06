@@ -1,0 +1,5 @@
+dl n=2 format=edgelist1
+labels embedded
+data:
+john jane
+john NA

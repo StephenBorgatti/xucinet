@@ -273,9 +273,11 @@ nodelist_pairs <- function(rows, na = "NA", where = "line", line = seq_along(row
   clash <- intersect(nonresp, s)
   if (length(clash)) {
     i <- which(egos == clash[1] & vapply(rows, length, integer(1)) == 2L)[1]
+    j <- which(egos == clash[1] & vapply(rows, function(r) length(r) >= 2L &&
+                                           !all(r[-1] %in% na), logical(1)))[1]
     list_line_error(line[i], rows[[i]], paste0(
-      clash[1], " is marked as a non-respondent but also names alters on another line."),
-      where)
+      clash[1], " is marked as a non-respondent here but names alters on ", where, " ",
+      line[j], " (\"", paste(rows[[j]], collapse = " "), "\")."), where)
   }
   av <- split_alter_values(r, na)
   list(egos = egos, s = s, r = av$alter, v = av$value, nonresp = unique(nonresp))

@@ -674,3 +674,18 @@ test_that("a node named like a code in another case is kept, with a note", {
   writeLines(c("bill,jane", "john,NA"), f)
   expect_no_message(suppressMessages(xread(f, layout = "nodelist")), message = "A node is named")
 })
+
+test_that("a non-respondent with ties elsewhere: the error names both lines", {
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("john,jane", "john,NA"), f)
+  expect_error(xread(f, layout = "edgelist"), paste0(
+    "line 2 (\"john NA\"): john is marked as a non-respondent here but has ties of their ",
+    "own on line 1 (\"john jane\")."), fixed = TRUE)
+  writeLines(c("bill,jane", "john,NA", "john,mary"), f)
+  expect_error(xread(f, layout = "nodelist"), paste0(
+    "line 2 (\"john NA\"): john is marked as a non-respondent here but names alters on ",
+    "line 3 (\"john mary\")."), fixed = TRUE)
+  d <- tempfile(fileext = ".dl")
+  writeLines(c("dl n=2 format=edgelist1", "labels embedded", "data:", "john jane", "john NA"), d)
+  expect_error(xread(d), "has ties of their own on data line 1 (\"john jane\")", fixed = TRUE)
+})

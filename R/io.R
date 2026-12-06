@@ -280,8 +280,10 @@ xfromedgelist <- function(df, from = 1, to = 2, weight = NULL, directed = NULL,
   clash <- intersect(nonresp, s[tie])
   if (length(clash)) {
     i <- which(s == clash[1] & r_code)[1]
-    list_line_error(i + offset, tokens(i), paste0(clash[1], " is marked as a non-respondent but ",
-                                         "also has ties of their own on other rows."))
+    j <- which(s == clash[1] & tie)[1]
+    list_line_error(i + offset, tokens(i), paste0(
+      clash[1], " is marked as a non-respondent here but has ties of their own on line ",
+      j + offset, " (\"", paste(tokens(j), collapse = " "), "\")."))
   }
   egos <- s[nzchar(s)]
   twomode <- detect_two_mode(egos, r[tie], mode)

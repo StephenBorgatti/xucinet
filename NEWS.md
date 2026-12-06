@@ -8,7 +8,9 @@
   mistyped code is noticed. A code anywhere among a node list's alters (`mary,jane,NA` as well
   as `john,NA,jane`) gives one error: "a missing-value code cannot stand among alters. Alone
   after a name ("john NA") it marks a non-respondent; to mark one tie as missing, use an
-  edgelist row ("mary jane NA")." UCINET 6.854 says the same.
+  edgelist row ("mary jane NA")." UCINET 6.854 says the same. A non-respondent who also has ties
+  is an error that names both lines: 'line 2 ("john NA"): john is marked as a non-respondent here
+  but has ties of their own on line 1 ("john jane").'
 * New `na =` in `xread()`, `xfromedgelist()`, `xfromnodelist()` and `xreaddl()`: the
   missing-value codes, `"NA"` by default (`na = c("NA", "-999")`, like `read.csv()`'s
   `na.strings`). In a matrix or attribute table a code is a missing cell (it used to make the
