@@ -689,3 +689,18 @@ test_that("a non-respondent with ties elsewhere: the error names both lines", {
   writeLines(c("dl n=2 format=edgelist1", "labels embedded", "data:", "john jane", "john NA"), d)
   expect_error(xread(d), "has ties of their own on data line 1 (\"john jane\")", fixed = TRUE)
 })
+
+test_that("a two-column file read as an edgelist mentions layout = \"attributes\"", {
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("Name,Department", "Ross,Sales", "Rachel,IT", "Monica,IT"), f)
+  expect_message(xread(f), "layout = \"attributes\" reads it as a table of node attributes")
+  a <- suppressMessages(xread(f, layout = "attributes"))
+  expect_equal(a["Rachel", "Department"], "IT")
+  writeLines(c("bill,jane,1", "jane,john,2"), f)
+  expect_message(xread(f), "reads it another way.", fixed = TRUE)
+  msgs <- character(0)
+  withCallingHandlers(xread(f), message = function(m) {
+    msgs <<- c(msgs, conditionMessage(m)); invokeRestart("muffleMessage")
+  })
+  expect_false(any(grepl("attributes", msgs)))
+})

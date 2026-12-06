@@ -2,6 +2,10 @@
 
 ## Non-respondents and missing ties in lists (5 December 2026, #71; UCINET-ISSUES 46)
 
+* (6 December) A two-column file that `xread()` reads as an edgelist now also says that
+  `layout = "attributes"` reads it as a table of node attributes: a name and one attribute
+  (`Name,Department`) has an edgelist's shape, and nothing in the data tells them apart. ASN 2e
+  5.4.4 always gives `layout = "attributes"` for attribute files.
 * (6 December, Steve, testing UCINET's side) Codes still match exactly, as in `read.csv()`:
   `na` and `Na` are names, since Na is also a surname. A node named like a code in another case
   now gets a note ("A node is named "Na"; if it was meant as a missing value, type NA."), so a

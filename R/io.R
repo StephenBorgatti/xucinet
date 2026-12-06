@@ -108,10 +108,16 @@ xread <- function(file, filetype = NULL, layout = NULL, sheet = 1, labels = TRUE
               "edgelist; layout = \"edgelist\" reads it as one.")
     } else {
       others <- setdiff(c("matrix", "edgelist", "nodelist"), layout)
+      # A name and one attribute (Name, Department) has an edgelist's shape;
+      # nothing in the data tells the two apart, so say how to get the table
+      # (Steve, 6 Dec 2026, from the ch05 text).
+      attr_hint <- layout == "edgelist" && ncol(g) == 2L
       message("Read as ", switch(layout, matrix = "an adjacency matrix",
                                  edgelist = "an edgelist", nodelist = "a nodelist"),
               "; layout = \"", others[1], "\" or \"", others[2],
-              "\" reads it another way.")
+              "\" reads it another way",
+              if (attr_hint) ", and layout = \"attributes\" reads it as a table of node attributes",
+              ".")
     }
   }
   layout <- match.arg(tolower(layout), c("matrix", "edgelist", "nodelist", "attributes"))
