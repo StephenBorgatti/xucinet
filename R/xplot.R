@@ -371,6 +371,11 @@ is_colour <- function(x) {
 #' @param arrowsize Size of the arrowheads: a number (1 is the default size),
 #'   an n by n matrix, or `TRUE` to make them follow the tie values
 #'   (Figure 7.19).
+#' @param curved Draw each directed tie as a shallow arc, bent to the left of
+#'   its direction, so that the two ties of a reciprocated pair are two lines,
+#'   each with its own width, colour and arrowhead (7.4.2). By default (`FALSE`)
+#'   a reciprocated pair shares one straight line with a head at each end. No
+#'   effect on an undirected drawing.
 #' @param cutoff,op Draw only the ties whose value satisfies `value op cutoff`
 #'   (7.4.1). `op` is one of `">"` (the default), `">="`, `"=="`, `"<="`,
 #'   `"<"`, `"!="`. A zero is never a tie, whatever the rule, so `cutoff = 4,
@@ -402,7 +407,10 @@ is_colour <- function(x) {
 #' @param ... Passed to [xlayout()] when `layout` is a method name, such as
 #'   `attribute` for `layout = "groups"`.
 #' @return The coordinates of the drawn nodes, invisibly, in the form
-#'   [xlayout()] returns, so that the next drawing can reuse them.
+#'   [xlayout()] returns, so that the next drawing can reuse them. Its
+#'   attribute `"edges"` is the table of the lines drawn: `from`, `to`, `width`,
+#'   `color`, `style`, `arrowsize` (`NA` without arrowheads) and `curved`, one
+#'   row per line (a reciprocated pair drawn straight is one row).
 #' @seealso [xlayout()].
 #' @examples
 #' xplot(campnet)
@@ -415,11 +423,14 @@ is_colour <- function(x) {
 #' # Newcomb's fraternity, top three choices in week 1, bigger heads for first choices
 #' xplot(newfrat, relation = "PreferenceT01", cutoff = 4, op = "<",
 #'       arrowsize = 4 - as.matrix(newfrat, relation = "PreferenceT01"))
+#' # the same, each direction of a mutual pair its own line, wider for a first choice
+#' xplot(newfrat, relation = "PreferenceT01", cutoff = 4, op = "<", curved = TRUE,
+#'       edgewidth = 4 - as.matrix(newfrat, relation = "PreferenceT01"))
 #' @export
 xplot <- function(net, relation = NULL, layout = "spring", nodecolor = NULL,
                   nodesize = NULL, nodeshape = NULL, label = TRUE,
                   labelsize = NULL, edgewidth = NULL, edgecolor = NULL,
-                  edgestyle = NULL, arrows = NULL, arrowsize = NULL,
+                  edgestyle = NULL, arrows = NULL, arrowsize = NULL, curved = FALSE,
                   cutoff = NULL, op = ">", keep = NULL, ego = NULL, isolates = TRUE,
                   legend = TRUE, legendtitle = NULL, labelpos = c("auto", "right"),
                   palette = c("color", "grey"), data = NULL, seed = 1, main = NULL,
@@ -601,8 +612,9 @@ xplot <- function(net, relation = NULL, layout = "spring", nodecolor = NULL,
   }
   if (!is.null(main)) graphics::title(main = main)
 
-  draw_edges(el, xy, cex, g$mats, nrel, arrows, edgewidth, edgecolor, edgestyle,
-             arrowsize, names(g$mats))
+  drawn_edges <- draw_edges(el, xy, cex, g$mats, nrel, arrows, edgewidth, edgecolor,
+                            edgestyle, arrowsize, names(g$mats), curved = isTRUE(curved),
+                            labels = labels)
   graphics::points(pts[, 1], pts[, 2], pch = pch[shown], bg = fill[shown],
                    col = "black", cex = cex[shown])
   if (has_lab) {
@@ -618,6 +630,7 @@ xplot <- function(net, relation = NULL, layout = "spring", nodecolor = NULL,
   out <- xy[shown, , drop = FALSE]
   dimnames(out) <- list(labels[shown], c("x", "y"))
   attr(out, "xlayout") <- method
+  attr(out, "edges") <- drawn_edges
   invisible(out)
 }
 
@@ -739,8 +752,13 @@ edge_table <- function(mats, tie, show, arrows) {
 }
 
 draw_edges <- function(el, xy, cex, mats, nrel, arrows, edgewidth, edgecolor,
-                       edgestyle, arrowsize, relnames) {
-  if (!nrow(el)) return(invisible())
+                       edgestyle, arrowsize, relnames, curved = FALSE, labels = NULL) {
+  none <- data.frame(from = character(0), to = character(0), width = numeric(0),
+                     color = character(0), style = character(0), arrowsize = numeric(0),
+                     curved = logical(0))
+  if (!nrow(el)) return(invisible(none))
+  # Arcs only where there is a direction to show.
+  curved <- curved && arrows
   n <- nrow(xy)
   valued <- length(unique(el$value)) > 1
   lwd <- if (is.matrix(edgewidth)) edgewidth[cbind(el$i, el$j)]
@@ -775,17 +793,36 @@ draw_edges <- function(el, xy, cex, mats, nrel, arrows, edgewidth, edgecolor,
   } else rep(FALSE, nrow(el))
 
   heads <- list()
+  drawn <- rep(FALSE, nrow(el))
+  unit <- function(v) v / sqrt(sum(v^2))
   for (k in seq_len(nrow(el))) {
     i <- el$i[k]; j <- el$j[k]
     p1 <- c(xy[i, 1] / ux, xy[i, 2] / uy); p2 <- c(xy[j, 1] / ux, xy[j, 2] / uy)
     d <- p2 - p1; len <- sqrt(sum(d^2))
     if (len <= rad[i] + rad[j]) next
     u <- d / len
-    a <- p1 + u * rad[i]; b <- p2 - u * (rad[j] + 0.01)
-    # A reciprocated pair shares one line, drawn with its first row.
-    if (!(recip[k] && i > j)) {
-      graphics::segments(a[1] * ux, a[2] * uy, b[1] * ux, b[2] * uy,
-                         col = col[k], lwd = lwd[k], lty = lty[k])
+    if (curved) {
+      # A quadratic Bezier arc whose control point lies to the left of the
+      # direction i -> j, so that j -> i bends the other way and the two ties
+      # of a mutual pair do not overlap. The ends sit on the symbols' edges,
+      # along the arc's tangents there.
+      ctrl <- (p1 + p2) / 2 + c(-u[2], u[1]) * 0.12 * len
+      a <- p1 + unit(ctrl - p1) * rad[i]
+      u <- unit(p2 - ctrl)
+      b <- p2 - u * (rad[j] + 0.01)
+      s <- seq(0, 1, length.out = 40)
+      bx <- (1 - s)^2 * a[1] + 2 * (1 - s) * s * ctrl[1] + s^2 * b[1]
+      by <- (1 - s)^2 * a[2] + 2 * (1 - s) * s * ctrl[2] + s^2 * b[2]
+      graphics::lines(bx * ux, by * uy, col = col[k], lwd = lwd[k], lty = lty[k])
+      drawn[k] <- TRUE
+    } else {
+      a <- p1 + u * rad[i]; b <- p2 - u * (rad[j] + 0.01)
+      # A reciprocated pair shares one line, drawn with its first row.
+      if (!(recip[k] && i > j)) {
+        graphics::segments(a[1] * ux, a[2] * uy, b[1] * ux, b[2] * uy,
+                           col = col[k], lwd = lwd[k], lty = lty[k])
+        drawn[k] <- TRUE
+      }
     }
     if (arrows) {
       h <- 0.09 * asz[k]; w <- 0.035 * asz[k]
@@ -796,7 +833,11 @@ draw_edges <- function(el, xy, cex, mats, nrel, arrows, edgewidth, edgecolor,
     }
   }
   for (h in heads) graphics::polygon(h$px, h$py, col = h$col, border = h$col)
-  invisible()
+  lab <- if (is.null(labels)) as.character(seq_len(n)) else labels
+  invisible(data.frame(from = lab[el$i[drawn]], to = lab[el$j[drawn]], width = lwd[drawn],
+                       color = col[drawn], style = lty[drawn],
+                       arrowsize = if (arrows) asz[drawn] else rep(NA_real_, sum(drawn)),
+                       curved = rep(curved, sum(drawn)), stringsAsFactors = FALSE))
 }
 
 draw_legends <- function(leg, col_v, shape_v, cat_col, cat_shape, relnames,

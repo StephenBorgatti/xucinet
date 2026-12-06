@@ -1,5 +1,15 @@
 # xucinet 2.0.0.9000 (development)
 
+## `xplot(curved = TRUE)` (6 December 2026, ASN 2e 7.4.2)
+
+* New `curved` argument: each directed tie is drawn as a shallow arc, bent to the left of its
+  direction, so the two ties of a reciprocated pair are two lines with their own width, colour
+  and arrowhead. `edgewidth`, `edgecolor` and `arrowsize` (numbers, matrices, `arrowsize =
+  TRUE`) apply per direction. The default, `FALSE`, keeps one straight line with a head at each
+  end for a mutual pair. No effect on undirected drawings.
+* `xplot()`'s result (the coordinates) now carries an `"edges"` attribute: the lines drawn,
+  with their width, colour, style, arrowhead size and whether they are curved.
+
 ## Non-respondents and missing ties in lists (5 December 2026, #71; UCINET-ISSUES 46)
 
 * (6 December) A two-column file that `xread()` reads as an edgelist now also says that

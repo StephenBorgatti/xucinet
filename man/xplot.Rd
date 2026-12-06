@@ -19,6 +19,7 @@ xplot(
   edgestyle = NULL,
   arrows = NULL,
   arrowsize = NULL,
+  curved = FALSE,
   cutoff = NULL,
   op = ">",
   keep = NULL,
@@ -52,6 +53,7 @@ xdraw(
   edgestyle = NULL,
   arrows = NULL,
   arrowsize = NULL,
+  curved = FALSE,
   cutoff = NULL,
   op = ">",
   keep = NULL,
@@ -104,6 +106,12 @@ not symmetric.}
 \item{arrowsize}{Size of the arrowheads: a number (1 is the default size),
 an n by n matrix, or \code{TRUE} to make them follow the tie values
 (Figure 7.19).}
+
+\item{curved}{Draw each directed tie as a shallow arc, bent to the left of
+its direction, so that the two ties of a reciprocated pair are two lines,
+each with its own width, colour and arrowhead (7.4.2). By default (\code{FALSE})
+a reciprocated pair shares one straight line with a head at each end. No
+effect on an undirected drawing.}
 
 \item{cutoff, op}{Draw only the ties whose value satisfies \verb{value op cutoff}
 (7.4.1). \code{op} is one of \code{">"} (the default), \code{">="}, \code{"=="}, \code{"<="},
@@ -158,7 +166,10 @@ attribute names are looked up first. Names match ignoring case.}
 }
 \value{
 The coordinates of the drawn nodes, invisibly, in the form
-\code{\link[=xlayout]{xlayout()}} returns, so that the next drawing can reuse them.
+\code{\link[=xlayout]{xlayout()}} returns, so that the next drawing can reuse them. Its
+attribute \code{"edges"} is the table of the lines drawn: \code{from}, \code{to}, \code{width},
+\code{color}, \code{style}, \code{arrowsize} (\code{NA} without arrowheads) and \code{curved}, one
+row per line (a reciprocated pair drawn straight is one row).
 }
 \description{
 The network drawing of book chapter 7, in base graphics. Nodes are drawn as
@@ -232,6 +243,9 @@ xplot(zachary, relation = "Strength", layout = xy, cutoff = 3, isolates = FALSE)
 # Newcomb's fraternity, top three choices in week 1, bigger heads for first choices
 xplot(newfrat, relation = "PreferenceT01", cutoff = 4, op = "<",
       arrowsize = 4 - as.matrix(newfrat, relation = "PreferenceT01"))
+# the same, each direction of a mutual pair its own line, wider for a first choice
+xplot(newfrat, relation = "PreferenceT01", cutoff = 4, op = "<", curved = TRUE,
+      edgewidth = 4 - as.matrix(newfrat, relation = "PreferenceT01"))
 }
 \seealso{
 \code{\link[=xlayout]{xlayout()}}.
