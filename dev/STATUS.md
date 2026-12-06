@@ -15,7 +15,7 @@ batch at the end.** Design questions for all remaining chapters are batched in
   directed tie a shallow arc bent to the left of its direction, so a mutual pair is two lines
   with their own width, colour and arrowhead; the result carries an `"edges"` attribute (the
   lines drawn). Interface decision A7. pv504's book sections now 7.5.1-7.5.2, 7.6 (4d7a14b).
-  Not yet reinstalled: asnr2e's ch07 practice needs the installed package to render.
+  Reinstalled 6 Dec; asnr2e's ch07 practice and answers render against it.
 - **5 Dec 2026, valued node lists (#70; asnr2e docs/prompts/valued-nodelist.md):** `xread()` of a
   csv/xlsx node list reads `alter:value` (one parser, `split_alter_values()` in R/io-delim.R,
   shared with `dl_nodelist()`); `:NA` and `:.` are missing; a label with a colon stays a label.
