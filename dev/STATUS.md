@@ -761,6 +761,9 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   `Planning\tests\lists\compare_lists.R` uses them).
 - `xsave(net, "x.xlsx")` is not implemented, and ch05 5.7.2 and Practice 5.11 say it is
   (asnr2e T77, STATUS question 25 item 5): an .xlsx writer needs a Suggests package (writexl).
+- Filed 7 Dec 2026: #73 `xplot()` drops unused factor levels, so a category's fill and shape
+  depend on the subset drawn (asnr2e Figure 7.21 works around it); #74 `wolfe_primates` sex
+  documented 1 = male, 2 = female but stored 1/0.
 0. #38 and #39 done; their book side is asnr2e T34-T37, the practice prompt
    `docs/prompts/ch14-table143-practice143.md` and `asnr2e/STATUS.md`.
    UCINET side of the Supreme Court corrections: rebuild both `Datafiles.zip` in the ucinet
