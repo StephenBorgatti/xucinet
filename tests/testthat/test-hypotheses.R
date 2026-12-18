@@ -250,6 +250,57 @@ test_that("symmetric data: the DSP R-square test permutes the whole fitted matri
   }
 })
 
+test_that("DSP with missing values: one rule for every permutation (#75)", {
+  # Y and each X have their own missing cells. The identity permutation is the
+  # observed regression on the cells where Y and every X are observed.
+  set.seed(7)
+  n <- 9
+  x1 <- matrix(rnorm(n * n), n); x2 <- matrix(rnorm(n * n), n)
+  y <- 1 + 0.5 * x1 - 0.3 * x2 + matrix(rnorm(n * n), n)
+  y[sample(n * n, 8)] <- NA; x1[sample(n * n, 6)] <- NA; x2[sample(n * n, 6)] <- NA
+  d <- qap_design(Y ~ X1 + X2, list(Y = y, X1 = x1, X2 = x2))
+  off <- d$cells
+  l <- summary(stats::lm(y[off] ~ x1[off] + x2[off]))
+  for (k in 1:2) {
+    dr <- dsp_draws(d, k, list(seq_len(n)))
+    expect_equal(dr$obs, dr$draws[, 1])
+    expect_equal(dr$obs[1:2], unname(stats::coef(l)[k + 1, c(1, 3)]))
+    expect_equal(dr$obs[3], sum(stats::complete.cases(y[off], x1[off], x2[off])))
+  }
+  # the residual is computed where Y is missing too, so a permutation can move
+  # it into a cell where the unpermuted X_1 is missing: that cell is kept
+  p <- sample.int(n)
+  dr <- dsp_draws(d, 1, list(p))
+  keep <- !is.na(y[off]) & !is.na(x2[off]) & stats::complete.cases(x1[p, p][off], x2[p, p][off])
+  expect_equal(dr$draws[3, 1], sum(keep))
+  # the R-square test's fitted values cover every cell with all X's observed
+  yh <- dsp_yhat(d, mrqap_observed(d))
+  expect_identical(!is.na(yh[off]), stats::complete.cases(x1[off], x2[off]))
+})
+
+test_that("DSP: a permutation with too few cells is not counted (#75)", {
+  # 4 nodes, Y observed at 4 cells, X missing in 4: some permutations leave 2
+  # cells or fewer for the coefficient (2 parameters) and for R-square
+  n <- 4
+  x <- matrix(c(0, 0.3, -1.2, 0.8, 1.1, 0, 0.4, -0.6, 2.0, -0.2, 0, 0.9,
+                NA, NA, NA, 0), n, byrow = TRUE)
+  x[2, 4] <- NA
+  y <- matrix(NA_real_, n, n)
+  y[1, 2] <- 1; y[1, 3] <- 2.5; y[2, 1] <- 0.3; y[3, 4] <- 1.7
+  d <- qap_design(Y ~ X, list(Y = y, X = x))
+  ps <- qap_perms(n, 200, 1, NULL)
+  dr <- dsp_draws(d, 1, ps)
+  few <- dr$draws[3, ] <= 2
+  expect_true(any(few) && !all(few))
+  expect_true(all(is.na(dr$draws[1:2, few])))
+  yh <- dsp_yhat(d, mrqap_observed(d))
+  rr <- vapply(ps, function(p) qap_r_pairs(d$y, yh[p, p], d$cells), numeric(2))
+  expect_true(any(rr[2, ] <= 2))
+  expect_true(all(is.na(rr[1, rr[2, ] <= 2])))
+  r <- xmrqap(Y ~ X, list(Y = y, X = x), nperm = 200, seed = 1)
+  expect_false(is.na(r$matrices[[1]]["X", "P-value"]))
+})
+
 test_that("a partition keeps permutations within groups", {
   g <- rep(1:3, 7)
   ps <- qap_perms(21, 50, 1, g)

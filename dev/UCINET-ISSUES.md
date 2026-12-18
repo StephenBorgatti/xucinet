@@ -914,6 +914,22 @@ statistics average -5.4 and -1.1 where b / SE² averages 0.0, so the fast path c
 something other than b / SE² as well; not yet traced. The R-square test is right on both.
 Tests: `C:\Dev\ucinet\Planning\tests\ties\`.
 
+**Traced and fixed on a branch (18 December 2026; tools branch `fix-mrqap-dsp`, not yet in
+a release):** the "something other" was the fast path's rank-1 update of X'X, which put
+permuted × unpermuted X_k on the diagonal instead of the sum of squared permuted values; with
+that and t = b / SE every permutation matches a direct regression. The missing-data path now
+follows one rule, decided by Steve and shared with xucinet (#75): Y and each X have their own
+missing cells; X_k is residualized over the cells with every X observed, whether or not Y is;
+only that mask moves with the permutation; a permutation keeps (i,j) when Y and the other X's
+are observed there and the permuted residual is; mse from that permutation's rows; a
+permutation with rows ≤ coefficients or a singular design is not counted. The R-square test
+(`trqapcorr`) permutes fitted values over the cells with every X observed and does not count
+a permutation with an undefined correlation or 2 pairs or fewer. A cross-program test feeds
+the same permutations to both programs and they agree on every permutation (rows, b, t and
+decision; pairs, r and decision for R-square): `C:\Dev\ucinet\Planning\tests\mrqap-dsp\`.
+The legacy Double-Dekker routine (Legacy Routines menu) has the same misalignment and is
+unchanged pending Steve's decision.
+
 ---
 
 ## 32. MRQAP (Y permutation): symmetry is decided without looking at Y

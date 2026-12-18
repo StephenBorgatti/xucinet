@@ -781,7 +781,12 @@ version moves to 6.850. 24 September 2026.
 - Double Dekker: UCINET's fast path (no missing data) permutes b / SE² rather
   than t; xucinet permutes t = b / SE, as UCINET's own path for missing data
   does. With missing cells, each permutation keeps the cells present after
-  permuting, where UCINET's column falls out of step.
+  permuting, where UCINET's column falls out of step. Both are fixed on the
+  tools branch `fix-mrqap-dsp` (18 December 2026, not yet in a release), whose
+  rule for missing cells xucinet now follows exactly (#75): residuals over the
+  cells with every X observed, only the X's missing cells moving with a
+  permutation, and the R-square test's fitted values over the same cells. This
+  point goes when that release is the reference version.
 - Y permutation: UCINET decides whether to use one triangle from the X's
   alone; xucinet requires Y and every X to be symmetric.
 - Y permutation, symmetric data (UCINET issue 50, found 18 October 2026):

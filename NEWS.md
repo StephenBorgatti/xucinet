@@ -1,5 +1,23 @@
 # xucinet 2.0.0.9000 (development)
 
+## `xmrqap()`: missing values in double semi-partialling (18 December 2026, #75; UCINET-ISSUES 31)
+
+* **Results on data with missing values change.** Without missing values nothing changes.
+  `xmrqap(method = "dsp")` now treats missing cells as UCINET 6 will (the same rule, checked
+  permutation by permutation against UCINET's corrected routine):
+  * each predictor is residualized on the others over every cell where all predictors are
+    observed, whether or not the dependent network is (before: only where it was observed
+    too);
+  * the residual is missing wherever any predictor is, and only that pattern moves with a
+    permutation; the dependent network's missing cells stay put. A permutation keeps a cell
+    when the dependent network and the other predictors are observed there and the permuted
+    residual is too; the predictor's own unpermuted value no longer has to be observed;
+  * a permutation that leaves no more cells than coefficients, or a singular design, is not
+    counted, as before.
+* The R-square test permutes fitted values computed wherever all predictors are observed, so
+  the cells that move are those where a predictor is missing, not those where the dependent
+  network or a predictor is. A permutation that leaves 2 pairs or fewer is not counted.
+
 ## `xplot(curved = TRUE)` (6 December 2026, ASN 2e 7.4.2)
 
 * Bug fix: labels of different sizes (`labelsize` given per node, as in ASN 2e Figure 7.16)

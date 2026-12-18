@@ -19,14 +19,24 @@
 #      permute its rows and columns together, regress Y on the other X's and
 #      the permuted residuals, and compare the classical t of that term with
 #      the observed classical t (the same as X_k's, by Frisch-Waugh-Lovell).
+#   Missing values (#75, Steve 18 December 2026; the same rule as UCINET 6's
+#   umrqapdekker from tools branch fix-mrqap-dsp): Y and each X have their own
+#   missing cells. X_k is residualized over every cell where all X's are
+#   observed, whether or not Y is, and the residual is missing wherever an X
+#   is; only that mask moves with a permutation. A permutation keeps cell (i,j)
+#   when Y and the other X's are observed there and the permuted residual is
+#   too; a permutation with no more cells than coefficients, or a singular
+#   design, is not counted. The R-square test permutes fitted values computed
+#   wherever all X's are observed, and does not count a permutation with 2
+#   pairs or fewer.
 #   UCINET issue 31: with no missing data the unit's fast path divides the
 #   coefficient by its variance (b / SE^2) instead of its standard error, so
 #   its statistic is not t and its p-values differ from the path it takes when
 #   data are missing. Here it is t on both. UCINET issue 32 (Y-permutation):
 #   the unit decides symmetry from the X matrices only; here Y counts too.
-#   Where cells are missing, the unit's Dekker path fills the permuted column
-#   out of step with the other columns; here each permutation keeps the cells
-#   present in Y, the other X's and the permuted residual (ledger entry 41).
+#   Where cells are missing, the unit's Dekker path filled the permuted column
+#   out of step with the other columns (fixed on the tools branch above); here
+#   each permutation keeps the cells described above (ledger entry 41).
 # Y permutation: Y's rows and columns are permuted together against the fixed
 #   X's and the coefficients themselves are compared (xmrqapna); R-square's
 #   significance is the proportion of permuted R-squares as large.
@@ -108,11 +118,7 @@ xmrqap <- function(formula, nets, nperm = 2000, method = c("dsp", "yperm"),
 
   if (method == "dsp") {
     # R-square: QAP correlation of Y with the fitted values, as large
-    yhat <- matrix(NA_real_, n, n); yhat[d$cells[obs$use]] <- obs$fitted
-    # one triangle: mirror it, or a permutation that maps a cell into the
-    # other triangle reads NA there and the test runs on a random subset
-    # of the dyads (as dsp_one does for its residuals; UCINET-ISSUES 50)
-    if (d$sym) yhat[upper.tri(yhat)] <- t(yhat)[upper.tri(yhat)]
+    yhat <- dsp_yhat(d, obs)
     rq <- perm_test(function(p) qap_r(d$y, yhat[p, p], d$cells), n, nperm,
                     perms = perms)
     fitp <- rq$ge
@@ -454,10 +460,31 @@ qap_perms <- function(n, nperm, seed, partition) {
   }))
 }
 
-qap_r <- function(y, x, cells) {
+# The correlation of y and x over the cells where both are observed, and the
+# number of those cells; NA (not counted) with 2 cells or fewer, or when one
+# side does not vary (#75).
+qap_r_pairs <- function(y, x, cells) {
   a <- y[cells]; b <- x[cells]
   ok <- !is.na(a) & !is.na(b)
-  suppressWarnings(stats::cor(a[ok], b[ok]))
+  np <- sum(ok)
+  r <- if (np <= 2) NA_real_ else suppressWarnings(stats::cor(a[ok], b[ok]))
+  c(r, np)
+}
+
+qap_r <- function(y, x, cells) qap_r_pairs(y, x, cells)[1]
+
+# The fitted values the R-square test permutes: wherever every X is observed,
+# whether or not Y is, so only the X's missing cells move with a permutation
+# (#75). One triangle is mirrored, or a permutation that maps a cell into the
+# other triangle reads NA there and the test runs on a random subset of the
+# dyads (UCINET-ISSUES 50).
+dsp_yhat <- function(d, obs) {
+  n <- d$n
+  yhat <- matrix(NA_real_, n, n)
+  X <- cbind(d$xmat[d$xok, , drop = FALSE], 1)
+  yhat[d$cells[d$xok]] <- drop(X %*% obs$coef)
+  if (d$sym) yhat[upper.tri(yhat)] <- t(yhat)[upper.tri(yhat)]
+  yhat
 }
 
 # The observed regression of runobservedregression.
@@ -513,31 +540,47 @@ mrqap_yperm <- function(d, obs, perms, tails) {
 
 # Double semi-partialling for predictor j: residualize, permute, compare t.
 dsp_one <- function(d, j, perms, tails) {
-  n <- d$n; k <- ncol(d$xmat)
-  yv <- d$y[d$cells]
-  use0 <- d$xok & !is.na(yv)
-  others <- d$xmat[, -j, drop = FALSE]
-  Z <- cbind(others, 1)
-  # the residual matrix of X_j on the other X's, over the cells used
-  rj <- stats::lm.fit(Z[use0, , drop = FALSE], d$xmat[use0, j])$residuals
-  R <- matrix(NA_real_, n, n); R[d$cells[use0]] <- rj
-  if (d$sym) R[upper.tri(R)] <- t(R)[upper.tri(R)]
-  tstat <- function(xk, use) {
-    X <- cbind(xk[use], others[use, , drop = FALSE], 1)
-    f <- stats::lm.fit(X, yv[use])
-    if (f$rank < ncol(X)) return(c(NA_real_, NA_real_))
-    e <- f$residuals
-    s2 <- sum(e^2) / (length(e) - ncol(X))
-    se <- sqrt(s2 * chol2inv(qr.R(f$qr))[1, 1])
-    c(f$coefficients[1], f$coefficients[1] / se)
-  }
-  obs <- tstat(R[d$cells], use0)
-  draws <- vapply(perms, function(p) {
-    xk <- R[p, p][d$cells]
-    tstat(xk, use0 & !is.na(xk))
-  }, numeric(2))
-  tt <- perm_summary(obs[2], draws[2, , drop = FALSE], tails)
-  bb <- draws[1, ]; bb <- bb[!is.na(bb)]
+  dr <- dsp_draws(d, j, perms)
+  tt <- perm_summary(dr$obs[2], dr$draws[2, , drop = FALSE], tails)
+  bb <- dr$draws[1, ]; bb <- bb[!is.na(bb)]
   list(ge = tt$ge, le = tt$le, ext = tt$ext, sig = tt$sig,
        bmean = mean(bb), bsd = if (length(bb) > 1) stats::sd(bb) else NA)
+}
+
+# Predictor j's coefficient, t and number of cells, observed and for each
+# permutation (a 3 x nperm matrix; b and t NA for a permutation not counted).
+# X_j is residualized on the other X's over every cell where all X's are
+# observed, whether or not Y is, and the residual matrix is missing wherever an
+# X is. A permutation moves only that mask: it keeps cell (i,j) when Y and the
+# other X's are observed at (i,j) and the permuted residual is too. The error
+# variance uses that permutation's cells; a permutation with no more cells
+# than coefficients, or a singular design, gives no b or t, and a standard
+# error of 1e-15 or less gives no t (as UCINET 6's umrqapdekker; #75).
+dsp_draws <- function(d, j, perms) {
+  n <- d$n
+  yv <- d$y[d$cells]
+  others <- d$xmat[, -j, drop = FALSE]
+  Z <- cbind(others, 1)
+  rj <- stats::lm.fit(Z[d$xok, , drop = FALSE], d$xmat[d$xok, j])$residuals
+  R <- matrix(NA_real_, n, n); R[d$cells[d$xok]] <- rj
+  if (d$sym) R[upper.tri(R)] <- t(R)[upper.tri(R)]
+  fixed <- !is.na(yv)
+  if (ncol(others)) fixed <- fixed & stats::complete.cases(others)
+  one <- function(p) {
+    xk <- R[p, p][d$cells]
+    use <- fixed & !is.na(xk)
+    nr <- sum(use)
+    X <- cbind(xk[use], others[use, , drop = FALSE], 1)
+    if (nr <= ncol(X)) return(c(NA_real_, NA_real_, nr))
+    f <- stats::lm.fit(X, yv[use])
+    if (f$rank < ncol(X)) return(c(NA_real_, NA_real_, nr))
+    e <- f$residuals
+    s2 <- sum(e^2) / (nr - ncol(X))
+    v <- s2 * chol2inv(qr.R(f$qr))[1, 1]
+    b <- unname(f$coefficients[1])
+    se <- if (v > 0) sqrt(v) else 0
+    c(b, if (se > 1e-15) b / se else NA_real_, nr)
+  }
+  list(obs = one(seq_len(n)),
+       draws = matrix(vapply(perms, one, numeric(3)), nrow = 3))
 }
