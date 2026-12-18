@@ -11,6 +11,16 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **MRQAP DSP missing values by option 2 (#75): done on branch `mrqap-missing-option2`,
+  committed (353a913), not pushed or merged.** Same rule as UCINET 6's corrected
+  umrqapdekker (tools branch `fix-mrqap-dsp`): residuals over cells with every X observed,
+  only the X's missing cells move, rows need Y and the other X's observed and the permuted
+  residual; R-square test's fitted values over the cells with every X observed, 2 pairs or
+  fewer not counted. NEWS entry (results on data with missing values change); ledger 41 and
+  UCINET-ISSUES 31 updated. Cross-program test agrees with UCINET 6 on every permutation
+  (`C:\Dev\ucinet\Planning\tests\mrqap-dsp\`). `devtools::check()` 0/0/0. No book text
+  changes: chapter 14's data have no missing values. `xlrqap`'s DSP (`lr_dsp_one`) still uses
+  the old rule; not asked about.
 - **6 Dec 2026, `xplot(curved = TRUE)` (#72; asnr2e docs/prompts/ch07-revision-2.md A1):** each
   directed tie a shallow arc bent to the left of its direction, so a mutual pair is two lines
   with their own width, colour and arrowhead; the result carries an `"edges"` attribute (the
