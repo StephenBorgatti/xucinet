@@ -468,18 +468,24 @@ xfromnodelist <- function(df, ego = 1, directed = TRUE, mode = NULL, title = NUL
 #'   holds the network alone; when the network carries attributes, a message
 #'   says how to save them too. A `.uci` or `.vna` file holds both, unless
 #'   `attributes = FALSE`.
+#' * An Excel file (`.xlsx`, needs the writexl package) has one sheet per
+#'   relation, each the adjacency matrix with the node labels in the first
+#'   row and column, which [xread()] reads back (`sheet =` picks a relation).
+#'   The network's attributes, if any, go in a sheet named `attributes`,
+#'   unless `attributes = FALSE`. Missing ties are blank cells.
 #' * A data frame of attributes keyed by node label (such as
 #'   `xattributes(net)`), or a node-level result (its node table), is saved as
 #'   an attribute table: `.##h` as a UCINET attribute dataset (nodes by
 #'   variables, numbers only, so a text column is coded 1, 2, ... with a
-#'   message saying how), `.csv` as a table.
+#'   message saying how), `.csv` as a table, `.xlsx` as a workbook with one
+#'   sheet, `attributes`.
 #'
 #' @param net A network (any accepted form), a data frame of attributes, or a
 #'   node-level result.
 #' @param file Output path. The extension sets the file type unless `filetype`
 #'   is given; `.uci` is the default for a network, `.csv` for a table.
 #' @param filetype One of `"uci"`, `"ucinet"`, `"dl"`, `"csv"`, `"xlsx"`, `"vna"`.
-#' @param attributes For `.uci` and `.vna`: save the network's attributes with
+#' @param attributes For `.uci`, `.vna` and `.xlsx`: save the network's attributes with
 #'   it (the default) or not.
 #' @param ... Reserved.
 #' @return `file`, invisibly.
@@ -514,6 +520,7 @@ xsave <- function(net, file, filetype = NULL, attributes = TRUE, ...) {
   }
   filetype <- match.arg(tolower(filetype), c("uci", "ucinet", "dl", "csv", "xlsx", "vna"))
   if (isFALSE(attributes)) net$attributes <- NULL
+  if (filetype == "xlsx") return(invisible(xsavexlsx(net, file)))
   if (!is.null(net$attributes) && filetype %in% c("ucinet", "csv", "dl")) {
     stem <- sub("([.]##[hHdD]|[.][A-Za-z]+)$", "", file)
     ext <- if (filetype == "ucinet") ".##h" else ".csv"
@@ -532,6 +539,81 @@ xsave <- function(net, file, filetype = NULL, attributes = TRUE, ...) {
   invisible(file)
 }
 
+# A network to an Excel workbook (#76; ASN 2e 5.7.2): one sheet per relation,
+# each the adjacency matrix with the node labels in the first column and the
+# first row - the layout xread() reads back as a matrix - and, when the network
+# carries attributes, a sheet "attributes" with the table. Missing ties are
+# blank cells, which xread() reads as missing. writexl is in Suggests.
+xsavexlsx <- function(net, file) {
+  d <- net$data
+  mats <- if (is.list(d)) d else list(d)
+  nm <- if (is.list(d)) names(d) else net$title
+  if (is.null(nm) || length(nm) != length(mats)) nm <- paste0("relation", seq_along(mats))
+  nm[is.na(nm) | !nzchar(nm)] <- "network"
+  if (max(vapply(mats, ncol, integer(1))) + 1L > 16384L ||
+      max(vapply(mats, nrow, integer(1))) + 1L > 1048576L) {
+    stop("the network is too large for an Excel sheet (16,384 columns); save it as .csv, ",
+         ".uci or .##h.", call. = FALSE)
+  }
+  sheets <- lapply(mats, matrix_sheet)
+  names(sheets) <- nm
+  if (!is.null(net$attributes)) sheets <- c(sheets, list(attributes = table_sheet(net$attributes)))
+  names(sheets) <- excel_sheet_names(names(sheets))
+  write_xlsx_sheets(sheets, file)
+  if (!is.null(net$attributes)) {
+    message("The attributes are in the sheet \"", names(sheets)[length(sheets)],
+            "\"; read them with xread(\"", basename(file), "\", sheet = \"",
+            names(sheets)[length(sheets)], "\", layout = \"attributes\").")
+  }
+  file
+}
+
+# A matrix as a sheet: a first column of row labels under an empty corner,
+# as utils::write.csv() writes it.
+matrix_sheet <- function(m) {
+  rn <- rownames(m); cn <- colnames(m)
+  if (is.null(rn)) rn <- as.character(seq_len(nrow(m)))
+  if (is.null(cn)) cn <- as.character(seq_len(ncol(m)))
+  df <- as.data.frame(unclass(m), stringsAsFactors = FALSE, optional = TRUE)
+  names(df) <- cn
+  out <- cbind(data.frame(rn, stringsAsFactors = FALSE), df)
+  names(out) <- c("", cn)
+  out
+}
+
+# An attribute table as a sheet: node labels in the first column, factors as text.
+table_sheet <- function(tbl) {
+  tbl <- as.data.frame(tbl, check.names = FALSE, optional = TRUE)
+  for (j in seq_along(tbl)) if (is.factor(tbl[[j]])) tbl[[j]] <- as.character(tbl[[j]])
+  out <- cbind(data.frame(rownames(tbl), stringsAsFactors = FALSE), tbl)
+  names(out) <- c("", names(tbl))
+  out
+}
+
+# Excel's rules for sheet names: at most 31 characters, none of []:*?/\, unique
+# without regard to case.
+excel_sheet_names <- function(x) {
+  x <- substr(gsub("[\\[\\]:*?/\\\\]", "_", x, perl = TRUE), 1L, 31L)
+  x[!nzchar(x)] <- "sheet"
+  low <- tolower(x)
+  for (i in seq_along(x)[duplicated(low)]) {
+    k <- 2L
+    repeat {
+      cand <- paste0(substr(x[i], 1L, 31L - nchar(k) - 1L), "_", k)
+      if (!tolower(cand) %in% low) break
+      k <- k + 1L
+    }
+    x[i] <- cand; low[i] <- tolower(cand)
+  }
+  x
+}
+
+write_xlsx_sheets <- function(sheets, file) {
+  need_pkg("writexl", "Saving .xlsx files")
+  writexl::write_xlsx(sheets, file, col_names = TRUE, format_headers = FALSE)
+  invisible(file)
+}
+
 # An attribute table to file (A5h; the bug of 5 Dec 2026, #68: a data frame
 # used to go through as_xucinet() and be written as an edge list). .##h is a
 # UCINET attribute dataset - a rectangular matrix, nodes by variables - so text
@@ -544,8 +626,12 @@ save_attribute_table <- function(tbl, file, filetype, what) {
     }
   }
   filetype <- match.arg(tolower(filetype), c("uci", "ucinet", "dl", "csv", "xlsx", "vna"))
+  if (filetype == "xlsx") {
+    write_xlsx_sheets(list(attributes = table_sheet(tbl)), file)
+    return(file)
+  }
   if (!filetype %in% c("ucinet", "csv")) {
-    stop("an attribute table is saved as a UCINET dataset (.##h) or a .csv file; ",
+    stop("an attribute table is saved as a UCINET dataset (.##h), a .csv or an .xlsx file; ",
          "to save it with its network, attach it (xaddattributes()) and save the network as .uci or .vna.",
          call. = FALSE)
   }

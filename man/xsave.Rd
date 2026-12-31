@@ -15,7 +15,7 @@ is given; \code{.uci} is the default for a network, \code{.csv} for a table.}
 
 \item{filetype}{One of \code{"uci"}, \code{"ucinet"}, \code{"dl"}, \code{"csv"}, \code{"xlsx"}, \code{"vna"}.}
 
-\item{attributes}{For \code{.uci} and \code{.vna}: save the network's attributes with
+\item{attributes}{For \code{.uci}, \code{.vna} and \code{.xlsx}: save the network's attributes with
 it (the default) or not.}
 
 \item{...}{Reserved.}
@@ -32,11 +32,17 @@ Networks and attribute tables can each be saved on their own.
 holds the network alone; when the network carries attributes, a message
 says how to save them too. A \code{.uci} or \code{.vna} file holds both, unless
 \code{attributes = FALSE}.
+\item An Excel file (\code{.xlsx}, needs the writexl package) has one sheet per
+relation, each the adjacency matrix with the node labels in the first
+row and column, which \code{\link[=xread]{xread()}} reads back (\verb{sheet =} picks a relation).
+The network's attributes, if any, go in a sheet named \code{attributes},
+unless \code{attributes = FALSE}. Missing ties are blank cells.
 \item A data frame of attributes keyed by node label (such as
 \code{xattributes(net)}), or a node-level result (its node table), is saved as
 an attribute table: \code{.##h} as a UCINET attribute dataset (nodes by
 variables, numbers only, so a text column is coded 1, 2, ... with a
-message saying how), \code{.csv} as a table.
+message saying how), \code{.csv} as a table, \code{.xlsx} as a workbook with one
+sheet, \code{attributes}.
 }
 }
 \examples{

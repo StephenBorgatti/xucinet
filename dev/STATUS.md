@@ -1,6 +1,6 @@
 # xucinet — status
 
-Updated 5 Dec 2026 (Claude Code; Cowork should
+Updated 31 Dec 2026 (Claude Code; Cowork should
 correct anything here it knows better). Overwrite the first three sections each session;
 append to the last two.
 
@@ -11,6 +11,10 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **`xsave()` to `.xlsx`** (31 Dec 2026, #76, Steve: "add the xlsx writer with writexl"):
+  one sheet per relation, attributes in a sheet `attributes`, attribute tables as one sheet;
+  writexl in Suggests (installed on Steve's machine, 2.0.1). Round-trip tests in
+  `tests/testthat/test-io-xlsx.R`; full suite passes. Book side: asnr2e T77 / question 25 item 5.
 - **MRQAP DSP missing values by option 2 (#75): done on branch `mrqap-missing-option2`,
   committed (353a913), not pushed or merged.** Same rule as UCINET 6's corrected
   umrqapdekker (tools branch `fix-mrqap-dsp`): residuals over cells with every X observed,
@@ -343,7 +347,13 @@ two-block table; Steve to check.
   the one-sided proportion "larger than or equal to the observed value"; two-tailed with
   absolute values is our (and UCINET's) convention.
 
-## Done this session (4 Nov 2026, Claude Code, #47-#49, for asnr2e #7)
+## Done this session (31 Dec 2026, Claude Code, #76)
+
+- `xsave()` writes `.xlsx` (R/io.R: `xsavexlsx()`, `matrix_sheet()`, `table_sheet()`,
+  `excel_sheet_names()`, `write_xlsx_sheets()`); `save_attribute_table()` accepts `.xlsx`.
+  NEWS, `man/xsave.Rd`, DESCRIPTION (Suggests: writexl).
+
+## Done earlier (4 Nov 2026, Claude Code, #47-#49, for asnr2e #7)
 
 - Later: #49 decided by Steve (option c); `callcenter` and `callcenter_attr` built (df22ca3,
   #47 and #49 closed). 30 nodes, Advice density 0.11, in-degree 0-13. Seed 145, the first of
@@ -769,8 +779,6 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   another case ("na", "Na") gets a note (`code_lookalikes()`); one error for a code among a node
   list's alters. Test lists in `inst/goldens/lists/` (not built into the package tests; ucinet
   `Planning\tests\lists\compare_lists.R` uses them).
-- `xsave(net, "x.xlsx")` is not implemented, and ch05 5.7.2 and Practice 5.11 say it is
-  (asnr2e T77, STATUS question 25 item 5): an .xlsx writer needs a Suggests package (writexl).
 - Filed 7 Dec 2026: #73 `xplot()` drops unused factor levels, so a category's fill and shape
   depend on the subset drawn (asnr2e Figure 7.21 works around it); #74 `wolfe_primates` sex
   documented 1 = male, 2 = female but stored 1/0.

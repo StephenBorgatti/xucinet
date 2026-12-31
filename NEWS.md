@@ -1,5 +1,15 @@
 # xucinet 2.0.0.9000 (development)
 
+## `xsave()` writes Excel files (31 December 2026, #76)
+
+* `xsave(net, "net.xlsx")` writes a workbook with one sheet per relation, each the adjacency
+  matrix with the node labels in the first row and column; `xread("net.xlsx", sheet = )` reads
+  a relation back. The network's attributes go in a sheet named `attributes` (read it with
+  `xread(file, sheet = "attributes", layout = "attributes")`), unless `attributes = FALSE`.
+  Missing ties are blank cells. An attribute table on its own (`xsave(xattributes(net),
+  "attr.xlsx")`) is a one-sheet workbook. Needs the writexl package (Suggests). ASN 2e 5.7.2
+  and Practice 5.11.
+
 ## `xmrqap()`: missing values in double semi-partialling (18 December 2026, #75; UCINET-ISSUES 31)
 
 * **Results on data with missing values change.** Without missing values nothing changes.

@@ -33,6 +33,7 @@ Suggests:
     tidygraph,
     jsonlite,
     readxl,
+    writexl,
     testthat (>= 3.0.0),
     knitr,
     rmarkdown
