@@ -16,7 +16,7 @@
       Node-level alter-ego similarity
       
                           1      2      3      4      5      6      7      8      9     10     11     12     13     14 
-                          H     h* Colema     EI Jaccar Yules   Kappa    Phi   Bona Odds_R Log_Od fInGro fOutGr Gender 
+                          h     h* Colema     EI Jaccar Yules   Kappa    Phi   Bona Odds_R Log_Od fInGro fOutGr Gender 
                                         n             d      Q                        atio     ds     up    oup        
                      ------ ------ ------ ------ ------ ------ ------ ------ ------ ------ ------ ------ ------ ------ 
            1   HOLLY  0.667  0.255  0.433 -0.333  0.250  0.565  0.433  0.240  0.655  3.600  1.281  2.000  1.000  1.000 

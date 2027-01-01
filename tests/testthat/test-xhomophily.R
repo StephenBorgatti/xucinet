@@ -30,21 +30,21 @@ gender <- function() {
 
 test_that("the report is UCINET's seven measures in its order", {
   s <- xhomophily(campnet, gender())$summary
-  expect_equal(names(s), c("H", "h*", "Corr", "Modul Q", "Assort",
+  expect_equal(names(s), c("h", "h*", "Corr", "Modul Q", "Assort",
                            "Yules Q", "E-I Index"))
 })
 
-test_that("H and the E-I index are opposite ends of the same ratio", {
+test_that("h and the E-I index are opposite ends of the same ratio", {
   s <- xhomophily(homo4(), pair())$summary
-  expect_equal(s[["H"]], 1)
+  expect_equal(s[["h"]], 1)
   expect_equal(s[["E-I Index"]], -1)
 
   s2 <- xhomophily(hetero4(), pair())$summary
-  expect_equal(s2[["H"]], 0)
+  expect_equal(s2[["h"]], 0)
   expect_equal(s2[["E-I Index"]], 1)
 })
 
-test_that("h* takes the group sizes off H", {
+test_that("h* takes the group sizes off h", {
   # Without the diagonal the chance share is sum n_k(n_k - 1) / N(N - 1).
   s <- xhomophily(homo4(), pair())$summary
   expected <- (2 * 1 + 2 * 1) / (4 * 3)
@@ -92,7 +92,7 @@ test_that("the mixing matrix is xmixing's, not part of this report", {
 test_that("direction can be ignored", {
   a <- xhomophily(campnet, gender())
   b <- xhomophily(campnet, gender(), directed = FALSE)
-  expect_false(isTRUE(all.equal(a$summary[["H"]], b$summary[["H"]])))
+  expect_false(isTRUE(all.equal(a$summary[["h"]], b$summary[["h"]])))
   expect_true(any(grepl("Direction of ties ignored", b$assumptions)))
 })
 

@@ -514,7 +514,7 @@ changes nothing.
 
 `xhomophily(weighted = FALSE)` dichotomizes at > 0 before computing anything.
 UCINET's Whole Networks | Homophily | Categorical applies its *Treat data as
-binary* choice to the mixing matrix only, so there `H`, `h*`, `Corr`,
+binary* choice to the mixing matrix only, so there `h`, `h*`, `Corr`,
 `Yules Q` and the `E-I Index` are the same whichever treatment is chosen. With
 the default, valued treatment, the two agree.
 

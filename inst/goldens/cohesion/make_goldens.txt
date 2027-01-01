@@ -105,7 +105,7 @@ g7_kcore_pv504 = kcore(g7_pv504_gt3)
 // Run it again on hightech by department if an attribute file exists for it;
 // otherwise note in the log that it was skipped and why.
 //
-// The seven columns are H, h*, Corr, Modul Q, Assort, YULES Q and
+// The seven columns are h, h*, Corr, Modul Q, Assort, YULES Q and
 // E-I Index. Please save the log as well as the dataset: the within/between
 // matrix printed above the scores is what $matrices$Mixing is checked
 // against, and it is not saved anywhere else.

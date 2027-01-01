@@ -21,7 +21,7 @@
 #' UCINET: Network | Whole Networks | Homophily/Influence | Categorical. Seven
 #' ways of asking whether ties fall within groups more than between them.
 #'
-#' * `H` is the share of tie strength that stays inside a group, and
+#' * `h` is the share of tie strength that stays inside a group, and
 #'   `h*` subtracts what the group sizes would give by chance.
 #' * `E-I Index` runs the other way: external minus internal over the total,
 #'   so it is +1 when every tie crosses a boundary and -1 when none does.
@@ -43,7 +43,7 @@
 #' @param weighted Treat the data as valued? `TRUE`, as the dialog does
 #'   (`TypeOfData.ItemIndex = 1`). `FALSE` dichotomizes at > 0 before every
 #'   measure. UCINET's `calcwhomophily` applies the choice to the mixing
-#'   matrix only, leaving `H`, `h*`, `Corr`, `Yules Q` and `E-I Index`
+#'   matrix only, leaving `h`, `h*`, `Corr`, `Yules Q` and `E-I Index`
 #'   on the raw values either way; that is UCINET issue 21, fix pending, and
 #'   xucinet does what the dialog says.
 #' @param diagonal Allow reflexive ties? `FALSE` by default.
@@ -52,7 +52,7 @@
 #'   case.
 #' @return An object of class `c("xhomophily", "xucinet_output")`. `$summary`
 #'   is a data frame with one row per relation and the seven measures as
-#'   columns, under UCINET's headings (`h*` was `h-star`
+#'   columns, under UCINET's headings (`h` and `h*` were `H` and `h-star`
 #'   in earlier UCINET releases). The group-by-group
 #'   mixing matrix UCINET prints beside them is [xmixing()]'s `Observed` table:
 #'   a whole-network function has no group-level table (SPEC addendum,
@@ -167,7 +167,7 @@ homophily_measures <- function(m, groups, weighted, diagonal, undirected) {
   yq <- if ((a * d + b * cc) != 0) (a * d - b * cc) / (a * d + b * cc) else NA_real_
 
   list(summary = list(
-         "H" = h,
+         "h" = h,
          "h*" = if (!is.na(h) && !is.na(e_expected)) h - e_expected else NA_real_,
          "Corr" = corr,
          "Modul Q" = modularity_q(wt, g, undirected),

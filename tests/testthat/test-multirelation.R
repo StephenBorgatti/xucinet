@@ -11,7 +11,7 @@ test_that("xhomophily() reports every relation, one row each", {
   s <- xhomophily(hightech, dept())$summary
   expect_s3_class(s, "data.frame")
   expect_equal(rownames(s), xrelations(hightech))
-  expect_equal(names(s), c("H", "h*", "Corr", "Modul Q", "Assort",
+  expect_equal(names(s), c("h", "h*", "Corr", "Modul Q", "Assort",
                            "Yules Q", "E-I Index"))
   for (r in xrelations(hightech)) {
     one <- xhomophily(as.matrix(hightech, relation = r), dept())$summary
@@ -25,7 +25,7 @@ test_that("xhomophily() reports every relation, one row each", {
 test_that("xhomophily() with one relation is a one-row table", {
   s <- xhomophily(campnet, xattributes(camp92)$Gender)$summary
   expect_equal(nrow(s), 1L)
-  expect_equal(s[["H"]], unlist(s[1, ])[["H"]])
+  expect_equal(s[["h"]], unlist(s[1, ])[["h"]])
 })
 
 test_that("xreciprocity() reports every relation, one row each, and relation= restricts it", {

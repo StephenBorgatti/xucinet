@@ -15,14 +15,14 @@ groups <- function() c(a = 1, b = 1, c = 2, d = 1, e = 2, f = 2)
 
 test_that("the columns are UCINET's thirteen and ego's value", {
   nd <- xegoaltersimilarity(six(), groups(), type = "categorical")$nodes
-  expect_equal(node_headings(nd), c("H", "h*", "Coleman", "EI", "Jaccard", "Yules Q",
+  expect_equal(node_headings(nd), c("h", "h*", "Coleman", "EI", "Jaccard", "Yules Q",
                             "Kappa", "Phi", "Bona", "Odds_Ratio", "Log_Odds",
                             "fInGroup", "fOutGroup", "Attribute"))
 })
 
 test_that("the two-by-two gives every measure", {
   r <- urow(xegoaltersimilarity(six(), groups(), type = "categorical")$nodes["a", ])
-  expect_equal(r[["H"]], 1 / 2)
+  expect_equal(r[["h"]], 1 / 2)
   expect_equal(r[["h*"]], 1 / 2 - 2 / 5)         # a + c over n = 5
   expect_equal(r[["Coleman"]], 0.1 / 0.6)
   expect_equal(r[["EI"]], 0)
@@ -68,7 +68,7 @@ test_that("EI and H agree with xhomophily's definitions node by node", {
   # quantity.
   nd <- xegoaltersimilarity(campnet, xattributes(camp92)$Gender, type = "categorical")$nodes
   expect_equal(nd$EI, (nd$fOutGroup - nd$fInGroup) / (nd$fOutGroup + nd$fInGroup))
-  expect_equal(nd$H, nd$fInGroup / (nd$fInGroup + nd$fOutGroup))
+  expect_equal(nd$h, nd$fInGroup / (nd$fInGroup + nd$fOutGroup))
 })
 
 test_that("the report prints", {
@@ -157,7 +157,7 @@ test_that("bad methods are refused", {
 test_that("the 1e aliases set the type", {
   g <- xattributes(camp92)$Gender
   expect_message(a <- xEgoAlterSimilarityCat(campnet, g), "1e name")
-  expect_equal(node_headings(a$nodes)[1], "H")
+  expect_equal(node_headings(a$nodes)[1], "h")
   expect_message(b <- xEgoAlterSimilarityCon(campnet, g), "1e name")
   expect_equal(b$show_columns, "-AbsDiff")
 })

@@ -67,8 +67,8 @@ continuous unless \code{type = "categorical"}.
 \strong{Categorical.} Every other node is either tied to ego or not, and either
 in ego's category or not, which gives a two-by-two table per ego: \code{a} tied
 and same, \code{b} tied and different, \code{c} untied and same, \code{d} untied and
-different. The network is dichotomized at > 0. The columns are \code{H} (the
-proportion of ego's ties that are in its own group, \code{a/(a+b)}), \verb{h*} (H
+different. The network is dichotomized at > 0. The columns are \code{h} (the
+proportion of ego's ties that are in its own group, \code{a/(a+b)}), \verb{h*} (h
 less the proportion of all others in ego's group), \code{Coleman} (h* rescaled
 by its maximum), \code{EI} (\code{(b-a)/(a+b)}), \code{Jaccard}, \verb{Yules Q}, \code{Kappa},
 \code{Phi}, \code{Bona} (Bonacich's 1972 measure), \code{Odds_Ratio}, \code{Log_Odds},
