@@ -1,6 +1,6 @@
 # xucinet — status
 
-Updated 31 Dec 2026 (Claude Code; Cowork should
+Updated 1 Jan 2027 (Claude Code; Cowork should
 correct anything here it knows better). Overwrite the first three sections each session;
 append to the last two.
 
@@ -11,6 +11,9 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **One name for h*** (1 Jan 2027, #77, Steve): headed `h*` in `xegoaltersimilarity()` (was `H*`)
+  and `xhomophily()` (was `h-star`); node-table name still `hstar`. UCINET still prints the old
+  names. `devtools::check()` 0/0/0; installed.
 - **`xsave()` to `.xlsx`** (31 Dec 2026, #76, Steve: "add the xlsx writer with writexl"):
   one sheet per relation, attributes in a sheet `attributes`, attribute tables as one sheet;
   writexl in Suggests (installed on Steve's machine, 2.0.1). Round-trip tests in
@@ -347,7 +350,12 @@ two-block table; Steve to check.
   the one-sided proportion "larger than or equal to the observed value"; two-tailed with
   absolute values is our (and UCINET's) convention.
 
-## Done this session (31 Dec 2026, Claude Code, #76)
+## Done this session (1 Jan 2027, Claude Code, #77)
+
+- The h* rename: both R files and help pages, tests, snapshots, NEWS, DIFFERENCES entry 24. Book
+  side: asnr2e #35, T83.
+
+## Done earlier (31 Dec 2026, Claude Code, #76)
 
 - `xsave()` writes `.xlsx` (R/io.R: `xsavexlsx()`, `matrix_sheet()`, `table_sheet()`,
   `excel_sheet_names()`, `write_xlsx_sheets()`); `save_attribute_table()` accepts `.xlsx`.
@@ -1015,6 +1023,8 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   `xtranspose()` flips the mode. Users supply one table per mode (`xmatch(..., rows =,
   cols =)`, `data = list(...)`). supremecourt names: `year`, `majoritysize`,
   `timesmajority`, `timesmajority1995` ... `timesmajority2004`.
+- 1 Jan 2027 (Steve, #77): the measure is headed `h*` in every routine, departing from UCINET's
+  `H*` and `h-star`.
 
 ## Open questions for Steve
 

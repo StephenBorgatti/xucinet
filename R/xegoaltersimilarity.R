@@ -33,8 +33,8 @@
 #' in ego's category or not, which gives a two-by-two table per ego: `a` tied
 #' and same, `b` tied and different, `c` untied and same, `d` untied and
 #' different. The network is dichotomized at > 0. The columns are `H` (the
-#' proportion of ego's ties that are in its own group, `a/(a+b)`), `H*` (H
-#' less the proportion of all others in ego's group), `Coleman` (H* rescaled
+#' proportion of ego's ties that are in its own group, `a/(a+b)`), `h*` (H
+#' less the proportion of all others in ego's group), `Coleman` (h* rescaled
 #' by its maximum), `EI` (`(b-a)/(a+b)`), `Jaccard`, `Yules Q`, `Kappa`,
 #' `Phi`, `Bona` (Bonacich's 1972 measure), `Odds_Ratio`, `Log_Odds`,
 #' `fInGroup` (`a`) and `fOutGroup` (`b`), then ego's own value. An ego with no
@@ -175,7 +175,7 @@ similarity_categorical <- function(x, values, name, correction = 0) {
   n <- nrow(x)
   cats <- category_keys(values)
   g <- cats$codes
-  labs <- c("H", "H*", "Coleman", "EI", "Jaccard", "Yules Q", "Kappa", "Phi",
+  labs <- c("H", "h*", "Coleman", "EI", "Jaccard", "Yules Q", "Kappa", "Phi",
             "Bona", "Odds_Ratio", "Log_Odds", "fInGroup", "fOutGroup")
   out <- matrix(NA_real_, n, length(labs) + 1,
                 dimnames = list(NULL, c(labs, name)))

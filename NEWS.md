@@ -1,5 +1,12 @@
 # xucinet 2.0.0.9000 (development)
 
+## One name for h* (1 January 2027, #77; ASN 2e 8.5.1, Tables 8.9 and 10.6)
+
+* The measure is headed `h*` in both `xegoaltersimilarity()` (was `H*`) and `xhomophily()`
+  (was `h-star`). Values do not change. The node-table column is still `hstar`, and
+  `` $nodes$`H*` `` still finds it; in `xhomophily()`'s `$summary` the column is now
+  `` `h*` `` and the old name `h-star` no longer works. UCINET still prints `H*` and `h-star`.
+
 ## `xsave()` writes Excel files (31 December 2026, #76)
 
 * `xsave(net, "net.xlsx")` writes a workbook with one sheet per relation, each the adjacency

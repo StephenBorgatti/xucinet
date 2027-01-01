@@ -30,7 +30,7 @@ gender <- function() {
 
 test_that("the report is UCINET's seven measures in its order", {
   s <- xhomophily(campnet, gender())$summary
-  expect_equal(names(s), c("H", "h-star", "Corr", "Modul Q", "Assort",
+  expect_equal(names(s), c("H", "h*", "Corr", "Modul Q", "Assort",
                            "Yules Q", "E-I Index"))
 })
 
@@ -44,11 +44,11 @@ test_that("H and the E-I index are opposite ends of the same ratio", {
   expect_equal(s2[["E-I Index"]], 1)
 })
 
-test_that("h-star takes the group sizes off H", {
+test_that("h* takes the group sizes off H", {
   # Without the diagonal the chance share is sum n_k(n_k - 1) / N(N - 1).
   s <- xhomophily(homo4(), pair())$summary
   expected <- (2 * 1 + 2 * 1) / (4 * 3)
-  expect_equal(s[["h-star"]], 1 - expected)
+  expect_equal(s[["h*"]], 1 - expected)
 })
 
 test_that("assortativity and modularity see the structure", {

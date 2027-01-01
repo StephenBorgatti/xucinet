@@ -68,8 +68,8 @@ continuous unless \code{type = "categorical"}.
 in ego's category or not, which gives a two-by-two table per ego: \code{a} tied
 and same, \code{b} tied and different, \code{c} untied and same, \code{d} untied and
 different. The network is dichotomized at > 0. The columns are \code{H} (the
-proportion of ego's ties that are in its own group, \code{a/(a+b)}), \verb{H*} (H
-less the proportion of all others in ego's group), \code{Coleman} (H* rescaled
+proportion of ego's ties that are in its own group, \code{a/(a+b)}), \verb{h*} (H
+less the proportion of all others in ego's group), \code{Coleman} (h* rescaled
 by its maximum), \code{EI} (\code{(b-a)/(a+b)}), \code{Jaccard}, \verb{Yules Q}, \code{Kappa},
 \code{Phi}, \code{Bona} (Bonacich's 1972 measure), \code{Odds_Ratio}, \code{Log_Odds},
 \code{fInGroup} (\code{a}) and \code{fOutGroup} (\code{b}), then ego's own value. An ego with no

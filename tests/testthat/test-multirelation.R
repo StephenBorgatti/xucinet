@@ -11,7 +11,7 @@ test_that("xhomophily() reports every relation, one row each", {
   s <- xhomophily(hightech, dept())$summary
   expect_s3_class(s, "data.frame")
   expect_equal(rownames(s), xrelations(hightech))
-  expect_equal(names(s), c("H", "h-star", "Corr", "Modul Q", "Assort",
+  expect_equal(names(s), c("H", "h*", "Corr", "Modul Q", "Assort",
                            "Yules Q", "E-I Index"))
   for (r in xrelations(hightech)) {
     one <- xhomophily(as.matrix(hightech, relation = r), dept())$summary

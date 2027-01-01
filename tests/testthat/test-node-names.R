@@ -3,7 +3,7 @@
 
 test_that("node-table names are lowercase R names made from the headings", {
   expect_equal(r_name(c("Degree", "nDegree", "2StepReach", "2-Local", "Ln(Constraint)",
-                        "Enterprise%", "HiEd#", "Majority Size", "H*", "Y-Hat", "1995")),
+                        "Enterprise%", "HiEd#", "Majority Size", "h*", "Y-Hat", "1995")),
                c("degree", "ndegree", "twostepreach", "twolocal", "lnconstraint",
                  "enterprisepct", "hied", "majoritysize", "hstar", "yhat", "x1995"))
   cent <- xcentrality(zachary)

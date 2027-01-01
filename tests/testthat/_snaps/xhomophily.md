@@ -14,7 +14,7 @@
       Whole Network Ego-Alter Similarity Measures
       
                           1      2      3      4      5      6      7 
-                          H h-star   Corr Modul  Assort Yules  E-I In 
+                          H     h*   Corr Modul  Assort Yules  E-I In 
                                                Q             Q    dex 
                      ------ ------ ------ ------ ------ ------ ------ 
            1 campnet  0.833  0.356  0.330  0.329  0.664  0.764 -0.667 

@@ -29,7 +29,7 @@ of ties, which is the dialog's checkbox.}
 \item{weighted}{Treat the data as valued? \code{TRUE}, as the dialog does
 (\code{TypeOfData.ItemIndex = 1}). \code{FALSE} dichotomizes at > 0 before every
 measure. UCINET's \code{calcwhomophily} applies the choice to the mixing
-matrix only, leaving \code{H}, \code{h-star}, \code{Corr}, \verb{Yules Q} and \verb{E-I Index}
+matrix only, leaving \code{H}, \verb{h*}, \code{Corr}, \verb{Yules Q} and \verb{E-I Index}
 on the raw values either way; that is UCINET issue 21, fix pending, and
 xucinet does what the dialog says.}
 
@@ -42,7 +42,8 @@ case.}
 \value{
 An object of class \code{c("xhomophily", "xucinet_output")}. \verb{$summary}
 is a data frame with one row per relation and the seven measures as
-columns, under UCINET's headings. The group-by-group
+columns, under UCINET's headings (except \verb{h*}, which UCINET prints as
+\code{h-star}). The group-by-group
 mixing matrix UCINET prints beside them is \code{\link[=xmixing]{xmixing()}}'s \code{Observed} table:
 a whole-network function has no group-level table (SPEC addendum,
 23 September 2026).
@@ -54,7 +55,7 @@ ways of asking whether ties fall within groups more than between them.
 \details{
 \itemize{
 \item \code{H} is the share of tie strength that stays inside a group, and
-\code{h-star} subtracts what the group sizes would give by chance.
+\verb{h*} subtracts what the group sizes would give by chance.
 \item \verb{E-I Index} runs the other way: external minus internal over the total,
 so it is +1 when every tie crosses a boundary and -1 when none does.
 \item \code{Corr} correlates the tie value with whether the pair share a group;
