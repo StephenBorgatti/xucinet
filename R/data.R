@@ -62,7 +62,7 @@
 #' }
 #' @source Borgatti, S. P., Bernard, H. R., Pelto, P., Ryan, G. and DeJordy, R.
 #'   (2012). The Camp '92 dataset. *Connections*, 32(1), 51-53.
-#' @section Book sections: 2.3, 2.4, 5.5.7, 11.10, 12.10, 14.7 (practices 5.7, 7.7).
+#' @section Book sections: 2.3, 2.4, 5.5.7, 11.11, 12.10, 14.7 (practices 5.7, 7.7).
 #' @section Attributes:
 #' The node attributes the network carries (see [xattributes()]; `camp92$gender`
 #' takes one column): a data frame, 18 rows keyed by participant name, 2 columns:
@@ -133,7 +133,7 @@
 #' @format An `xucinet` object, 960 x 960, one valued undirected relation.
 #' @source Borgatti, S. P., Everett, M. G., Johnson, J. C. and Agneessens, F.
 #'   *Analyzing Social Networks*. 3rd edition. Sage.
-#' @section Book sections: 11.10.
+#' @section Book sections: 11.11.
 #' @seealso [pv504]
 #' @examples
 #' dim(pv960)
@@ -390,7 +390,7 @@
 #'   `InstrumentalT1`, `InstrumentalT2` (work and assistance ties).
 #' @source Kapferer, B. (1972). *Strategy and transaction in an African
 #'   factory*. Manchester University Press.
-#' @section Book sections: 11.1, 11.3 (practices 10.3, 11.2).
+#' @section Book sections: 11.1, 11.4 (practices 10.3, 11.2).
 #' @examples
 #' xrelations(kaptail)
 "kaptail"
@@ -470,7 +470,7 @@
 #' @source Mainas, E. D. (2012). The analysis of criminal and terrorist
 #'   organisations as social network structures: a quasi-experimental study.
 #'   *International Journal of Police Science and Management*, 14(3), 264-282.
-#' @section Book sections: 11.7 (ASNR).
+#' @section Book sections: 11.8 (ASNR).
 #' @examples
 #' dim(mainas_terro)
 "mainas_terro"
@@ -703,7 +703,7 @@
 #' @source Zachary, W. (1977). An information flow model for conflict and
 #'   fission in small groups. *Journal of Anthropological Research*, 33,
 #'   452-473.
-#' @section Book sections: 3.7, 8.3, 11.3-11.5 (ASNR).
+#' @section Book sections: 3.7, 8.3, 11.3-11.6 (ASNR).
 #' @section Attributes:
 #' The node attributes the network carries (see [xattributes()]; `zachary$support`
 #' takes one column): a data frame, 34 rows keyed by member id, 3 columns:

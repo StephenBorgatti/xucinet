@@ -63,6 +63,11 @@ The search is heuristic and starts from random partitions, so a different
 \code{seed} can give a different answer on a network without clear factions. The
 same seed gives the same answer, and the same answer as UCINET given the
 seed UCINET's dialog shows.
+
+After the search, on symmetric data, every node with exactly one tie is put
+in its neighbour's group, as UCINET does. This can leave the fit a little
+below the best the search found, or a group empty. The fit reported is that
+of the partition in \verb{$nodes}; UCINET prints the one from before this step.
 }
 \section{UCINET equivalent}{
 
@@ -76,5 +81,6 @@ in series} is \code{maxit}, \emph{Length of time in penalty box} is \code{penalt
 xfactions(campnet, k = 2, seed = 1)
 }
 \seealso{
-\code{\link[=xcommunities]{xcommunities()}}, \code{\link[=xcliques]{xcliques()}}.
+\code{\link[=xmoca]{xmoca()}} to compare the result with other partitions, \code{\link[=xcommunities]{xcommunities()}},
+\code{\link[=xcliques]{xcliques()}}.
 }

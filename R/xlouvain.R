@@ -51,7 +51,7 @@
 #' deterministic by default, as UCINET's is: nodes are visited in their order.
 #' `order = "random"` visits them in a random order instead, drawn afresh on
 #' every pass, so that runs with different seeds show how robust a partition
-#' is (book, 11.4.2). UCINET has no such option.
+#' is (book, 11.5.3). UCINET has no such option.
 #'
 #' **2-mode data** are UCINET's 2-Mode Bipartite Communities (Louvain): one
 #' partition of the row and column nodes together that maximizes Barber's

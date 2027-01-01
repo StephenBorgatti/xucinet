@@ -41,7 +41,8 @@ community_methods <- list(
 #'   `$assumptions`.
 #' @return An object of class `c("xcommunities", "xucinet_output")`.
 #' @seealso [xlouvain()], [xleiden()], [xfastgreedy()], [xgirvannewman()],
-#'   [xlabelpropagation()], [xfactions()].
+#'   [xlabelpropagation()], [xfactions()]; [xmoca()] for more measures of the
+#'   quality of each partition.
 #' @examples
 #' xcommunities(campnet, seed = 1)
 #' @export

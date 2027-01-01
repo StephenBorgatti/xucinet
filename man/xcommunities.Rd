@@ -40,5 +40,6 @@ xcommunities(campnet, seed = 1)
 }
 \seealso{
 \code{\link[=xlouvain]{xlouvain()}}, \code{\link[=xleiden]{xleiden()}}, \code{\link[=xfastgreedy]{xfastgreedy()}}, \code{\link[=xgirvannewman]{xgirvannewman()}},
-\code{\link[=xlabelpropagation]{xlabelpropagation()}}, \code{\link[=xfactions]{xfactions()}}.
+\code{\link[=xlabelpropagation]{xlabelpropagation()}}, \code{\link[=xfactions]{xfactions()}}; \code{\link[=xmoca]{xmoca()}} for more measures of the
+quality of each partition.
 }

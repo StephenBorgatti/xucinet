@@ -21,7 +21,7 @@ the sum-of-minimums method. If person A spent 1 day on a project and person B
 spent 5, the pair is credited with 1 day.
 }
 \section{Book sections}{
- 11.10.
+ 11.11.
 }
 
 \examples{

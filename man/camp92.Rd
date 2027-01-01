@@ -30,7 +30,7 @@ It carries its node attributes (see the Attributes section below and
 \code{\link[=xattributes]{xattributes()}}), so a routine can take one by name without \verb{data =}.
 }
 \section{Book sections}{
- 2.3, 2.4, 5.5.7, 11.10, 12.10, 14.7 (practices 5.7, 7.7).
+ 2.3, 2.4, 5.5.7, 11.11, 12.10, 14.7 (practices 5.7, 7.7).
 }
 
 \section{Attributes}{

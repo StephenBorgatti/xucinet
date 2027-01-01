@@ -98,5 +98,6 @@ Johnson, S. C. (1967). Hierarchical clustering schemes.
 \emph{Psychometrika}, 32, 241-254.
 }
 \seealso{
-\code{\link[=xmds]{xmds()}}, \code{\link[=xcorrespondence]{xcorrespondence()}}
+\code{\link[=xmoca]{xmoca()}} for the same measures on any partition; \code{\link[=xmds]{xmds()}},
+\code{\link[=xcorrespondence]{xcorrespondence()}}
 }

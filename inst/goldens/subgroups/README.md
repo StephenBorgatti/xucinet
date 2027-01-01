@@ -22,6 +22,9 @@ because their order is part of what is being tested.
 | `g11_gn_zachary` | `xgirvannewman` | the partitions dataset |
 | `g11_gn_campnet` | `xgirvannewman` | the partitions dataset |
 | `g11_louv_zachary` | `xlouvain` | the partitions dataset |
+| `g11_moca_zachary` | `xmoca` | measures by partition (rows), for the partitions in `g11_gn_zachary` |
+| `g11_moca_campnet` | `xmoca` | campnet by the columns of its attribute dataset; the test reads the row `Gender` |
+| `g11_moca_cities` | `xmoca` | cities by the single-link partitions (`g6_hc_cities_single`) |
 
 ## Louvain is expected to differ
 

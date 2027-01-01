@@ -11,6 +11,14 @@ batch at the end.** Design questions for all remaining chapters are batched in
 
 ## Where things stand
 
+- **`xmoca()`** (1 Jan 2027, #79; asnr2e docs/prompts/xmoca.md): scores any partitions on Clusters, Match,
+  Corr, Within, Modularity, Silhouette, one row each (ASN 2e 11.4). The formulas are in
+  `R/partition-quality.R`, which `xhclust()`, `xhomophily()`, `xfactions()` and every `Modularity`
+  now call; 179 results of those routines compared before and after, unchanged to 1e-12 except the
+  fits corrected in #80. Goldens `g11_moca_*` named, skipping until the sweep. Not yet installed in
+  the main R library.
+- **`xfactions()` reports the fit of the partition it returns** (1 Jan 2027, #80; UCINET-ISSUES 57,
+  DIFFERENCES 56). UCINET has the same defect, open. Partitions unchanged.
 - **h and h*** (1 Jan 2027, #77, #78, Steve): the unadjusted measure is headed `h` (was `H`); h* is headed `h*` in `xegoaltersimilarity()` (was `H*`)
   and `xhomophily()` (was `h-star`); node-table name still `hstar`. UCINET changed
   to match the same day (ucinet #49, #50, not yet released). `devtools::check()` 0/0/0; installed.
@@ -350,7 +358,16 @@ two-block table; Steve to check.
   the one-sided proportion "larger than or equal to the observed value"; two-tailed with
   absolute values is our (and UCINET's) convention.
 
-## Done this session (1 Jan 2027, Claude Code, #77, #78)
+## Done this session (1 Jan 2027, Claude Code, #79, #80)
+
+- `xmoca()` and the `xfactions()` fit (above). UCINET-ISSUES 57 (Factions) and 58 (MOCA's Q on directed
+  data and the diagonal); DIFFERENCES 56, 57; "Book sections" of camp92, pv960, kaptail,
+  mainas_terro and zachary follow chapter 11's new numbering. Crosswalk CSV and COVERAGE regenerated
+  (COVERAGE also gains the `xkcores()` row it was missing; its 10.2.3 row is edited by hand, so restore
+  it after running `dev/make-coverage.R`).
+- Book side: asnr2e T84, crosswalk, Practice 11.2.
+
+## Done earlier (1 Jan 2027, Claude Code, #77, #78)
 
 - The h and h* rename: both R files and help pages, tests, snapshots, NEWS, DIFFERENCES entry 24. Book
   side: asnr2e #35, T83.
@@ -1025,8 +1042,16 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   `timesmajority`, `timesmajority1995` ... `timesmajority2004`.
 - 1 Jan 2027 (Steve, #77): the measures are headed `h` and `h*` in every routine; UCINET changed
   to match (ucinet #49).
+- 1 Jan 2027 (Steve, asnr2e docs/prompts/xmoca.md; #79): `xmoca()` has six measures, takes any form of
+  partition, and marks no best one. UCINET's Q-prime, E-I, S, Kappa and Yules are listed in #79, not
+  added. Claude Code's details: self-ties are ignored (`xhomophily()`'s modularity counts them);
+  Silhouette is missing when ties are missing and, for directed data, uses the average of the two
+  directions; rows carry the headings of the partition columns (`Louvain`, `5(4)808`).
 
 ## Open questions for Steve
+
+5. (#81) Should `xfactions()` keep UCINET's last step, which moves each node with one tie into its
+   neighbour's group whatever the chosen measure? It can lower the fit and empty a group. Blocks nothing.
 
 (Former questions 1, the tie rule in UCINET, answered 18 Oct, and the decimal-tie tolerance,
 answered 19 Oct: see Decisions.)

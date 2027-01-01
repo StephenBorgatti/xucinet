@@ -22,8 +22,10 @@
 # kept. On symmetric data every node with one tie is then put in its
 # neighbour's group.
 #
-# One departure, UCINET issue 27: UCINET's dichotomize turns a missing cell
-# (stored as 1e38) into a tie. Here a missing cell is no tie.
+# Two departures. UCINET issue 57: UCINET reports the fit from before that last
+# step; here it is the fit of the partition reported (#80). UCINET issue 27:
+# UCINET's dichotomize turns a missing cell (stored as 1e38) into a tie; here a
+# missing cell is no tie.
 
 #' Factions
 #'
@@ -44,6 +46,11 @@
 #' `seed` can give a different answer on a network without clear factions. The
 #' same seed gives the same answer, and the same answer as UCINET given the
 #' seed UCINET's dialog shows.
+#'
+#' After the search, on symmetric data, every node with exactly one tie is put
+#' in its neighbour's group, as UCINET does. This can leave the fit a little
+#' below the best the search found, or a group empty. The fit reported is that
+#' of the partition in `$nodes`; UCINET prints the one from before this step.
 #'
 #' @section UCINET equivalent:
 #' Network | Subgroups | Factions. *Number of blocks* is `k`, *Measure of fit*
@@ -68,7 +75,8 @@
 #'   has `Cluster`, the faction of each node; `$summary` the fit under UCINET's
 #'   label, the number of factions and the modularity; `$matrices` the block
 #'   densities.
-#' @seealso [xcommunities()], [xcliques()].
+#' @seealso [xmoca()] to compare the result with other partitions, [xcommunities()],
+#'   [xcliques()].
 #' @examples
 #' xfactions(campnet, k = 2, seed = 1)
 #' @export
@@ -166,7 +174,12 @@ factions_optimize <- function(m, nb, method, nstarts, maxit, nban, seed) {
       best <- p
     }
   }
-  if (isSymmetric(unname(a))) best <- factions_pendants(a, best)
+  if (isSymmetric(unname(a))) {
+    # UCINET reports the cost from before this step (UCINET issue 57); the fit
+    # returned here is that of the partition returned (#80).
+    best <- factions_pendants(a, best)
+    bestcost <- fitof(best)
+  }
   list(part = as.integer(best), cost = bestcost, a = a)
 }
 
@@ -178,7 +191,7 @@ factions_optimize <- function(m, nb, method, nstarts, maxit, nban, seed) {
 # cost of a candidate is the same number a full recomputation gives.
 factions_cost <- function(method, sizes, intra_e, ediag, arow, numedges, n) {
   switch(method,
-    hamming = sum(sizes * (sizes - 1)) + numedges - 2 * intra_e,
+    hamming = partition_mismatches(sum(sizes * (sizes - 1)), intra_e, numedges),
     phi = {
       intra_p <- sum(sizes * (sizes - 1))
       total <- n * (n - 1)
@@ -188,7 +201,7 @@ factions_cost <- function(method, sizes, intra_e, ediag, arow, numedges, n) {
       if (den <= 0) 1 else 1 - (a * d - b * c) / den
     },
     entailment = if (numedges == 0) 0 else (numedges - intra_e) / numedges,
-    modularity = 1 - sum(ediag / numedges - (arow / numedges)^2))
+    modularity = 1 - partition_q(ediag, arow, arow, numedges))
 }
 
 # The aggregates of a partition, from the 0/1 tie matrix `a`.
@@ -345,7 +358,7 @@ factions_tabu <- function(bestp, ctx, nb, maxit, nban) {
     ip <- intra_p - 2 * (sa - 1) + matrix(2 * s, n, nb, byrow = TRUE)
     ie <- st$intra_e - ta + st$t
     cost <- switch(method,
-      hamming = ip + numedges - 2 * ie,
+      hamming = partition_mismatches(ip, ie, numedges),
       entailment = if (numedges == 0) matrix(0, n, nb) else (numedges - ie) / numedges,
       phi = {
         total <- n * (n - 1)

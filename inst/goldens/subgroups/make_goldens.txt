@@ -43,3 +43,12 @@
 // starting partition.
 //   zachary -> (Output) Partitions  g11_louv_zachary
 // Expected to differ until UCINET issue 26 is fixed; see README.md.
+
+// --- Tools | Cluster Analysis | Measures of Clustering Adequacy (MOCA) ----------
+// Ignore diagonal values: checked (the default); Symmetrize: Do not symmetrize
+// (the default). Run after the Girvan-Newman runs above and the chapter 6 batch,
+// whose saved partitions are the input. There is no CLI command.
+//   zachary, Input Partitions g11_gn_zachary      -> Output  g11_moca_zachary
+//   campnet, Input Partitions campattr (column Gender)  -> g11_moca_campnet
+//   cities,  Input Partitions g6_hc_cities_single -> g11_moca_cities
+// Q for campnet is expected to differ (UCINET issue 58: directed data).

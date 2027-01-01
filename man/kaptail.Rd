@@ -23,7 +23,7 @@ two times seven months apart, which is what makes the data a standard test
 for how alliances shift.
 }
 \section{Book sections}{
- 11.1, 11.3 (practices 10.3, 11.2).
+ 11.1, 11.4 (practices 10.3, 11.2).
 }
 
 \examples{

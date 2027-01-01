@@ -76,5 +76,6 @@ xhomophily(hightech, "department")
 }
 \seealso{
 \code{\link[=xmixing]{xmixing()}} for the mixing matrix, \code{\link[=xdensitybygroups]{xdensitybygroups()}} for the
-densities by group, and \code{\link[=xattributetomatrix]{xattributetomatrix()}}.
+densities by group, \code{\link[=xmoca]{xmoca()}} to compare several partitions, and
+\code{\link[=xattributetomatrix]{xattributetomatrix()}}.
 }

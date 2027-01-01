@@ -223,10 +223,13 @@ reference:
   - xcorrespondence
 
 - title: Tools | Cluster Analysis
-  desc: Chapter 6. Johnson's hierarchical clustering, reported as UCINET reports it.
+  desc: >
+    Chapters 6 and 11. Johnson's hierarchical clustering, reported as UCINET
+    reports it, and measures of the quality of any partition.
   contents:
   - xhclust
   - plot.xhclust
+  - xmoca
 
 - title: Visualize
   desc: >

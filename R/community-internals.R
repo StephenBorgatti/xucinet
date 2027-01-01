@@ -10,20 +10,17 @@
 # with W_b the total tie value inside b (both directions, diagonal included),
 # K_b the total of b's row sums and o the total of the matrix. On a symmetric
 # matrix that is Newman's Q.
+# The sum itself is partition_q() in R/partition-quality.R, which takes the
+# column sums too; they equal the row sums on the symmetric matrices used here.
 modularity_uci <- function(a, part) {
   a[is.na(a)] <- 0
   keep <- !is.na(part)
   a <- a[keep, keep, drop = FALSE]
   part <- part[keep]
-  o <- sum(a)
-  if (o <= 0) return(NA_real_)
-  k <- rowSums(a)
-  q <- 0
-  for (b in unique(part)) {
-    inb <- part == b
-    q <- q + sum(a[inb, inb]) / o - (sum(k[inb]) / o)^2
-  }
-  q
+  cells <- partition_cells(a, diagonal = TRUE)
+  if (cells$total <= 0) return(NA_real_)
+  s <- partition_sums(cells, renumber_first(part))
+  partition_q(s$within, s$out, s$into, cells$total)
 }
 
 # The matrix every community routine reports its `Modularity` on, so that the

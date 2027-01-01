@@ -22,7 +22,7 @@ disclosed. The largest network the package ships, and a realistic test of
 routines on a sparse graph.
 }
 \section{Book sections}{
- 11.7 (ASNR).
+ 11.8 (ASNR).
 }
 
 \examples{

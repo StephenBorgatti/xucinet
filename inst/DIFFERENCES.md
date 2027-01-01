@@ -878,7 +878,7 @@ missing tie. UCINET's DL importer does not yet read the form.
 
 `xlouvain(order = "random", seed = )` visits the nodes of 1-mode data in a random
 order drawn afresh each pass, so that different seeds test a partition's
-robustness (book 11.4.2). UCINET's Louvain has only the fixed order, which stays
+robustness (book 11.5.3). UCINET's Louvain has only the fixed order, which stays
 the default.
 
 ## 49. LR-QAP: double semi-partialling by default; failed permutations as two p-values
@@ -995,3 +995,23 @@ no such rule: a code was read as a node name or a zero. UCINET 6.854 follows the
 Importer and in Data > Import > DL, with the same matrices as `xread()`. Still different: UCINET
 does not read valued node lists (`jane:NA`, UCINET-ISSUES 36); its Data Importer asks for the format
 rather than detecting it; and its errors say "Row n" (Data Importer) where xucinet says "line n".
+
+## 56. Factions: the fit is that of the partition reported
+
+**Status:** UCINET fix pending (UCINET issue 57). Steve, 1 January 2027 (xucinet #80).
+
+On symmetric data, Factions ends by moving each node with a single tie into its neighbour's group.
+UCINET prints the fit from before that step; `xfactions()` recomputes it, so the figure can be lower
+than UCINET's (or, for entailment, higher) for the same partition. The partitions are the same.
+
+## 57. Measures of cluster adequacy: a different set of measures
+
+**Status:** deliberate (Steve, 1 January 2027; asnr2e `docs/prompts/xmoca.md`; xucinet #79), except
+Q on directed data and with self-ties, which is UCINET fix pending (UCINET issue 58).
+
+UCINET's MOCA reports Corr, Q, Q-prime, E-I, S, Kappa, Yules and the number of clusters. `xmoca()`
+reports Clusters, Match, Corr, Within, Modularity and Silhouette: Corr and Modularity are UCINET's
+Corr and Q, and Match, Within and Silhouette are not in UCINET's routine. For dissimilarities UCINET
+leaves the signs alone and says that Corr should be negative; `xmoca()` reverses the sign of Corr, as
+`xhclust()` does, so that higher is better, computes Modularity on 1 / (1 + d), and symmetrizes by
+averaging. UCINET also prints a frequency table of each partition.

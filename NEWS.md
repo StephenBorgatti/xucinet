@@ -1,5 +1,21 @@
 # xucinet 2.0.0.9000 (development)
 
+## `xmoca()`: measures of the quality of a partition (1 January 2027, #79; ASN 2e 11.4)
+
+* `xmoca(x, partition)` scores one or more partitions, one row each: the number of clusters, the
+  proportion of pairs that match the ideal network (`Match`), the correlation with it (`Corr`), the
+  proportion of ties within groups (`Within`), `Modularity` and `Silhouette`. A partition is a
+  vector, the name of a node attribute, a table with one partition per column, or the result of
+  `xhclust()`, `xcommunities()`, `xgirvannewman()` (every partition it passes through),
+  `xfactions()`, `xlouvain()`, `xleiden()`, `xfastgreedy()` or `xlabelpropagation()`. UCINET:
+  Tools | Cluster Analysis | Measures of Clustering Adequacy (MOCA).
+
+## `xfactions()` reports the fit of the partition it returns (1 January 2027, #80; UCINET-ISSUES 57)
+
+* **The reported fit changes on some undirected networks.** After the search, each node with a
+  single tie is moved into its neighbour's group; the fit was the one from before that step, as in
+  UCINET. The partitions do not change.
+
 ## Homophily measures headed `h` and `h*` (1 January 2027, #77, #78; ASN 2e 8.5.1, Tables 8.9 and 10.6)
 
 * `xegoaltersimilarity()` and `xhomophily()` both head the two measures `h` and `h*` (were `H`

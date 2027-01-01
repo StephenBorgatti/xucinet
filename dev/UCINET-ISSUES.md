@@ -1760,6 +1760,48 @@ locked `Uci.exe` against the next build.
 
 ---
 
+## 57. Factions prints the fit from before its last step
+
+**bug** · **open** · found 1 January 2027 (Steve and Cowork, in xucinet's port; xucinet #80)
+
+`factionsoptimize` in `uc_factions.pas` (ucinet 524f52d) sets `bestcost` from the search and then,
+on symmetric data, calls `adjustpendants(resultpart)`, which moves every node with exactly one tie
+into its neighbour's group. The cost is not recomputed, and `runfactions` prints it ("Final
+proportion "correct"", "Final correlation (phi)", "Final modularity", "Final entailment"). The
+partition printed and saved is the one from after the step, so the fit is not that partition's.
+The CLI calls the same procedure. Read from the source, and seen in xucinet's port of it, seed 1:
+
+- zachary, 4 factions, Hamming: 0.8182 printed; the partition's own figure is 0.8146.
+- zachary, 2 factions, Entailment: 0.9872 printed; the partition has every node in one group, 1.
+
+**Fix:** `bestcost:= fitof(resultpart)` after `adjustpendants(resultpart)`.
+
+**What xucinet does:** reports the fit of the partition it returns. Whether the step should be kept
+at all, since it ignores the chosen measure and can empty a group, is xucinet #81.
+
+---
+
+## 58. MOCA: Q is wrong for directed data and counts the diagonal it was told to ignore
+
+**bug** · **open** · found 1 January 2027 (porting; xucinet #79); read from the source, not run
+
+Tools > Cluster Analysis > Measures of Clustering Adequacy (`uc_mocadlg.pas`, ucinet 524f52d) takes
+Q from `umodularity2.modularity`, a unit whose own header says "do not use for production code" and
+"all assume symmetric d".
+
+- It subtracts the square of each group's row total; for directed data Newman's Q needs the row
+  total times the column total, as `umoca.pas` (Johnson's clustering) and `umodularity3.pas`
+  (Homophily) have. The dialog does not symmetrize by default and gives no warning.
+- It includes the diagonal in the row totals and in the within-group sums whatever "Ignore diagonal
+  values" says; the other measures obey the box.
+- Yules multiplies cell counts as 32-bit integers (`fa*fd`, `fb*fc`), which overflow on large
+  networks; `umoca.pas` uses `int64`.
+
+**What xucinet does:** `xmoca()` uses the directed form of Q and ignores the diagonal; it does not
+report Yules.
+
+---
+
 ## Fixed since this list started
 
 - **Local Sparsification (L-Spar)** — **fixed in UCINET 6.850** (entry 45): the d^e keep rule,
