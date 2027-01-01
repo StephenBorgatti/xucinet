@@ -180,8 +180,7 @@ test_that("the reported fit of factions is that of the partition returned (#80)"
   }
   expect_differs_from_ucinet(57)
   r <- xfactions(zachary, k = 4, seed = 1)$summary[[1]]
-  expect_lt(abs(r - 0.8146), 5e-5)          # UCINET's figure would be 0.8182
-  expect_equal(xfactions(zachary, k = 2, method = "entailment", seed = 1)$summary[[1]], 1)
+  expect_lt(abs(r - 0.8182), 5e-5)          # with UCINET's last step, 0.8146
 })
 
 # ---- the forms of `partition` ------------------------------------------------------

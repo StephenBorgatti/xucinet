@@ -1,5 +1,22 @@
 # xucinet 2.0.0.9000 (development)
 
+## `xpolish()`: move nodes to the group where they have the most ties (1 January 2027, #83)
+
+* `xpolish(net, partition)` starts from any partition (a vector, an attribute name or the result
+  of a routine such as `xfactions()`) and moves each node that has more ties to another group
+  than to its own, until none does. It reports the nodes moved and the modularity before and
+  after, which can go down. Groups are not emptied unless `collapse = TRUE`. UCINET: Network |
+  Communities/Subgroups | Polish (via Label Propagation), and `polishpart()`.
+
+## `xfactions()` no longer moves pendants (1 January 2027, #81; UCINET-ISSUES 57)
+
+* **Partitions change on some undirected networks.** After the search, each node with a single tie
+  was moved into its neighbour's group whatever that did to the fit, which could also empty a group.
+  The step is gone, here and in UCINET (after 6.856). On the karate club the results for 2 factions
+  do not change, except by entailment; for 4 factions by Hamming the fit is 0.818 (was 0.815).
+* A note names the nodes that have ties but none to the other members of their group; `xpolish()`
+  moves them.
+
 ## `xmoca()`: measures of the quality of a partition (1 January 2027, #79; ASN 2e 11.4)
 
 * `xmoca(x, partition)` scores one or more partitions, one row each: the number of clusters, the
@@ -12,9 +29,8 @@
 
 ## `xfactions()` reports the fit of the partition it returns (1 January 2027, #80; UCINET-ISSUES 57)
 
-* **The reported fit changes on some undirected networks.** After the search, each node with a
-  single tie is moved into its neighbour's group; the fit was the one from before that step, as in
-  UCINET. The partitions do not change.
+* The fit reported was the one from before the step that moved pendants; that step has since been
+  removed (#81, above).
 
 ## Homophily measures headed `h` and `h*` (1 January 2027, #77, #78; ASN 2e 8.5.1, Tables 8.9 and 10.6)
 

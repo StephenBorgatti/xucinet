@@ -1760,9 +1760,9 @@ locked `Uci.exe` against the next build.
 
 ---
 
-## 57. Factions prints the fit from before its last step
+## 57. Factions: a last step that ignores the measure, and a fit from before it
 
-**bug** · **open** · found 1 January 2027 (Steve and Cowork, in xucinet's port; xucinet #80)
+**bug** · **fixed in the source after UCINET 6.856, not yet released** (ucinet #51) · found 1 January 2027 (Steve and Cowork, in xucinet's port; xucinet #80)
 
 `factionsoptimize` in `uc_factions.pas` (ucinet 524f52d) sets `bestcost` from the search and then,
 on symmetric data, calls `adjustpendants(resultpart)`, which moves every node with exactly one tie
@@ -1774,10 +1774,15 @@ The CLI calls the same procedure. Read from the source, and seen in xucinet's po
 - zachary, 4 factions, Hamming: 0.8182 printed; the partition's own figure is 0.8146.
 - zachary, 2 factions, Entailment: 0.9872 printed; the partition has every node in one group, 1.
 
-**Fix:** `bestcost:= fitof(resultpart)` after `adjustpendants(resultpart)`.
+**Fix (Steve, 1 January 2027, xucinet #81):** the step is removed, with no option to keep it, so the
+fit printed is the partition's own. It ignored the chosen measure, usually lowered the fit on
+Hamming and phi, and could empty a group. Polish (via Label Propagation) moves such nodes on
+request. Factions (legacy), `XFaction.pas`, still has the step. Test: `Planning\tests\polish\`
+(48 dialog runs against `xfactions()`: 46 the same partition and fit; the other two are xucinet
+#84, on networks with no node of one tie).
 
-**What xucinet does:** reports the fit of the partition it returns. Whether the step should be kept
-at all, since it ignores the chosen measure and can empty a group, is xucinet #81.
+**What xucinet does:** the same: no such step. `xfactions()` also names the nodes that have ties but
+none to their own group, and points to `xpolish()`.
 
 ---
 
@@ -1799,6 +1804,36 @@ Q from `umodularity2.modularity`, a unit whose own header says "do not use for p
 
 **What xucinet does:** `xmoca()` uses the directed form of Q and ignores the diagonal; it does not
 report Yules.
+
+---
+
+## 59. Polish (via Label Propagation) and `polishpart()`: five defects
+
+**bug** · **open** (ucinet #52) · found 1 January 2027 (Steve and Claude Code, porting; xucinet #83);
+seen in 6.856 unless noted
+
+`uc_PolishPartition.pas` (menu) and `runpolishpart` in `Xdpmat.pas` (ucinet 524f52d).
+
+- **Identity** (menu): the code makes each node its own group when the partition box is empty or
+  says Identity, but OK first requires a file of that name and stops with "Unable to find one or
+  more input files"; past that, `run` goes on to `partmat.loadhdr(inputpartfn.Text)` anyway.
+- **Number of changes** (both): the result, renumbered 1, 2, ..., is compared with the original
+  codes. With groups coded 10 and 20 on zachary, 34 changes are reported for 34 nodes.
+- **Several relations** (both): every relation is polished and logged, but the saved dataset
+  holds only the first relation's result.
+- **Several relations** (menu): the input partition is overwritten by the first relation's result,
+  which is where the second relation then starts.
+- **Missing ties** (menu; read from the source): `segregate` on a matrix counts any cell above 0, and
+  a missing cell is stored as 1e38. The command leaves missing cells out.
+
+Not a defect: the output of `polishpart()` is allocated with one column per relation, not per
+partition, but `copyvec2col` enlarges the array; three partitions come back right.
+
+Request: neither has a random number seed, so a run cannot be repeated.
+
+**What xucinet does:** `xpolish()` polishes one partition on one relation, counts the nodes
+that moved, does not count missing ties, and takes a `seed`. Given the same state of Delphi's
+generator it returns `polishpart()`'s partition (72 of 72 runs, `Planning\tests\polish\`).
 
 ---
 

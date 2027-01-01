@@ -85,6 +85,7 @@
       Measure of fit:                         Hamming
       Random number seed:                     1
       Input dataset:                          campnet
+      Note:                                   BILL has no ties to other members of its group; see xpolish().
       
       
       
@@ -296,6 +297,7 @@
       Note:                                   Data symmetrized by max.
       Note:                                   Data were symmetrized via the maximum method.
       Note:                                   Random seed: 1.
+      Note:                                   Factions: BILL has no ties to other members of its group; see xpolish().
       
       
       

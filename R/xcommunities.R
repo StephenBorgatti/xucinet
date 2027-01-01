@@ -70,7 +70,10 @@ xcommunities <- function(net, ...) {
     part <- res$nodes$cluster
     nodes[[lab]] <- part
     summ[lab, ] <- community_summary(m, part)[c("Clusters", "Modularity")]
-    assumptions <- c(assumptions, setdiff(res$assumptions, assumptions))
+    # The note naming nodes with no ties to their group is about one partition.
+    notes <- sub("^(.* no ties to other members of .*)$", paste0(lab, ": \\1"),
+                 res$assumptions)
+    assumptions <- c(assumptions, setdiff(notes, assumptions))
   }
 
   new_xucinet_output(

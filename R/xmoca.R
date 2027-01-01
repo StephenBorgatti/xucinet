@@ -76,7 +76,8 @@
 #'   * the result of [xhclust()], [xcommunities()], [xfactions()], [xlouvain()],
 #'     [xleiden()], [xfastgreedy()], [xlabelpropagation()] or
 #'     [xgirvannewman()]. Every partition in it is scored; for
-#'     [xgirvannewman()] that is every one it passed through (`C2`, `C3`, ...).
+#'     [xgirvannewman()] that is every one it passed through (`C2`, `C3`, ...), and
+#'     for [xpolish()] the partitions before and after.
 #'
 #'   Nodes with a missing group are left out of that partition's measures.
 #' @param type `"similarities"` (the default: larger values, such as ties, mean
@@ -205,10 +206,10 @@ partition_measures <- function(m, g, is_sim, binary, silhouette) {
 
 # The results whose node table holds partitions and nothing else.
 partition_results <- c("xhclust", "xcommunities", "xfactions", "xlouvain", "xleiden",
-                       "xfastgreedy", "xlabelpropagation")
+                       "xfastgreedy", "xlabelpropagation", "xpolish")
 
 # `partition =` in any of its forms, as a named list of vectors in node order.
-partition_columns <- function(partition, net, labels, data, expr) {
+partition_columns <- function(partition, net, labels, data, expr, fn = "xmoca()") {
   if (inherits(partition, "xucinet_output")) {
     if (inherits(partition, "xgirvannewman")) {
       # Its node table has only the partition with the highest modularity.
@@ -216,12 +217,12 @@ partition_columns <- function(partition, net, labels, data, expr) {
     } else if (inherits(partition, partition_results)) {
       partition <- .subset2(partition, "nodes")
     } else {
-      stop("xmoca(): a result of ", class(partition)[1], "() is not a set of partitions.\n",
+      stop(fn, ": a result of ", class(partition)[1], "() is not a set of partitions.\n",
            "  Give the column that holds the groups, e.g. partition = result$nodes$cluster.",
            call. = FALSE)
     }
   } else if (inherits(partition, "xucinet")) {
-    stop("xmoca(): partition is a network; it has to be a vector, an attribute name, a ",
+    stop(fn, ": partition is a network; it has to be a vector, an attribute name, a ",
          "table with one partition per column, or a result with partitions.", call. = FALSE)
   }
 
@@ -237,7 +238,7 @@ partition_columns <- function(partition, net, labels, data, expr) {
       cols <- lapply(seq_len(ncol(partition)), function(j) unname(partition[, j]))
     }
     if (is.null(heads)) heads <- paste0("P", seq_along(cols))
-    if (!length(cols)) stop("xmoca(): partition has no columns.", call. = FALSE)
+    if (!length(cols)) stop(fn, ": partition has no columns.", call. = FALSE)
   } else if (is.atomic(partition) && length(partition)) {
     res <- if (is.character(partition) && length(partition) == 1) {
       resolve_attribute(partition, net, data, expr)
@@ -249,7 +250,7 @@ partition_columns <- function(partition, net, labels, data, expr) {
     given <- res$labels
     cols <- list(unname(res$values))
   } else {
-    stop("xmoca(): partition has to be a vector, an attribute name, a table with one ",
+    stop(fn, ": partition has to be a vector, an attribute name, a table with one ",
          "partition per column, or a result with partitions.", call. = FALSE)
   }
 
@@ -257,7 +258,7 @@ partition_columns <- function(partition, net, labels, data, expr) {
   cols <- lapply(cols, function(v) v[order])
   names(cols) <- make.unique(heads)
   cols <- cols[!vapply(cols, function(v) all(is.na(v)), logical(1))]
-  if (!length(cols)) stop("xmoca(): every node's group is missing.", call. = FALSE)
+  if (!length(cols)) stop(fn, ": every node's group is missing.", call. = FALSE)
   cols
 }
 

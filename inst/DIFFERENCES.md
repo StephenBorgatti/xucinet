@@ -996,13 +996,15 @@ Importer and in Data > Import > DL, with the same matrices as `xread()`. Still d
 does not read valued node lists (`jane:NA`, UCINET-ISSUES 36); its Data Importer asks for the format
 rather than detecting it; and its errors say "Row n" (Data Importer) where xucinet says "line n".
 
-## 56. Factions: the fit is that of the partition reported
+## 56. Factions: nodes with one tie are not moved after the search
 
-**Status:** UCINET fix pending (UCINET issue 57). Steve, 1 January 2027 (xucinet #80).
+**Status:** UCINET fix pending (UCINET issue 57; fixed in the source after 6.856, not yet released).
+Steve, 1 January 2027 (xucinet #80, #81).
 
-On symmetric data, Factions ends by moving each node with a single tie into its neighbour's group.
-UCINET prints the fit from before that step; `xfactions()` recomputes it, so the figure can be lower
-than UCINET's (or, for entailment, higher) for the same partition. The partitions are the same.
+On symmetric data, Factions in UCINET through 6.856 ends by moving each node with a single tie into
+its neighbour's group, whatever that does to the measure of fit, and prints the fit from before the
+move. `xfactions()` returns the partition the search found, with its fit, and names the nodes that
+have no ties to other members of their group; `xpolish()` moves them.
 
 ## 57. Measures of cluster adequacy: a different set of measures
 
@@ -1015,3 +1017,12 @@ Corr and Q, and Match, Within and Silhouette are not in UCINET's routine. For di
 leaves the signs alone and says that Corr should be negative; `xmoca()` reverses the sign of Corr, as
 `xhclust()` does, so that higher is better, computes Modularity on 1 / (1 + d), and symmetrizes by
 averaging. UCINET also prints a frequency table of each partition.
+
+## 58. Polishing a partition: a seed, and one partition at a time
+
+**Status:** the seed and the single partition are deliberate (1 January 2027, xucinet #83); the count of
+changes, missing ties and several relations are UCINET fix pending (UCINET issue 59).
+
+`xpolish()` has a `seed`; UCINET's Polish has none, so its runs cannot be repeated. UCINET polishes
+every column of a partitions dataset on every relation; `xpolish()` takes one partition and one
+relation. The modularity before and after and the list of nodes moved are additions.

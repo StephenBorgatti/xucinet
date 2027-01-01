@@ -62,12 +62,14 @@ ideal, reported as the proportion that agree ("proportion correct").
 The search is heuristic and starts from random partitions, so a different
 \code{seed} can give a different answer on a network without clear factions. The
 same seed gives the same answer, and the same answer as UCINET given the
-seed UCINET's dialog shows.
+seed UCINET's dialog shows. (UCINET through 6.856 ended by moving every node
+with a single tie into its neighbour's group, so its partition can differ.)
 
-After the search, on symmetric data, every node with exactly one tie is put
-in its neighbour's group, as UCINET does. This can leave the fit a little
-below the best the search found, or a group empty. The fit reported is that
-of the partition in \verb{$nodes}; UCINET prints the one from before this step.
+The partition with the best fit can put a node in a group where it has no
+ties. With \code{"hamming"}, for example, a node with one tie fits a small group of
+strangers better than a large group with its one contact, where it would lack
+a tie to everyone else. The report names such nodes. To move them
+to the group where they have the most ties, use \code{\link[=xpolish]{xpolish()}}.
 }
 \section{UCINET equivalent}{
 
@@ -81,6 +83,7 @@ in series} is \code{maxit}, \emph{Length of time in penalty box} is \code{penalt
 xfactions(campnet, k = 2, seed = 1)
 }
 \seealso{
+\code{\link[=xpolish]{xpolish()}} to move nodes to the group where they have the most ties,
 \code{\link[=xmoca]{xmoca()}} to compare the result with other partitions, \code{\link[=xcommunities]{xcommunities()}},
 \code{\link[=xcliques]{xcliques()}}.
 }

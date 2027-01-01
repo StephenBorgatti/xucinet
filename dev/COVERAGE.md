@@ -8,7 +8,7 @@ against the xucinet 2.0 function that serves it.
 | status | meaning | count |
 |---|---|---|
 | done | written, tested, and checked against UCINET goldens | 15 |
-| coded, goldens pending | written and tested; the golden tests skip until the UCINET batch is run | 74 |
+| coded, goldens pending | written and tested; the golden tests skip until the UCINET batch is run | 75 |
 | not started | no function yet | 0 |
 | dropped | will not be written; the reason is given below | 4 |
 
@@ -115,6 +115,7 @@ against the xucinet 2.0 function that serves it.
 | 11.4.1 (3e) | QuickClus (3e only) | Network\|Communities/Subgroups\|QuickClus | - | dropped |
 | 11.4.2 (ASNR) | Walktrap (ASNR only; not in 3e) | (none) | - | dropped |
 | 11.5.1 | Factions | Network\|Communities/Subgroups\|Factions | `xfactions()` | coded, goldens pending |
+| 11.5.1 | Polish a partition (new in 2e) | Network\|Communities/Subgroups\|Polish (via Label Propagation) | `xpolish()` | coded, goldens pending |
 | 11.5.2 | Fast greedy modularity | Network\|Communities/Subgroups\|Fast Greedy | `xfastgreedy()` | coded, goldens pending |
 | 11.5.3 | Louvain | Network\|Communities/Subgroups\|Louvain Method | `xlouvain()` | coded, goldens pending |
 | 11.5.4 | Leiden | Network\|Communities/Subgroups\|Leiden Method | `xleiden()` | coded, goldens pending |

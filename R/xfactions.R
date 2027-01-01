@@ -19,11 +19,12 @@
 # fit, or least worsens it, is made; a node may not return to the group it
 # just left for `penalty` steps; the search runs `maxit` steps past the last
 # improvement); the best of the starting partition and the searched ones is
-# kept. On symmetric data every node with one tie is then put in its
-# neighbour's group.
+# kept.
 #
-# Two departures. UCINET issue 57: UCINET reports the fit from before that last
-# step; here it is the fit of the partition reported (#80). UCINET issue 27:
+# Two departures. UCINET issue 57: on symmetric data UCINET through 6.856 then
+# put every node with one tie in its neighbour's group, whatever that did to the
+# fit, and reported the fit from before. Steve, 1 January 2027 (#81): the step is
+# removed from both programs; xpolish() is the routine for it. UCINET issue 27:
 # UCINET's dichotomize turns a missing cell (stored as 1e38) into a tie; here a
 # missing cell is no tie.
 
@@ -45,12 +46,14 @@
 #' The search is heuristic and starts from random partitions, so a different
 #' `seed` can give a different answer on a network without clear factions. The
 #' same seed gives the same answer, and the same answer as UCINET given the
-#' seed UCINET's dialog shows.
+#' seed UCINET's dialog shows. (UCINET through 6.856 ended by moving every node
+#' with a single tie into its neighbour's group, so its partition can differ.)
 #'
-#' After the search, on symmetric data, every node with exactly one tie is put
-#' in its neighbour's group, as UCINET does. This can leave the fit a little
-#' below the best the search found, or a group empty. The fit reported is that
-#' of the partition in `$nodes`; UCINET prints the one from before this step.
+#' The partition with the best fit can put a node in a group where it has no
+#' ties. With `"hamming"`, for example, a node with one tie fits a small group of
+#' strangers better than a large group with its one contact, where it would lack
+#' a tie to everyone else. The report names such nodes. To move them
+#' to the group where they have the most ties, use [xpolish()].
 #'
 #' @section UCINET equivalent:
 #' Network | Subgroups | Factions. *Number of blocks* is `k`, *Measure of fit*
@@ -75,7 +78,8 @@
 #'   has `Cluster`, the faction of each node; `$summary` the fit under UCINET's
 #'   label, the number of factions and the modularity; `$matrices` the block
 #'   densities.
-#' @seealso [xmoca()] to compare the result with other partitions, [xcommunities()],
+#' @seealso [xpolish()] to move nodes to the group where they have the most ties,
+#'   [xmoca()] to compare the result with other partitions, [xcommunities()],
 #'   [xcliques()].
 #' @examples
 #' xfactions(campnet, k = 2, seed = 1)
@@ -106,6 +110,7 @@ xfactions <- function(net, relation = NULL, k = 2,
 
   res <- factions_optimize(m, k, method, restarts, maxit, penalty, seed)
   part <- res$part
+  assumptions <- c(assumptions, factions_strangers(res$a, part, labels))
 
   ncells <- n * (n - 1)
   fit_label <- c(hamming = "Final proportion \"correct\"",
@@ -173,12 +178,6 @@ factions_optimize <- function(m, nb, method, nstarts, maxit, nban, seed) {
       bestcost <- fit
       best <- p
     }
-  }
-  if (isSymmetric(unname(a))) {
-    # UCINET reports the cost from before this step (UCINET issue 57); the fit
-    # returned here is that of the partition returned (#80).
-    best <- factions_pendants(a, best)
-    bestcost <- fitof(best)
   }
   list(part = as.integer(best), cost = bestcost, a = a)
 }
@@ -404,14 +403,19 @@ factions_tabu <- function(bestp, ctx, nb, maxit, nban) {
   bestp
 }
 
-# adjustpendants: a node with exactly one tie joins its neighbour's group.
-factions_pendants <- function(a, p) {
-  n <- nrow(a)
-  for (i in seq_len(n)) {
-    nb <- which(a[i, ] > 0 & seq_len(n) != i)
-    if (length(nb) == 1) p[i] <- p[nb]
-  }
-  p
+# The note naming the nodes that have ties, in either direction, but none to the
+# other members of their group (#81); NULL if there are none.
+factions_strangers <- function(a, p, labels) {
+  tie <- a > 0 | t(a) > 0
+  diag(tie) <- FALSE
+  who <- labels[rowSums(tie) > 0 & rowSums(tie & outer(p, p, "==")) == 0]
+  if (!length(who)) return(NULL)
+  one <- length(who) == 1L
+  if (length(who) > 10L) who <- c(who[1:10], paste(length(who) - 10L, "more"))
+  last <- length(who)
+  paste0(if (one) who else paste(paste(who[-last], collapse = ", "), "and", who[last]),
+         if (one) " has no ties to other members of its group"
+         else " have no ties to other members of their group", "; see xpolish().")
 }
 
 # makeblockdensity_data: ties over possible off-diagonal cells, block by block.

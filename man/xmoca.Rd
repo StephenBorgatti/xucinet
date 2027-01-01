@@ -27,7 +27,8 @@ present, are matched to the node labels;
 \item the result of \code{\link[=xhclust]{xhclust()}}, \code{\link[=xcommunities]{xcommunities()}}, \code{\link[=xfactions]{xfactions()}}, \code{\link[=xlouvain]{xlouvain()}},
 \code{\link[=xleiden]{xleiden()}}, \code{\link[=xfastgreedy]{xfastgreedy()}}, \code{\link[=xlabelpropagation]{xlabelpropagation()}} or
 \code{\link[=xgirvannewman]{xgirvannewman()}}. Every partition in it is scored; for
-\code{\link[=xgirvannewman]{xgirvannewman()}} that is every one it passed through (\code{C2}, \code{C3}, ...).
+\code{\link[=xgirvannewman]{xgirvannewman()}} that is every one it passed through (\code{C2}, \code{C3}, ...), and
+for \code{\link[=xpolish]{xpolish()}} the partitions before and after.
 }
 
 Nodes with a missing group are left out of that partition's measures.}

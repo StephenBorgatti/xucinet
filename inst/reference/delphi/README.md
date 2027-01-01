@@ -142,7 +142,7 @@ Added 23 September 2026, from ucinet c7b4956 and tools 207958a.
 |---|---|---|
 | `Xclique.pas`, `Xclqtool.pas` | `Ucinet/Source` | Cliques: the dialog's Strong/Weak symmetrization, participation scores, the overlap clustering |
 | `uclique.pas` | `Tools/G1Tools` | `BronKerbosch` / `ExtendVersion2`, ported step for step for UCINET's clique order; `constructoverlapmatrix` |
-| `uc_factions.pas`, `uc_factionsdlg.dfm` | `Ucinet/Source` | Factions: the four fit measures, the tabu search, the pendant rule, the defaults |
+| `uc_factions.pas`, `uc_factionsdlg.dfm` | `Ucinet/Source` | Factions: the four fit measures, the tabu search, the pendant rule (removed 1 January 2027), the defaults |
 | `ukm1.pas`, `ufloyd.pas` | `Tools/G2Tools` | the factions starting partition |
 | `uc_GirvanNewman.pas` + `.dfm`, `uGirvanNewman.pas` | `Ucinet/Source`, `Tools/G1Tools` | Girvan-Newman: every tied top edge removed at once, partitions recorded per new component count |
 | `uc_Louvain.pas` + `.dfm`, `utlouvain.pas`, `utpartition.pas` | `Ucinet/Source`, `Tools/G2Tools` | Louvain: the deterministic local moving and aggregation (UCINET issue 26 is in `getbestmove`/`movenodes`); `renumber` sorts cluster ids |

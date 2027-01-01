@@ -154,6 +154,7 @@ reference:
   - xfastgreedy
   - xlabelpropagation
   - xcommunities
+  - xpolish
 
 - title: Network | Ego Networks
   desc: >

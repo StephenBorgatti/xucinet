@@ -17,8 +17,12 @@ batch at the end.** Design questions for all remaining chapters are batched in
   now call; 179 results of those routines compared before and after, unchanged to 1e-12 except the
   fits corrected in #80. Goldens `g11_moca_*` named, skipping until the sweep. Installed in
   the main R library from 65b4916.
-- **`xfactions()` reports the fit of the partition it returns** (1 Jan 2027, #80; UCINET-ISSUES 57,
-  DIFFERENCES 56). UCINET has the same defect, open. Partitions unchanged.
+- **`xfactions()` no longer moves pendants; `xpolish()` does it on request** (1 Jan 2027, Steve, #81,
+  #83; it replaces #80's correction of the fit). `xpolish()` ports UCINET's Polish (via Label Propagation),
+  any starting partition. `xfactions()` notes the nodes with ties but none to their group. UCINET: step
+  removed in the source (ucinet #51), not released; Polish has five defects (ucinet #52,
+  UCINET-ISSUES 59). Checked seed for seed against UCINET's new build: `polishpart()` 72 of 72
+  partitions, Factions 46 of 48 (the other two are #84). Not installed in the main R library.
 - **h and h*** (1 Jan 2027, #77, #78, Steve): the unadjusted measure is headed `h` (was `H`); h* is headed `h*` in `xegoaltersimilarity()` (was `H*`)
   and `xhomophily()` (was `h-star`); node-table name still `hstar`. UCINET changed
   to match the same day (ucinet #49, #50, not yet released). `devtools::check()` 0/0/0; installed.
@@ -358,7 +362,13 @@ two-block table; Steve to check.
   the one-sided proportion "larger than or equal to the observed value"; two-tailed with
   absolute values is our (and UCINET's) convention.
 
-## Done this session (1 Jan 2027, Claude Code, #79, #80)
+## Done this session (1 Jan 2027, Claude Code, #81, #83)
+
+- `xpolish()`, the pendant step and the note (above), `test-xpolish.R`; UCINET-ISSUES 57 and 59,
+  DIFFERENCES 56 and 58; crosswalk row, COVERAGE. `xcommunities()` prefixes the note with "Factions:".
+- Chapter 11 rechecked: every statement about `xfactions()` and `xcommunities()` holds (asnr2e T85, optional text).
+
+## Done earlier (1 Jan 2027, Claude Code, #79, #80)
 
 - `xmoca()` and the `xfactions()` fit (above). UCINET-ISSUES 57 (Factions) and 58 (MOCA's Q on directed
   data and the diagonal); DIFFERENCES 56, 57; "Book sections" of camp92, pv960, kaptail,
@@ -1049,11 +1059,13 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   added. Claude Code's details: self-ties are ignored (`xhomophily()`'s modularity counts them);
   Silhouette is missing when ties are missing and, for directed data, uses the average of the two
   directions; rows carry the headings of the partition columns (`Louvain`, `5(4)808`).
+- 1 Jan 2027 (Steve, #81): Factions ends with the partition its search found, in xucinet and UCINET, with
+  no option to move pendants; polishing is a separate routine, `xpolish()` (#83), with UCINET's rules:
+  a strict majority, equal counts stay, groups not emptied unless `collapse = TRUE`.
 
 ## Open questions for Steve
 
-5. (#81) Should `xfactions()` keep UCINET's last step, which moves each node with one tie into its
-   neighbour's group whatever the chosen measure? It can lower the fit and empty a group. Blocks nothing.
+(Question 5, #81, answered 1 Jan 2027: see Decisions.)
 
 (Former questions 1, the tie rule in UCINET, answered 18 Oct, and the decimal-tie tolerance,
 answered 19 Oct: see Decisions.)
