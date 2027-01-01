@@ -5,13 +5,16 @@
 fx <- readRDS(test_path("fixtures", "borgworld-ch06.rds"))
 tol <- 1e-12
 
+# The sign of each dimension is arbitrary and depends on the machine's linear
+# algebra library, so coordinates are compared with the fixtures up to sign.
+
 test_that("classical MDS of cities is cmdscale, and reproduces borgworld exactly", {
   res <- xmds(cities, type = "d", plot = FALSE)
   ref <- cmdscale(as.matrix(cities), k = 2, eig = TRUE)
   expect_equal(hmat(res$nodes), ref$points, tolerance = 1e-10, ignore_attr = TRUE)
   expect_equal(res$eig, ref$eig, tolerance = 1e-10)
   bw <- fx$cmds_cities
-  expect_equal(hmat(res$nodes), bw$points, tolerance = tol)
+  expect_equal_up_to_sign(hmat(res$nodes), bw$points, tolerance = tol)
   expect_equal(res$eig, bw$eig, tolerance = tol)
   expect_equal(res$summary$Stress, bw$stress, tolerance = tol)
   expect_equal(res$summary$GOF1, unname(bw$GOF["GOF1"]), tolerance = tol)
@@ -43,7 +46,7 @@ test_that("similarity input: off-diagonal max; equals borgworld when the diagona
   m <- as.matrix(campnet); m <- (m + t(m)) / 2
   res <- xmds(m, type = "s", plot = FALSE)
   expect_true(any(grepl("converted to dissimilarities as 1 - x", res$assumptions)))
-  expect_equal(hmat(res$nodes), fx$cmds_campnet$points, tolerance = tol)
+  expect_equal_up_to_sign(hmat(res$nodes), fx$cmds_campnet$points, tolerance = tol)
   # A co-membership matrix has each woman's number of events on the diagonal
   # (up to 8) and a smaller off-diagonal maximum (7), so here the two rules
   # differ by a constant on every distance, and the maps differ (question 9).
@@ -59,7 +62,7 @@ test_that("similarity input: off-diagonal max; equals borgworld when the diagona
 test_that("non-metric MDS of cities reproduces borgworld, with no seed", {
   res <- xmds(cities, type = "d", method = "nonmetric", plot = FALSE)
   bw <- fx$nmds_cities
-  expect_equal(hmat(res$nodes), bw$points, tolerance = tol)
+  expect_equal_up_to_sign(hmat(res$nodes), bw$points, tolerance = tol)
   expect_equal(res$summary$Stress, bw$stress, tolerance = tol)
   again <- xmds(cities, type = "d", method = "nonmetric", plot = FALSE)
   expect_identical(res$nodes, again$nodes)

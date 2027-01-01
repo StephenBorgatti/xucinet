@@ -366,6 +366,8 @@ two-block table; Steve to check.
   (COVERAGE also gains the `xkcores()` row it was missing; its 10.2.3 row is edited by hand, so restore
   it after running `dev/make-coverage.R`).
 - Book side: asnr2e T84, crosswalk, Practice 11.2.
+- #82: `test-xmds.R` compares coordinates with the borgworld fixtures up to the sign of each
+  dimension, which depends on the machine; it failed on most Ubuntu CI runs since 7 Dec. `xmds()` unchanged.
 
 ## Done earlier (1 Jan 2027, Claude Code, #77, #78)
 
