@@ -5,7 +5,8 @@
 * The measure is headed `h*` in both `xegoaltersimilarity()` (was `H*`) and `xhomophily()`
   (was `h-star`). Values do not change. The node-table column is still `hstar`, and
   `` $nodes$`H*` `` still finds it; in `xhomophily()`'s `$summary` the column is now
-  `` `h*` `` and the old name `h-star` no longer works. UCINET still prints `H*` and `h-star`.
+  `` `h*` `` and the old name `h-star` no longer works. UCINET
+  makes the same change (ucinet #49); earlier releases print `H*` and `h-star`.
 
 ## `xsave()` writes Excel files (31 December 2026, #76)
 

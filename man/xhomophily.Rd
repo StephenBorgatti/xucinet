@@ -42,8 +42,8 @@ case.}
 \value{
 An object of class \code{c("xhomophily", "xucinet_output")}. \verb{$summary}
 is a data frame with one row per relation and the seven measures as
-columns, under UCINET's headings (except \verb{h*}, which UCINET prints as
-\code{h-star}). The group-by-group
+columns, under UCINET's headings (\verb{h*} was \code{h-star}
+in earlier UCINET releases). The group-by-group
 mixing matrix UCINET prints beside them is \code{\link[=xmixing]{xmixing()}}'s \code{Observed} table:
 a whole-network function has no group-level table (SPEC addendum,
 23 September 2026).

@@ -52,8 +52,8 @@
 #'   case.
 #' @return An object of class `c("xhomophily", "xucinet_output")`. `$summary`
 #'   is a data frame with one row per relation and the seven measures as
-#'   columns, under UCINET's headings (except `h*`, which UCINET prints as
-#'   `h-star`). The group-by-group
+#'   columns, under UCINET's headings (`h*` was `h-star`
+#'   in earlier UCINET releases). The group-by-group
 #'   mixing matrix UCINET prints beside them is [xmixing()]'s `Observed` table:
 #'   a whole-network function has no group-level table (SPEC addendum,
 #'   23 September 2026).

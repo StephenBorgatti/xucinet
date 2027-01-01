@@ -628,7 +628,7 @@ reproduce; all nine columns always.
 
 `calcwhomophily` takes the raw cell value for the internal and external totals
 whatever the *Treat data as* radio group says, and branches on it only when
-filling the mixing matrix `mrs`. So `H`, `h-star`, `Corr`, `Yules Q` and the
+filling the mixing matrix `mrs`. So `H`, `h*`, `Corr`, `Yules Q` and the
 `E-I Index` are identical for binary and valued treatment; only the mixing
 matrix changes. The dialog reads as though the choice applies to everything.
 

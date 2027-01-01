@@ -12,8 +12,8 @@ batch at the end.** Design questions for all remaining chapters are batched in
 ## Where things stand
 
 - **One name for h*** (1 Jan 2027, #77, Steve): headed `h*` in `xegoaltersimilarity()` (was `H*`)
-  and `xhomophily()` (was `h-star`); node-table name still `hstar`. UCINET still prints the old
-  names. `devtools::check()` 0/0/0; installed.
+  and `xhomophily()` (was `h-star`); node-table name still `hstar`. UCINET changed
+  to match the same day (ucinet #49, not yet released). `devtools::check()` 0/0/0; installed.
 - **`xsave()` to `.xlsx`** (31 Dec 2026, #76, Steve: "add the xlsx writer with writexl"):
   one sheet per relation, attributes in a sheet `attributes`, attribute tables as one sheet;
   writexl in Suggests (installed on Steve's machine, 2.0.1). Round-trip tests in
@@ -1023,8 +1023,8 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
   `xtranspose()` flips the mode. Users supply one table per mode (`xmatch(..., rows =,
   cols =)`, `data = list(...)`). supremecourt names: `year`, `majoritysize`,
   `timesmajority`, `timesmajority1995` ... `timesmajority2004`.
-- 1 Jan 2027 (Steve, #77): the measure is headed `h*` in every routine, departing from UCINET's
-  `H*` and `h-star`.
+- 1 Jan 2027 (Steve, #77): the measure is headed `h*` in every routine; UCINET changed
+  to match (ucinet #49).
 
 ## Open questions for Steve
 
