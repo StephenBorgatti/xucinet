@@ -1018,11 +1018,21 @@ leaves the signs alone and says that Corr should be negative; `xmoca()` reverses
 `xhclust()` does, so that higher is better, computes Modularity on 1 / (1 + d), and symmetrizes by
 averaging. UCINET also prints a frequency table of each partition.
 
-## 58. Polishing a partition: a seed, and one partition at a time
+## 58. Polishing a partition: one partition at a time
 
-**Status:** the seed and the single partition are deliberate (1 January 2027, xucinet #83); the count of
-changes, missing ties and several relations are UCINET fix pending (UCINET issue 59).
+**Status:** the single partition is deliberate (1 January 2027, xucinet #83); the rest is UCINET fix pending
+(UCINET issue 59; fixed in the source after 6.856, not yet released).
 
-`xpolish()` has a `seed`; UCINET's Polish has none, so its runs cannot be repeated. UCINET polishes
-every column of a partitions dataset on every relation; `xpolish()` takes one partition and one
-relation. The modularity before and after and the list of nodes moved are additions.
+UCINET polishes every column of a partitions dataset on every relation; `xpolish()` takes one partition
+and one relation. UCINET through 6.856 has no seed, miscounts the nodes moved when the groups are not
+coded 1, 2, ..., saves the first relation only, and in the dialog counts missing ties as ties. Nor does it say
+which nodes moved, which of them had equally many ties to several groups and went to the lowest-numbered
+(`xpolish()` names them, since group numbers are arbitrary), or the modularity before and after.
+
+## 59. Factions by modularity: equally good moves
+
+**Status:** UCINET fix pending (UCINET issue 60). 1 January 2027 (xucinet #84).
+
+`xfactions(method = "modularity")` compares partitions in whole numbers, so that equally good moves are
+exactly equal. UCINET compares fractions, which rounding can make unequal, so with the same seed it
+sometimes ends in another partition (8 of 120 runs). The other three measures agree.

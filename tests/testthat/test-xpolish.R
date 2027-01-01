@@ -73,6 +73,46 @@ test_that("maxit stops the rounds, and the report says so", {
   expect_match(r$assumptions, "Stopped after 1 iteration with", all = FALSE)
 })
 
+test_that("a node placed by the lower group number is named", {
+  f <- xfactions(zachary, k = 4, seed = 1)
+  said <- function(r) grep("equally many", r$assumptions, value = TRUE)
+  r <- xpolish(zachary, f, seed = 1)
+  g <- cl(r)
+  # A10 has one tie to A03's group and one to A34's, and none to its own.
+  expect_equal(said(r), sprintf(paste("A10 had equally many ties to groups %d and %d, and",
+                                      "was put in the lower-numbered one."), g[["A03"]], g[["A34"]]))
+  expect_equal(g[["A10"]], g[["A03"]])
+  # Printed once, after the nodes moved.
+  out <- utils::capture.output(print(r))
+  expect_length(grep("equally many", out), 1)
+  expect_gt(grep("equally many", out), grep("Nodes moved:", out))
+
+  # With A34's group numbered below A03's, A10 goes there.
+  p <- f$nodes$cluster
+  s <- replace(replace(p, p == g[["A03"]], g[["A34"]]), p == g[["A34"]], g[["A03"]])
+  r <- xpolish(zachary, s, seed = 1)
+  expect_equal(cl(r)[["A10"]], cl(r)[["A34"]])
+  expect_match(said(r), "^A10 had equally many ties to groups 1 and 3")
+
+  expect_length(said(xpolish(zachary, xlouvain(zachary), seed = 1)), 0)
+  # Three groups.
+  m <- net_of(c("xa", "xb", "xc", "ad", "be", "cf", "yz"))
+  r <- xpolish(m, c(a = 1, b = 2, c = 3, d = 1, e = 2, f = 3, x = 4, y = 4, z = 4), seed = 1)
+  expect_equal(said(r), "x had equally many ties to groups 1, 2 and 3, and was put in the lowest-numbered one.")
+})
+
+test_that("only the last move counts", {
+  # x is tied between 1 and 2 when it is visited before y moves to 2, and not after.
+  m <- net_of(c("xy", "xa", "xb", "ac", "bd", "ya", "yb", "yd", "pq"))
+  p <- c(a = 1, b = 2, c = 1, d = 2, p = 3, q = 3, x = 3, y = 3)
+  for (s in 1:20) {
+    r <- xpolish(m, p, seed = s)
+    x <- cl(r)[["x"]]
+    named <- any(grepl("^x had equally", r$assumptions))
+    if (x == 2) expect_false(named)          # two ties to 2, one to 1
+  }
+})
+
 # ---- the forms of `partition` -------------------------------------------------------
 
 test_that("a result, its column and an attribute name all work", {

@@ -18,11 +18,14 @@ batch at the end.** Design questions for all remaining chapters are batched in
   fits corrected in #80. Goldens `g11_moca_*` named, skipping until the sweep. Installed in
   the main R library from 65b4916.
 - **`xfactions()` no longer moves pendants; `xpolish()` does it on request** (1 Jan 2027, Steve, #81,
-  #83; it replaces #80's correction of the fit). `xpolish()` ports UCINET's Polish (via Label Propagation),
-  any starting partition. `xfactions()` notes the nodes with ties but none to their group. UCINET: step
-  removed in the source (ucinet #51), not released; Polish has five defects (ucinet #52,
-  UCINET-ISSUES 59). Checked seed for seed against UCINET's new build: `polishpart()` 72 of 72
-  partitions, Factions 46 of 48 (the other two are #84). Not installed in the main R library.
+  #83, #85). `xpolish()` ports UCINET's Polish (via Label Propagation), any starting partition; it names the
+  nodes placed by the lower group number. `xfactions()` notes the nodes with ties but none to their group.
+  UCINET: step removed (ucinet #51); Polish's five defects fixed, with a seed and the same report (ucinet
+  #52); neither released. Seed for seed the same: Polish 304 of 304 partitions and every log line.
+- **`xfactions(method = "modularity")` compares whole numbers** (1 Jan 2027, #84): rounding decided between
+  equally good moves, here and in UCINET (UCINET-ISSUES 60, open; 8 of 120 runs differ until it is
+  fixed, 0 in a trial build with the fix). Karate club: 4 of 70 modularity runs change (k = 7, 14 with seed 1;
+  k = 4 with seed 3; k = 10 with seed 4); nothing section 11.5.1 says does. Installed in the main R library.
 - **h and h*** (1 Jan 2027, #77, #78, Steve): the unadjusted measure is headed `h` (was `H`); h* is headed `h*` in `xegoaltersimilarity()` (was `H*`)
   and `xhomophily()` (was `h-star`); node-table name still `hstar`. UCINET changed
   to match the same day (ucinet #49, #50, not yet released). `devtools::check()` 0/0/0; installed.
@@ -362,7 +365,13 @@ two-block table; Steve to check.
   the one-sided proportion "larger than or equal to the observed value"; two-tailed with
   absolute values is our (and UCINET's) convention.
 
-## Done this session (1 Jan 2027, Claude Code, #81, #83)
+## Done this session (1 Jan 2027, Claude Code, #84, #85; asnr2e docs/prompts/xpolish-followup.md)
+
+- The note on arbitrary placements; help page of `xpolish()` rewritten around polishing as a second
+  criterion; #84 (above); UCINET-ISSUES 59 (fixed) and 60 (new), DIFFERENCES 58 and 59. A note that a routine
+  prints in its own place is no longer printed with the header notes as well (`print.xucinet_output()`).
+
+## Done earlier (1 Jan 2027, Claude Code, #81, #83)
 
 - `xpolish()`, the pendant step and the note (above), `test-xpolish.R`; UCINET-ISSUES 57 and 59,
   DIFFERENCES 56 and 58; crosswalk row, COVERAGE. `xcommunities()` prefixes the note with "Factions:".
@@ -1062,6 +1071,8 @@ found in borgworld, still to be fixed there; MASS, graphics, grDevices to Import
 - 1 Jan 2027 (Steve, #81): Factions ends with the partition its search found, in xucinet and UCINET, with
   no option to move pendants; polishing is a separate routine, `xpolish()` (#83), with UCINET's rules:
   a strict majority, equal counts stay, groups not emptied unless `collapse = TRUE`.
+- 1 Jan 2027 (Steve, asnr2e docs/prompts/xpolish-followup.md): polishing is a second criterion applied after
+  optimizing, not a repair, and a fall in modularity is not an error; help pages, reports and practices say so.
 
 ## Open questions for Steve
 

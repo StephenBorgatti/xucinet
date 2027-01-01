@@ -21,12 +21,13 @@
 # improvement); the best of the starting partition and the searched ones is
 # kept.
 #
-# Two departures. UCINET issue 57: on symmetric data UCINET through 6.856 then
+# Three departures. UCINET issue 57: on symmetric data UCINET through 6.856 then
 # put every node with one tie in its neighbour's group, whatever that did to the
 # fit, and reported the fit from before. Steve, 1 January 2027 (#81): the step is
 # removed from both programs; xpolish() is the routine for it. UCINET issue 27:
 # UCINET's dichotomize turns a missing cell (stored as 1e38) into a tie; here a
-# missing cell is no tie.
+# missing cell is no tie. UCINET issue 60: modularity is scored in whole numbers
+# here, so that equally good moves are exactly equal (#84).
 
 #' Factions
 #'
@@ -46,8 +47,10 @@
 #' The search is heuristic and starts from random partitions, so a different
 #' `seed` can give a different answer on a network without clear factions. The
 #' same seed gives the same answer, and the same answer as UCINET given the
-#' seed UCINET's dialog shows. (UCINET through 6.856 ended by moving every node
-#' with a single tie into its neighbour's group, so its partition can differ.)
+#' seed UCINET's dialog shows, with two exceptions. UCINET through 6.856 ended by
+#' moving every node with a single tie into its neighbour's group. And with
+#' `"modularity"`, when several moves are equally good, rounding in UCINET
+#' can pick another of them, so that it now and then ends in a different partition.
 #'
 #' The partition with the best fit can put a node in a group where it has no
 #' ties. With `"hamming"`, for example, a node with one tie fits a small group of
@@ -179,6 +182,7 @@ factions_optimize <- function(m, nb, method, nstarts, maxit, nban, seed) {
       best <- p
     }
   }
+  if (method == "modularity") bestcost <- bestcost / numedges^2
   list(part = as.integer(best), cost = bestcost, a = a)
 }
 
@@ -200,7 +204,10 @@ factions_cost <- function(method, sizes, intra_e, ediag, arow, numedges, n) {
       if (den <= 0) 1 else 1 - (a * d - b * c) / den
     },
     entailment = if (numedges == 0) 0 else (numedges - intra_e) / numedges,
-    modularity = 1 - partition_q(ediag, arow, arow, numedges))
+    # (1 - Q) times numedges^2, a whole number, so that two partitions equally good
+    # are exactly equal. As fractions they can differ in the last digit, and the
+    # search, which takes the last of the best moves, then takes another (#84).
+    modularity = numedges^2 - numedges * sum(ediag) + sum(arow^2))
 }
 
 # The aggregates of a partition, from the 0/1 tie matrix `a`.
@@ -323,26 +330,16 @@ factions_tabu <- function(bestp, ctx, nb, maxit, nban) {
   st <- factions_state(a, p, nb)
   currentcost <- cost_of(st)
   bestf <- currentcost
-  sentinel <- 2 * abs(currentcost) + 1
+  sentinel <- 2 * abs(currentcost) + if (method == "modularity") numedges^2 else 1
 
   delta_all <- function(st) {
     if (method != "modularity") return(delta_counts(st))
-    dl <- matrix(0, n, nb)
-    for (i in seq_len(n)) {
-      ga <- p[i]
-      for (g in seq_len(nb)) {
-        if (g == ga) next
-        if (st$sizes[ga] < 2) { dl[i, g] <- sentinel; next }
-        sz <- st$sizes; sz[ga] <- sz[ga] - 1; sz[g] <- sz[g] + 1
-        ie <- st$intra_e - st$t[i, ga] + st$t[i, g]
-        ed <- st$ediag; ar <- st$arow
-        if (method == "modularity") {
-          ed[ga] <- ed[ga] - st$t[i, ga]; ed[g] <- ed[g] + st$t[i, g]
-          ar[ga] <- ar[ga] - outdeg[i]; ar[g] <- ar[g] + outdeg[i]
-        }
-        dl[i, g] <- factions_cost(method, sz, ie, ed, ar, numedges, n) - currentcost
-      }
-    }
+    # The change in factions_cost() when i leaves its group for g.
+    own <- cbind(seq_len(n), p)
+    dl <- numedges * (st$t[own] - st$t) + 2 * outer(outdeg, st$arow) +
+      2 * outdeg * (outdeg - st$arow[p])
+    dl[st$sizes[p] < 2, ] <- sentinel
+    dl[own] <- 0
     dl
   }
 

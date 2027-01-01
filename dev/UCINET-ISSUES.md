@@ -1809,7 +1809,8 @@ report Yules.
 
 ## 59. Polish (via Label Propagation) and `polishpart()`: five defects
 
-**bug** · **open** (ucinet #52) · found 1 January 2027 (Steve and Claude Code, porting; xucinet #83);
+**bug** · **fixed in the source after UCINET 6.856, not yet released** (ucinet #52) · found 1 January
+2027 (Steve and Claude Code, porting; xucinet #83);
 seen in 6.856 unless noted
 
 `uc_PolishPartition.pas` (menu) and `runpolishpart` in `Xdpmat.pas` (ucinet 524f52d).
@@ -1831,9 +1832,38 @@ partition, but `copyvec2col` enlarges the array; three partitions come back righ
 
 Request: neither has a random number seed, so a run cannot be repeated.
 
+**Fix (1 January 2027, `polishonepartition` in `uclustools.pas`, used by both):** all five, and a seed
+("Random number seed" in the dialog, `seed:` in the command; printed in the log). The saved dataset
+has one level per relation and one column per partition. The log lists the nodes moved, those
+placed by the lower group number, and the modularity before and after. A partition with
+missing values is not polished. The rule is unchanged, and so are the results of the other routines
+that call `segregate` (QuickClus and Factor-Based Community Detection, compared on the old and new
+builds; `tfactions.runpolish` is reached by no menu item or command).
+
 **What xucinet does:** `xpolish()` polishes one partition on one relation, counts the nodes
-that moved, does not count missing ties, and takes a `seed`. Given the same state of Delphi's
-generator it returns `polishpart()`'s partition (72 of 72 runs, `Planning\tests\polish\`).
+that moved, does not count missing ties, and takes a `seed`. With the same seed the fixed UCINET gives
+the same partition and the same log lines (304 of 304 partitions, `Planning\tests\polish\`).
+
+---
+
+## 60. Factions by modularity: rounding decides between equally good moves
+
+**bug** · **open** · found 1 January 2027 (xucinet #84)
+
+`modularity` in `uc_factions.pas` adds up `eii/numedges - sqr(ai/numedges)` in floating point. Moves that
+give exactly the same modularity can then differ in the last digit, and the search, whose rule is to
+take the last of the best moves, takes another one and can end in a different partition. The result is
+a legitimate one, but it depends on rounding, and so possibly on the build (32- or 64-bit; not
+tested). Hamming, phi and entailment are computed from the same few counts each time and are not affected.
+
+Seen in 8 of 120 runs by modularity (zachary, campnet and a random network, 2 to 6 factions, seeds 1
+to 8) against xucinet, which compares whole numbers. A trial build of UCINET with the fix below agreed in
+all 120.
+
+**Fix:** compute the cost from integers: with m = `numedges`, (m*m - sum of (m*eii - ai*ai)) / (m*m), the
+sum in `int64`, one division at the end.
+
+**What xucinet does:** the fix (it had the same defect until #84).
 
 ---
 

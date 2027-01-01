@@ -27,23 +27,24 @@
 #' The nodes are visited in random order. A node moves to the group with which
 #' it has the most ties, but only if that is more than it has with its own
 #' group; if the counts are equal it stays. If several other groups tie for the
-#' most, it joins the lowest-numbered. The rounds repeat until nothing moves, or
+#' most, it joins the lowest-numbered, as in UCINET. Group numbers are arbitrary, so
+#' the report names each node placed that way and the groups that tied. The rounds repeat until nothing moves, or
 #' for `maxit` rounds.
 #'
 #' Ties are counted: their values are ignored, as are self-ties and missing ties.
 #' For directed data a node's outgoing ties are the ones counted.
 #'
-#' @section What it does and does not do:
-#' Methods that optimize a measure over the whole network, such as [xfactions()],
-#' can leave a node in a group where it has no ties, because putting it with its
-#' contacts would lower the fit. Polishing moves such a node, unless it is the only
-#' member of its group and `collapse` is `FALSE`. It is not limited to those
-#' nodes: one with ties to its own group moves too if it has more to another.
+#' @section A second criterion:
+#' A partition can be judged by more than one criterion. Methods such as
+#' [xfactions()] and [xlouvain()] optimize one measure over the whole network.
+#' Polishing applies a second criterion afterward, node by node: each node should
+#' have at least as many ties to its own group as to any other. (The exception is
+#' the only member of a group, which stays when `collapse` is `FALSE`.)
 #'
-#' It does not optimize any measure of fit, so modularity, or the measure the
-#' partition was chosen on, can go down. Large groups tend to gain nodes. The
+#' The two criteria can disagree, so modularity often falls. Which partition
+#' to prefer depends on which criterion matters more for the research question. The
 #' report gives the modularity before and after; [xmoca()] gives other measures of
-#' both partitions.
+#' both partitions. Large groups tend to gain nodes.
 #'
 #' Nodes are visited in random order, so another `seed` can give another result.
 #'
@@ -163,6 +164,19 @@ xpolish <- function(net, partition, relation = NULL, collapse = FALSE, maxit = 1
     c("Nodes moved:", "",
       paste0("  ", format(labels[moved]), "  from ", start[moved], " to ", part[moved]))
   } else "No nodes moved."
+  # Placed by the lower group number: the same lines go in the notes, which the
+  # report does not print a second time.
+  tied <- res$tied[lengths(res$tied) > 0]
+  by_number <- paste0(
+    labels[ok][lengths(res$tied) > 0], " had equally many ties to groups ",
+    vapply(tied, function(g) paste(paste(g[-length(g)], collapse = ", "), "and",
+                                   g[length(g)]), character(1)),
+    ", and was put in the ", ifelse(lengths(tied) == 2L, "lower", "lowest"),
+    "-numbered one.", recycle0 = TRUE)
+  if (length(by_number)) {
+    preamble <- c(preamble, "", by_number)
+    assumptions <- c(assumptions, by_number)
+  }
 
   new_xucinet_output(
     "Polish Partition Via Label Propagation", net,
@@ -183,13 +197,15 @@ xpolish <- function(net, partition, relation = NULL, collapse = FALSE, maxit = 1
 
 # segregate(): `a` is a 0/1 matrix with an empty diagonal, `p` the groups 1..ng.
 # The order is reshuffled every round from the order of the round before, as the
-# Delphi does (randomlypermute works in place).
+# Delphi does (randomlypermute works in place). `tied` has, for each node, the
+# groups that tied for the most of its ties when it last moved, if more than one.
 polish_partition <- function(a, p, ng, collapse, maxit, seed) {
   n <- length(p)
   rng <- delphi_rng(seed)
   alters <- lapply(seq_len(n), function(i) which(a[i, ] > 0))
   size <- tabulate(p, ng)
   nodes <- seq_len(n)
+  tied <- vector("list", n)
   iterations <- 0
   changes <- 1
   while (iterations < maxit && changes > 0) {
@@ -207,9 +223,12 @@ polish_partition <- function(a, p, ng, collapse, maxit, seed) {
         size[own] <- size[own] - 1
         size[g] <- size[g] + 1
         p[i] <- g
+        best <- which(freq == freq[g])
+        tied[i] <- list(if (length(best) > 1L) best)
         changes <- changes + 1
       }
     }
   }
-  list(part = p, iterations = iterations, converged = changes == 0)
+  list(part = p, iterations = iterations, converged = changes == 0,
+       tied = tied)
 }

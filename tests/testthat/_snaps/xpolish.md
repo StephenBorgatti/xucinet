@@ -19,6 +19,8 @@
         A10  from 2 to 1
         A12  from 2 to 1
       
+      A10 had equally many ties to groups 1 and 3, and was put in the lower-numbered one.
+      
       Partition before and after
       
                  1 2 

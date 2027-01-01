@@ -115,11 +115,11 @@ against the xucinet 2.0 function that serves it.
 | 11.4.1 (3e) | QuickClus (3e only) | Network\|Communities/Subgroups\|QuickClus | - | dropped |
 | 11.4.2 (ASNR) | Walktrap (ASNR only; not in 3e) | (none) | - | dropped |
 | 11.5.1 | Factions | Network\|Communities/Subgroups\|Factions | `xfactions()` | coded, goldens pending |
-| 11.5.1 | Polish a partition (new in 2e) | Network\|Communities/Subgroups\|Polish (via Label Propagation) | `xpolish()` | coded, goldens pending |
 | 11.5.2 | Fast greedy modularity | Network\|Communities/Subgroups\|Fast Greedy | `xfastgreedy()` | coded, goldens pending |
 | 11.5.3 | Louvain | Network\|Communities/Subgroups\|Louvain Method | `xlouvain()` | coded, goldens pending |
 | 11.5.4 | Leiden | Network\|Communities/Subgroups\|Leiden Method | `xleiden()` | coded, goldens pending |
 | 11.6 | Label propagation | Network\|Communities/Subgroups\|LabelPropagation | `xlabelpropagation()` | coded, goldens pending |
+| 11.6 | Polish a partition (new in 2e) | Network\|Communities/Subgroups\|Polish (via Label Propagation) | `xpolish()` | coded, goldens pending |
 
 ## Chapter 12
 

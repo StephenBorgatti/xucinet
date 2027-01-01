@@ -7,6 +7,15 @@
   than to its own, until none does. It reports the nodes moved and the modularity before and
   after, which can go down. Groups are not emptied unless `collapse = TRUE`. UCINET: Network |
   Communities/Subgroups | Polish (via Label Propagation), and `polishpart()`.
+* When several other groups tie for the most of a node's ties, it goes to the lowest-numbered, as in
+  UCINET. The report and `$assumptions` name each node placed that way and the groups that tied (#85).
+
+## `xfactions(method = "modularity")`: equally good moves (1 January 2027, #84; UCINET-ISSUES 60)
+
+* **Some results change.** Modularity is now compared in whole numbers during the search. Before,
+  rounding could make one of several equally good moves look better, and the search went another
+  way. On the karate club nothing changes for 2 to 6 factions with seed 1. The other measures are not
+  affected.
 
 ## `xfactions()` no longer moves pendants (1 January 2027, #81; UCINET-ISSUES 57)
 

@@ -390,7 +390,8 @@ print.xucinet_output <- function(x, digits = 3, sort = NULL, stats = NULL, ...) 
   # the dataset name).
   for (nm in names(x$fields)) field(nm, x$fields[[nm]])
   field("Input dataset:", x$dataset)
-  for (a in x$assumptions) field("Note:", a)
+  # A note the routine prints in its own place, below, is not printed here too.
+  for (a in setdiff(x$assumptions, x$preamble)) field("Note:", a)
   cat("\n\n\n")
   if (length(x$preamble)) {
     cat(x$preamble, sep = "\n")

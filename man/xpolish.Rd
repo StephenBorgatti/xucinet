@@ -60,24 +60,25 @@ to another group than to its own into that group, until no node moves.
 The nodes are visited in random order. A node moves to the group with which
 it has the most ties, but only if that is more than it has with its own
 group; if the counts are equal it stays. If several other groups tie for the
-most, it joins the lowest-numbered. The rounds repeat until nothing moves, or
+most, it joins the lowest-numbered, as in UCINET. Group numbers are arbitrary, so
+the report names each node placed that way and the groups that tied. The rounds repeat until nothing moves, or
 for \code{maxit} rounds.
 
 Ties are counted: their values are ignored, as are self-ties and missing ties.
 For directed data a node's outgoing ties are the ones counted.
 }
-\section{What it does and does not do}{
+\section{A second criterion}{
 
-Methods that optimize a measure over the whole network, such as \code{\link[=xfactions]{xfactions()}},
-can leave a node in a group where it has no ties, because putting it with its
-contacts would lower the fit. Polishing moves such a node, unless it is the only
-member of its group and \code{collapse} is \code{FALSE}. It is not limited to those
-nodes: one with ties to its own group moves too if it has more to another.
+A partition can be judged by more than one criterion. Methods such as
+\code{\link[=xfactions]{xfactions()}} and \code{\link[=xlouvain]{xlouvain()}} optimize one measure over the whole network.
+Polishing applies a second criterion afterward, node by node: each node should
+have at least as many ties to its own group as to any other. (The exception is
+the only member of a group, which stays when \code{collapse} is \code{FALSE}.)
 
-It does not optimize any measure of fit, so modularity, or the measure the
-partition was chosen on, can go down. Large groups tend to gain nodes. The
+The two criteria can disagree, so modularity often falls. Which partition
+to prefer depends on which criterion matters more for the research question. The
 report gives the modularity before and after; \code{\link[=xmoca]{xmoca()}} gives other measures of
-both partitions.
+both partitions. Large groups tend to gain nodes.
 
 Nodes are visited in random order, so another \code{seed} can give another result.
 }

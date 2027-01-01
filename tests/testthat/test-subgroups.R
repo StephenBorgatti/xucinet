@@ -209,6 +209,25 @@ test_that("k = 1 puts everyone together", {
   expect_true(all(xfactions(campnet, k = 1, seed = 1)$nodes$cluster == 1))
 })
 
+test_that("equally good moves are exactly equal by modularity, as in UCINET (#84)", {
+  # UCINET 6.856's partitions, seed 1. Scored as fractions, the search took
+  # another of the best moves and ended elsewhere.
+  r <- xfactions(campnet, k = 5, method = "modularity", seed = 1)
+  expect_lt(abs(r$summary[[1]] - 0.5370), 5e-5)
+  # The change in cost of every move is that of scoring the partition it gives.
+  a <- (as.matrix(campnet) > 0) * 1
+  m <- sum(a)
+  cost <- function(p) {
+    st <- factions_state(a, p, 3)
+    factions_cost("modularity", st$sizes, st$intra_e, st$ediag, st$arow, m, nrow(a))
+  }
+  p <- rep(1:3, 6)
+  expect_equal(cost(p), round(cost(p)))
+  q <- sum(vapply(1:3, function(b) sum(a[p == b, p == b]) / m - (sum(a[p == b, ]) / m)^2,
+                  numeric(1)))
+  expect_equal(1 - cost(p) / m^2, q, tolerance = tol)
+})
+
 test_that("missing cells are no tie (UCINET issue 27)", {
   expect_differs_from_ucinet(27)
   m <- barbell8()
