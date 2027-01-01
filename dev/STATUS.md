@@ -15,8 +15,8 @@ batch at the end.** Design questions for all remaining chapters are batched in
   Corr, Within, Modularity, Silhouette, one row each (ASN 2e 11.4). The formulas are in
   `R/partition-quality.R`, which `xhclust()`, `xhomophily()`, `xfactions()` and every `Modularity`
   now call; 179 results of those routines compared before and after, unchanged to 1e-12 except the
-  fits corrected in #80. Goldens `g11_moca_*` named, skipping until the sweep. Not yet installed in
-  the main R library.
+  fits corrected in #80. Goldens `g11_moca_*` named, skipping until the sweep. Installed in
+  the main R library from 65b4916.
 - **`xfactions()` reports the fit of the partition it returns** (1 Jan 2027, #80; UCINET-ISSUES 57,
   DIFFERENCES 56). UCINET has the same defect, open. Partitions unchanged.
 - **h and h*** (1 Jan 2027, #77, #78, Steve): the unadjusted measure is headed `h` (was `H`); h* is headed `h*` in `xegoaltersimilarity()` (was `H*`)
