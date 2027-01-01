@@ -10,11 +10,11 @@
 # groups" not checked.
 #
 # The visiting order is tivec.randomlypermute (G2Tools/utivec.pas) on Delphi's
-# random numbers. UCINET has no seed box and starts from the clock, so a run of
-# its cannot be repeated; `seed` makes ours repeatable. Steve, 1 January 2027 (#81,
+# random numbers. UCINET through 6.856 has no seed and starts from the clock; later
+# versions have one, and the same seed gives the same partition. Steve, 1 January 2027 (#81,
 # #83): this replaces the step that ended Factions by moving nodes with one tie.
 #
-# UCINET issue 59 (not copied): the dialog reads a missing cell as a tie, the
+# UCINET issue 59 (through 6.856, not copied): the dialog reads a missing cell as a tie, the
 # number of changes is wrong unless the groups are coded 1, 2, ..., and the
 # dialog's Identity partition cannot be used.
 
@@ -51,7 +51,8 @@
 #' @section UCINET equivalent:
 #' Network | Communities/Subgroups | Polish (via Label Propagation), and the
 #' command `polishpart()`. *Max iterations* is `maxit`, and *Allow reduction in
-#' the number of groups* is `collapse`. UCINET has no seed, so its runs cannot be
+#' the number of groups* is `collapse`. The same seed gives the same partition in
+#' UCINET, except that UCINET through version 6.856 has no seed, so its runs cannot be
 #' repeated exactly.
 #'
 #' @param net A network (any accepted form). 1-mode.

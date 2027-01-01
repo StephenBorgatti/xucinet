@@ -1848,22 +1848,23 @@ the same partition and the same log lines (304 of 304 partitions, `Planning\test
 
 ## 60. Factions by modularity: rounding decides between equally good moves
 
-**bug** · **open** · found 1 January 2027 (xucinet #84)
+**bug** · **fixed in the source after UCINET 6.856, not yet released** (ucinet #53) · found 1 January
+2027 (xucinet #84)
 
-`modularity` in `uc_factions.pas` adds up `eii/numedges - sqr(ai/numedges)` in floating point. Moves that
+`modularity` in `uc_factions.pas`, through 6.856, adds up `eii/numedges - sqr(ai/numedges)` in floating point. Moves that
 give exactly the same modularity can then differ in the last digit, and the search, whose rule is to
 take the last of the best moves, takes another one and can end in a different partition. The result is
 a legitimate one, but it depends on rounding, and so possibly on the build (32- or 64-bit; not
 tested). Hamming, phi and entailment are computed from the same few counts each time and are not affected.
 
 Seen in 8 of 120 runs by modularity (zachary, campnet and a random network, 2 to 6 factions, seeds 1
-to 8) against xucinet, which compares whole numbers. A trial build of UCINET with the fix below agreed in
-all 120.
+to 8) against xucinet, which compares whole numbers.
 
-**Fix:** compute the cost from integers: with m = `numedges`, (m*m - sum of (m*eii - ai*ai)) / (m*m), the
-sum in `int64`, one division at the end.
+**Fix (1 January 2027, Steve):** compute the cost from integers: with m = `numedges`, (m*m - sum of (m*eii - ai*ai)) / (m*m), the
+sum in `int64`, one division at the end. All 120 runs now agree with `xfactions()`, and the 45 runs by
+Hamming, phi and entailment are the same as before the fix (`Planning\tests\polish\`).
 
-**What xucinet does:** the fix (it had the same defect until #84).
+**What xucinet does:** the same (it had the same defect until #84).
 
 ---
 

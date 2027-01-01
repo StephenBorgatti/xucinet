@@ -27,7 +27,8 @@
 # removed from both programs; xpolish() is the routine for it. UCINET issue 27:
 # UCINET's dichotomize turns a missing cell (stored as 1e38) into a tie; here a
 # missing cell is no tie. UCINET issue 60: modularity is scored in whole numbers
-# here, so that equally good moves are exactly equal (#84).
+# here, so that equally good moves are exactly equal (#84); UCINET after 6.856 does
+# the same (ucinet #53).
 
 #' Factions
 #'
@@ -47,10 +48,10 @@
 #' The search is heuristic and starts from random partitions, so a different
 #' `seed` can give a different answer on a network without clear factions. The
 #' same seed gives the same answer, and the same answer as UCINET given the
-#' seed UCINET's dialog shows, with two exceptions. UCINET through 6.856 ended by
-#' moving every node with a single tie into its neighbour's group. And with
-#' `"modularity"`, when several moves are equally good, rounding in UCINET
-#' can pick another of them, so that it now and then ends in a different partition.
+#' seed UCINET's dialog shows, with two exceptions, both in UCINET through version
+#' 6.856 only. It ended by moving every node with a single tie into its neighbour's
+#' group. And with `"modularity"`, when several moves are equally good, rounding
+#' could pick another of them, so that it now and then ended in a different partition.
 #'
 #' The partition with the best fit can put a node in a group where it has no
 #' ties. With `"hamming"`, for example, a node with one tie fits a small group of

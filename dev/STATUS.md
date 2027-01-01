@@ -23,8 +23,8 @@ batch at the end.** Design questions for all remaining chapters are batched in
   UCINET: step removed (ucinet #51); Polish's five defects fixed, with a seed and the same report (ucinet
   #52); neither released. Seed for seed the same: Polish 304 of 304 partitions and every log line.
 - **`xfactions(method = "modularity")` compares whole numbers** (1 Jan 2027, #84): rounding decided between
-  equally good moves, here and in UCINET (UCINET-ISSUES 60, open; 8 of 120 runs differ until it is
-  fixed, 0 in a trial build with the fix). Karate club: 4 of 70 modularity runs change (k = 7, 14 with seed 1;
+  equally good moves, here and in UCINET through 6.856 (UCINET-ISSUES 60; fixed in the source, ucinet #53,
+  not released). With the fix all 120 modularity runs agree; the other measures are unchanged. Karate club: 4 of 70 modularity runs change (k = 7, 14 with seed 1;
   k = 4 with seed 3; k = 10 with seed 4); nothing section 11.5.1 says does. Installed in the main R library.
 - **h and h*** (1 Jan 2027, #77, #78, Steve): the unadjusted measure is headed `h` (was `H`); h* is headed `h*` in `xegoaltersimilarity()` (was `H*`)
   and `xhomophily()` (was `h-star`); node-table name still `hstar`. UCINET changed
@@ -33,8 +33,8 @@ batch at the end.** Design questions for all remaining chapters are batched in
   one sheet per relation, attributes in a sheet `attributes`, attribute tables as one sheet;
   writexl in Suggests (installed on Steve's machine, 2.0.1). Round-trip tests in
   `tests/testthat/test-io-xlsx.R`; full suite passes. Book side: asnr2e T77 / question 25 item 5.
-- **MRQAP DSP missing values by option 2 (#75): done on branch `mrqap-missing-option2`,
-  committed (353a913), not pushed or merged.** Same rule as UCINET 6's corrected
+- **MRQAP DSP missing values by option 2 (#75): done** (353a913), merged into `main` from branch
+  `mrqap-missing-option2` (since deleted) and pushed. Same rule as UCINET 6's corrected
   umrqapdekker (tools branch `fix-mrqap-dsp`): residuals over cells with every X observed,
   only the X's missing cells move, rows need Y and the other X's observed and the permuted
   residual; R-square test's fitted values over the cells with every X observed, 2 pairs or

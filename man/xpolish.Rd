@@ -87,7 +87,8 @@ Nodes are visited in random order, so another \code{seed} can give another resul
 
 Network | Communities/Subgroups | Polish (via Label Propagation), and the
 command \code{polishpart()}. \emph{Max iterations} is \code{maxit}, and \emph{Allow reduction in
-the number of groups} is \code{collapse}. UCINET has no seed, so its runs cannot be
+the number of groups} is \code{collapse}. The same seed gives the same partition in
+UCINET, except that UCINET through version 6.856 has no seed, so its runs cannot be
 repeated exactly.
 }
 

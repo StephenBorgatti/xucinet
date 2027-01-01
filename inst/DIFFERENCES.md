@@ -1031,8 +1031,9 @@ which nodes moved, which of them had equally many ties to several groups and wen
 
 ## 59. Factions by modularity: equally good moves
 
-**Status:** UCINET fix pending (UCINET issue 60). 1 January 2027 (xucinet #84).
+**Status:** UCINET fix pending (UCINET issue 60; fixed in the source after 6.856, not yet released).
+Steve, 1 January 2027 (xucinet #84).
 
 `xfactions(method = "modularity")` compares partitions in whole numbers, so that equally good moves are
-exactly equal. UCINET compares fractions, which rounding can make unequal, so with the same seed it
-sometimes ends in another partition (8 of 120 runs). The other three measures agree.
+exactly equal. UCINET through 6.856 compares fractions, which rounding can make unequal, so with the
+same seed it sometimes ends in another partition (8 of 120 runs). The other three measures agree.
